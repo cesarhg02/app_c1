@@ -1,0 +1,70 @@
+// Lo que cambia entre los módulos de collocations; el resto del código es común.
+// Textos, colores y formas verbales copiados del artefacto (cl.js e index.html).
+import { CL_RAW } from '../../data/collocations';
+import { createCol, parse, type Collocation, type VerbForms } from '../../engine/col';
+import { createLex } from '../../engine/lex';
+
+export type ColId = 'cl';
+
+export interface ColModule {
+  id: ColId;
+  title: string;
+  /** Color del módulo */
+  color: string;
+  vf: VerbForms;
+  verbs: string[];
+  /** Color de cada verbo y del texto sobre ese color */
+  vc: Record<string, string>;
+  fg: Record<string, string>;
+  /** "make, get or do" */
+  verbList: string;
+  hubText: (n: number) => string;
+  /** Ejemplos de formas en el botón del modo Write the form */
+  modeExamples: string;
+  /** Ejemplos de formas en la nota de Write the form */
+  typeExamples: string;
+  /** Final de la nota de la pantalla de inicio */
+  bothNote: string;
+  /** Ayuda: collocations con varios verbos y lista de formas */
+  helpBoth: string;
+  helpForms: string;
+  /** Una por etiqueta, en el orden de los datos */
+  collocations: Collocation[];
+  gen: ReturnType<ReturnType<typeof createCol>['make']>['gen'];
+}
+
+type Definition = Omit<ColModule, 'verbs' | 'collocations' | 'gen'> & { raw: string };
+
+function build({ raw, ...def }: Definition): ColModule {
+  const byLabel = new Map<string, Collocation>();
+  for (const c of parse(raw)) if (!byLabel.has(c.lab)) byLabel.set(c.lab, c);
+  return {
+    ...def,
+    verbs: Object.keys(def.vf),
+    collocations: [...byLabel.values()],
+    gen: createCol(createLex()).make(raw, def.vf).gen,
+  };
+}
+
+export const COL: Record<ColId, ColModule> = {
+  cl: build({
+    id: 'cl',
+    title: 'Make / get / do',
+    color: 'var(--cl)',
+    raw: CL_RAW,
+    vf: {
+      make: ['make', 'makes', 'made', 'made', 'making'],
+      get: ['get', 'gets', 'got', 'got', 'getting'],
+      do: ['do', 'does', 'did', 'done', 'doing'],
+    },
+    vc: { make: 'var(--v)', get: 'var(--n)', do: 'var(--a)' },
+    fg: { make: '#fff', get: '#fff', do: '#1d1a10' },
+    verbList: 'make, get or do',
+    hubText: (n) => `${n} collocations in generated sentences: choose the verb or write its form.`,
+    modeExamples: 'made, getting, done…',
+    typeExamples: 'made, is getting → getting, has done → done',
+    bothNote: ' A few take more than one verb (get / do some exercise): any correct one counts.',
+    helpBoth: 'get / do some exercise',
+    helpForms: 'make, makes, made, making; get, got (gotten is accepted too); do, does, did, done',
+  }),
+};

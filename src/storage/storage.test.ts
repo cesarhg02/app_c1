@@ -67,6 +67,28 @@ describe('storage', () => {
     expect(JSON.parse(memory.data.get(TESTS_KEY)!).tests).toHaveLength(5);
   });
 
+  it('conserva y sanea los campos de los módulos de frases', async () => {
+    const { storage, memory } = setup();
+    const fail = { s: 'I ____ it.', a: 'did', lab: 'do well', you: 'made' };
+    const sentences = rec('t1', 1, { kind: 'cl', fails: [fail], rseen: { 'do well': 2 }, rfail: { 'do well': 1 } });
+    await storage.saveTest(sentences);
+    expect(await storage.loadTests()).toEqual([sentences]);
+
+    const broken = { ...rec('t2', 2), fails: [null, 'x', { a: 3, lab: 'make sense' }], rseen: { a: 'x', b: 1 }, rfail: [1] };
+    memory.data.set(TESTS_KEY, JSON.stringify({ v: 1, tests: [broken] }));
+    const [loaded] = await storage.loadTests();
+    expect(loaded.fails).toEqual([{ a: '', you: '', lab: 'make sense' }]);
+    expect(loaded.rseen).toEqual({ b: 1 });
+    expect(loaded.rfail).toEqual({});
+  });
+
+  it('no añade campos de frases a los tests de preposiciones', async () => {
+    const { storage } = setup();
+    await storage.saveTest(rec('t1', 1));
+    const [loaded] = await storage.loadTests();
+    expect(['fails', 'rseen', 'rfail'].filter((k) => k in loaded)).toEqual([]);
+  });
+
   it('descarta fechas no finitas', async () => {
     const { storage, memory } = setup();
     memory.data.set(TESTS_KEY, '{"v":1,"tests":[{"id":"t1","at":1e999,"kind":"select"}]}');

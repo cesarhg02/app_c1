@@ -1,4 +1,4 @@
-import type { Kind, TestRecord } from './types';
+import type { Fail, Kind, TestRecord } from './types';
 
 /** Lo único que se necesita del almacén; localStorage lo cumple. */
 export interface KeyValue {
@@ -26,6 +26,25 @@ const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'obj
 const num = (x: unknown): number => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
 const strings = (x: unknown): string[] => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : []);
 
+const text = (x: unknown): string => (typeof x === 'string' ? x : '');
+
+const counts = (x: unknown): Record<string, number> =>
+  isObject(x)
+    ? Object.fromEntries(Object.entries(x).filter((e): e is [string, number] => Number.isFinite(e[1])))
+    : {};
+
+function fails(x: unknown): Fail[] {
+  if (!Array.isArray(x)) return [];
+  return x.filter(isObject).map((f) => {
+    const fail: Fail = { a: text(f.a), you: text(f.you) };
+    for (const k of ['s', 'lab', 'd', 'who'] as const) {
+      const v = f[k];
+      if (typeof v === 'string') fail[k] = v;
+    }
+    return fail;
+  });
+}
+
 /** Valida un registro leído; devuelve null si no es utilizable. */
 function normalize(x: unknown): TestRecord | null {
   if (!isObject(x) || typeof x.id !== 'string' || !Number.isFinite(x.at)) return null;
@@ -50,6 +69,9 @@ function normalize(x: unknown): TestRecord | null {
     failed: strings(x.failed),
     wrong,
     seen: strings(x.seen),
+    ...('fails' in x && { fails: fails(x.fails) }),
+    ...('rseen' in x && { rseen: counts(x.rseen) }),
+    ...('rfail' in x && { rfail: counts(x.rfail) }),
   };
 }
 

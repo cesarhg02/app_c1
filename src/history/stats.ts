@@ -35,6 +35,31 @@ export function weakest(
     .slice(0, limit);
 }
 
+export interface WeakLabel {
+  lab: string;
+  failed: number;
+  seen: number;
+}
+
+/** Las collocations (o reglas) con peor ratio de fallos, para un módulo de frases. */
+export function weakestLabels(tests: readonly TestRecord[], kind: Kind, limit = 12): WeakLabel[] {
+  const count = new Map<string, WeakLabel>();
+  const of = (lab: string): WeakLabel => {
+    let w = count.get(lab);
+    if (!w) count.set(lab, (w = { lab, failed: 0, seen: 0 }));
+    return w;
+  };
+  for (const t of tests) {
+    if (t.kind !== kind) continue;
+    for (const [lab, n] of Object.entries(t.rseen ?? {})) of(lab).seen += n;
+    for (const [lab, n] of Object.entries(t.rfail ?? {})) of(lab).failed += n;
+  }
+  return [...count.values()]
+    .filter((w) => w.failed > 0)
+    .sort((a, b) => b.failed / b.seen - a.failed / a.seen || b.failed - a.failed)
+    .slice(0, limit);
+}
+
 /** Número de tests hechos y nota del último (los tests deben venir ordenados por fecha). */
 export function statsFor(tests: readonly TestRecord[], kinds: readonly Kind[]): { n: number; last: number } | null {
   const done = tests.filter((t) => kinds.includes(t.kind) && t.done);

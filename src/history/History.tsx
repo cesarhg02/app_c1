@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { CSSProperties } from 'react';
+import { FailList } from '../modules/collocations/FailList';
 import { CAT, cardById } from '../modules/prepositions/cards';
 import type { Kind, TestRecord } from '../storage/types';
 import { fmtDate, fmtTime, KIND_LABEL, pct, SCOPE_LABEL } from './stats';
@@ -38,7 +39,7 @@ export function History({ tests, kind, onKind, note }: { tests: readonly TestRec
                     <div className="pct">{pct(test)}%</div>
                   </summary>
                   <div className="weak" style={{ padding: '0 0 14px' }}>
-                    {mistakes.length ? mistakes.map((id) => {
+                    {test.fails?.length ? <FailList fails={test.fails} /> : mistakes.length ? mistakes.map((id) => {
                       const card = cardById.get(id);
                       if (!card) return null;
                       return <span key={id} className="tag" style={{ '--c': CAT[card.k].c } as CSSProperties}>{card.plain}{test.wrong[id] && <em>you put {test.wrong[id]}</em>}</span>;

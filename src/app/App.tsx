@@ -1,6 +1,10 @@
 // Estado de la app: qué pantalla se ve, ajustes de la práctica e historial.
 import { useEffect, useState } from 'react';
 import { History } from '../history/History';
+import { ColView } from '../modules/collocations/ColView';
+import { COL, type ColId } from '../modules/collocations/config';
+import { ColHelp } from '../modules/collocations/help';
+import { useColSession, type ColSession } from '../modules/collocations/useColSession';
 import type { Cat } from '../modules/prepositions/cards';
 import { Done } from '../modules/prepositions/Done';
 import { PrepHelp } from '../modules/prepositions/help';
@@ -11,13 +15,14 @@ import { WordList } from '../modules/prepositions/WordList';
 import { storage, type Kind, type TestRecord } from '../storage';
 import { Crumbs } from './Crumbs';
 import { HelpModal } from './HelpModal';
-import { Hub } from './Hub';
+import { Hub, type Part } from './Hub';
 
 type View =
   | { name: 'hub' }
   | { name: 'prep' }
   | { name: 'list' }
   | { name: 'history' }
+  | { name: 'col'; id: ColId }
   | { name: 'test'; test: TestState }
   | { name: 'done'; record: TestRecord };
 
@@ -32,7 +37,18 @@ export function App() {
   const [historyKind, setHistoryKind] = useState<Kind | null>(null);
   const [sel, setSel] = useState<Record<Cat, boolean>>({ v: true, n: true, a: true });
   const [size, setSize] = useState(0);
-  const [help, setHelp] = useState(false);
+  const [help, setHelp] = useState<'prep' | ColId | null>(null);
+
+  const saveRecord = (record: TestRecord) => {
+    void storage.saveTest(record).then(async (ok) => {
+      setNote(ok ? SAVED : NOT_SAVED);
+      setTests(await storage.loadTests());
+    });
+  };
+
+  const sessions: Record<ColId, ColSession> = {
+    cl: useColSession(COL.cl, saveRecord),
+  };
 
   useEffect(() => {
     void storage.loadTests().then(setTests);
@@ -57,10 +73,14 @@ export function App() {
   const finish = (final: TestState, complete: boolean) => {
     const record = toRecord(final, complete);
     setView({ name: 'done', record });
-    void storage.saveTest(record).then(async (ok) => {
-      setNote(ok ? SAVED : NOT_SAVED);
-      setTests(await storage.loadTests());
-    });
+    saveRecord(record);
+  };
+
+  // Un test a medias se retoma; la pantalla de resultado, no.
+  const open = (part: Part) => {
+    if (part === 'prep') return go('prep');
+    sessions[part].clearResult();
+    setView({ name: 'col', id: part });
   };
 
   if (view.name === 'test') {
@@ -76,7 +96,9 @@ export function App() {
         ? [home, { label: 'History' }]
         : view.name === 'list'
           ? [home, { label: prepLabel, onClick: () => go('prep') }, { label: 'Word list' }]
-          : [home, { label: prepLabel }];
+          : view.name === 'col'
+            ? [home, { label: `Vocabulary · ${COL[view.id].title}` }]
+            : [home, { label: prepLabel }];
 
   return (
     <>
@@ -91,7 +113,8 @@ export function App() {
           </button>
         </header>
         <Crumbs items={crumbs} />
-        {view.name === 'hub' && <Hub tests={tests} onOpen={() => go('prep')} />}
+        {view.name === 'hub' && <Hub tests={tests} onOpen={open} />}
+        {view.name === 'col' && <ColView session={sessions[view.id]} tests={tests} onHelp={() => setHelp(view.id)} />}
         {view.name === 'prep' && (
           <Home
             mode={mode}
@@ -103,7 +126,7 @@ export function App() {
             onSize={setSize}
             onStart={() => begin(pickIds(sel, size), size ? 'sample' : 'full', mode)}
             onWordList={() => go('list')}
-            onHelp={() => setHelp(true)}
+            onHelp={() => setHelp('prep')}
           />
         )}
         {view.name === 'done' && (
@@ -119,8 +142,8 @@ export function App() {
         )}
       </div>
       {help && (
-        <HelpModal title="Dependent prepositions" onClose={() => setHelp(false)}>
-          <PrepHelp />
+        <HelpModal title={help === 'prep' ? 'Dependent prepositions' : COL[help].title} onClose={() => setHelp(null)}>
+          {help === 'prep' ? <PrepHelp /> : <ColHelp mod={COL[help]} />}
         </HelpModal>
       )}
     </>

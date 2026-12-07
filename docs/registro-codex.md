@@ -16,3 +16,5 @@
 | 2026-12-07 | PWA, iconos y despliegue a GitHub Pages | Delegada | — | Válida sin cambios |
 | 2026-12-07 | PWA y despliegue | Revisada | 1 | Ninguno: 3 avisos descartados (comprobado en navegador, instalable y offline bajo subcarpeta) |
 | 2026-12-07 | Generador de collocations (`col.ts`) y golden test | Revisada (adversarial) | 1 | Ninguno |
+| 2026-12-07 | Collocations: 5 componentes de interfaz | Delegada | — | Válida; Claude corrigió textos fijados a make/get/do (faltaban en el encargo), temporizadores y la respuesta que se perdía al volver al test |
+| 2026-12-07 | Módulo Make / get / do (puntuación, guardado e historial) | Revisada (adversarial) | 1 | Ninguno. El "Enter avanza un test oculto" reportado no se reproduce: la pantalla se desmonta (comprobado en navegador) |
