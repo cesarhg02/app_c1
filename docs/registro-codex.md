@@ -15,3 +15,4 @@
 | 2026-12-07 | Historial | Revisada | 1 (+1 fallida por el sandbox) | Ninguno aplicable: reportó registros antiguos sin `kind`/`scope`, que en la PWA no existen |
 | 2026-12-07 | PWA, iconos y despliegue a GitHub Pages | Delegada | — | Válida sin cambios |
 | 2026-12-07 | PWA y despliegue | Revisada | 1 | Ninguno: 3 avisos descartados (comprobado en navegador, instalable y offline bajo subcarpeta) |
+| 2026-12-07 | Generador de collocations (`col.ts`) y golden test | Revisada (adversarial) | 1 | Ninguno |
