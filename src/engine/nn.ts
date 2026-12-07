@@ -55,9 +55,9 @@ export const BANK: Pattern[] = parseNn(NN_RAW);
 
 const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** La palabra tal como se escribe en el hueco: con mayúscula si abre la frase. */
+/** La palabra tal como se escribe en el hueco: con mayúscula si abre la frase o una intervención. */
 export const fit = (item: Pick<Pattern, 's'>, word: string): string =>
-  /^["“]?__/.test(item.s) ? capitalize(word) : word;
+  /^["“]?__|[?.!]["”] ["“]__/.test(item.s) ? capitalize(word) : word;
 
 /** Texto antes y después del hueco. */
 export const splitGap = (item: Pick<Pattern, 's'>): [string, string] => {

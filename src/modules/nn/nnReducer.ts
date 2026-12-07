@@ -1,5 +1,5 @@
 // Lógica de un test de No / none / not, sin interfaz. Misma puntuación que el artefacto.
-import { W3, type NnWord } from '../../data/nn';
+import { ALSO, W3, type NnWord } from '../../data/nn';
 import { plain, type NnItem, type NnMode } from '../../engine/nn';
 import type { TestRecord } from '../../storage/types';
 
@@ -59,8 +59,9 @@ export function startNn(mode: NnMode, items: NnItem[], scope: NnScope, now = Dat
 export const options = (mode: NnMode, item: NnItem): NnAnswer[] =>
   mode === 'pick' ? [...W3] : ['ok', ...W3.filter((w) => w !== item.shown)];
 
-export const rightAnswer = (mode: NnMode, item: NnItem): NnAnswer =>
-  mode === 'spot' && item.ok ? 'ok' : item.a;
+/** Respuestas que puntúan; la primera es la principal. */
+export const rightAnswers = (mode: NnMode, item: NnItem): NnAnswer[] =>
+  mode === 'spot' && item.ok ? ['ok'] : [item.a, ...(ALSO[item.s] ?? [])];
 
 export const answerLabel = (answer: NnAnswer): string => (answer === 'ok' ? 'Correct' : answer);
 
@@ -73,7 +74,7 @@ export function nnReducer(s: NnState, action: NnAction): NnState {
     return s.done ? { ...s, i: s.i + 1, done: false, ans: null, correct: false } : s;
   }
   if (s.done || !options(s.mode, it).includes(action.answer)) return s;
-  const correct = action.answer === rightAnswer(s.mode, it);
+  const correct = rightAnswers(s.mode, it).includes(action.answer);
   return {
     ...s,
     done: true,

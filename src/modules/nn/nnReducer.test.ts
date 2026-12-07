@@ -66,6 +66,28 @@ describe('puntuación', () => {
   });
 });
 
+describe('"Any questions?" admite none y no', () => {
+  const item: NnItem = {
+    id: 'any', a: 'none', r: 'no', s: '"Any questions?" "__, thanks."', w: 'not', x: false, sg: false, lab: 'none',
+  };
+
+  it('en pick puntúan las dos y not falla', () => {
+    expect(check(start('pick', [item]), 'none').correct).toBe(true);
+    expect(check(start('pick', [item]), 'no').correct).toBe(true);
+    expect(check(start('pick', [item]), 'not').correct).toBe(false);
+  });
+
+  it('en spot, con not subrayado puntúan las dos; si ya es correcta, solo Correct', () => {
+    const wrong = { ...item, ok: false, shown: 'not' as const };
+    expect(check(start('spot', [wrong]), 'none').correct).toBe(true);
+    expect(check(start('spot', [wrong]), 'no').correct).toBe(true);
+    expect(check(start('spot', [wrong]), 'ok').correct).toBe(false);
+    const right = { ...item, ok: true, shown: 'none' as const };
+    expect(check(start('spot', [right]), 'ok').correct).toBe(true);
+    expect(check(start('spot', [right]), 'no').correct).toBe(false);
+  });
+});
+
 describe('registro', () => {
   it('pick guarda la frase con hueco, la respuesta correcta y la respuesta dada', () => {
     const s = check(start('pick'), 'not');

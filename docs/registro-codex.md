@@ -27,3 +27,4 @@
 | 2026-12-07 | No / none / not: 5 componentes de interfaz | Delegada (`high`) | — | Válida; Claude solo quitó una duplicación |
 | 2026-12-07 | No / none / not: tests del reducer | Delegada (`high`) | — | Válida sin cambios |
 | 2026-12-07 | No / none / not: interfaz y conexión en la app | Revisada (`high`) | 1 | Ninguno |
+| 2026-12-07 | No / none / not: tres correcciones de contenido pedidas por César | Revisada (adversarial, `high`) | 1 | Ninguno. Aviso de cobertura sin test de interfaz (comprobado en navegador; un test pediría una dependencia nueva) |

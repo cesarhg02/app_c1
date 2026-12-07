@@ -1,4 +1,5 @@
-// Contenido de No / none / not, copiado literalmente de referencia/nn.js.
+// Contenido de No / none / not, copiado de referencia/nn.js con las correcciones aprobadas por
+// César (ver docs/dudas-contenido.md y engine/referencia.testutil.ts).
 
 export type NnWord = 'no' | 'none' | 'not';
 export type RuleId = 'nn' | 'nc' | 'nv' | 'na' | 'nq' | 'no';
@@ -24,6 +25,11 @@ export const RULES: Record<RuleId, NnRule> = {
 
 /** Palabra errónea de "Spot the mistake" cuando la línea no indica otra. */
 export const DEFW: Record<NnWord, NnWord> = { no: 'not', not: 'no', none: 'no' };
+
+/** Otras palabras que también son correctas en una frase concreta. */
+export const ALSO: Record<string, readonly NnWord[]> = {
+  '"Any questions?" "__, thanks."': ['no'],
+};
 
 /* respuesta ¦ regla ¦ frase (__ = hueco) ¦ palabra errónea para "Spot the mistake" ¦
    x = fuera de "Spot the mistake" (el cambio seguiría siendo correcto) ¦ sg = sujeto singular */
@@ -95,7 +101,6 @@ not¦nq¦{S~be} __ an expert, so don't expect too much.¦¦¦sg
 not¦nq¦It's __ a problem, I can [do it tomorrow|pick you up later].
 not¦nq¦__ a single person offered to help [us|me|{N}].
 not¦nq¦There were __ many people at the [concert|party|meeting].
-not¦nq¦{S~have} got __ much time, so let's be quick.
 not¦nq¦__ all the candidates passed the first round.
 not¦nq¦__ every student can afford to study abroad.
 not¦nq¦There's __ enough room for everyone in the [car|flat|lift].
@@ -120,5 +125,5 @@ none¦no¦I asked for some advice, but they had __ to give me.
 none¦no¦__ of the [shops|restaurants|museums] were open on Sunday.
 none¦no¦{S} tried on five pairs of shoes, but __ of them fitted.¦not
 none¦no¦__ of the [money|food|furniture] was left.
-none¦no¦"Any questions?" "__, thanks."¦no
+none¦no¦"Any questions?" "__, thanks."¦not
 none¦no¦We needed [milk|petrol|change], but there was __ [at home|in the station|in the till].`;

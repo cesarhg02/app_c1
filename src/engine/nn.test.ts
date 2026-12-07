@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { ALSO } from '../data/nn';
 import { BANK, createNnGen, fit, plain, splitGap } from './nn';
 import { mulberry32 } from './rng';
 
 describe('generador de No / none / not', () => {
-  it('pone mayúscula solo cuando el hueco abre la frase', () => {
+  it('pone mayúscula solo cuando el hueco abre la frase o una intervención', () => {
     expect(fit({ s: '__ news is good news.' }, 'no')).toBe('No');
     expect(fit({ s: '"__, thanks."' }, 'none')).toBe('None');
-    expect(fit({ s: '"Any questions?" "__, thanks."' }, 'none')).toBe('none');
+    expect(fit({ s: '"Any questions?" "__, thanks."' }, 'none')).toBe('None');
+    expect(fit({ s: 'The sign said "__ entry".' }, 'no')).toBe('no');
+    expect(fit({ s: '"Will it rain?" "I hope __."' }, 'not')).toBe('not');
     expect(plain({ s: '__ one came.' }, 'no')).toBe('No one came.');
     expect(plain({ s: 'I hope __.' })).toBe('I hope ____.');
     expect(splitGap({ s: 'I hope __.' })).toEqual(['I hope ', '.']);
@@ -20,6 +23,11 @@ describe('generador de No / none / not', () => {
         expect(item.s).not.toMatch(/[{}[\]|¦]/);
       }
     }
+  });
+
+  it('las respuestas alternativas apuntan a frases que se generan tal cual', () => {
+    const sentences = new Set(createNnGen(mulberry32(6))(BANK.length, 'pick').map((x) => x.s));
+    for (const s of Object.keys(ALSO)) expect(sentences).toContain(s);
   });
 
   it('no repite patrón hasta agotar el banco', () => {

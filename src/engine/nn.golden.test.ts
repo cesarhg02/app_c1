@@ -58,7 +58,7 @@ beforeAll(() => {
 describe('nn.ts frente a referencia/nn.js', () => {
   it('tiene el mismo banco', () => {
     expect(BANK).toEqual(clone(orig._bank));
-    expect(BANK).toHaveLength(94);
+    expect(BANK).toHaveLength(93);
   });
 
   it('tiene las mismas reglas', () => {

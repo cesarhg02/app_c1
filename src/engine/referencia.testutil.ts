@@ -17,6 +17,18 @@ const CORRECTIONS: [string, string, string, number][] = [
     '[a clear recommendation|several recommendations|a strong recommendation]',
     1,
   ],
+  // No / none / not: se quita "She has got not much time".
+  ['nn.js', "not¦nq¦{S~have} got __ much time, so let's be quick.\n", '', 1],
+  // "No, thanks." también es correcto: cuenta como acierto y deja de ser el error de Spot.
+  ['nn.js', '"__, thanks."¦no\n', '"__, thanks."¦not\n', 1],
+  [
+    'nn.js',
+    'want=right(it),ok=v===want;',
+    `want=right(it),ok=v===want||(v==='no'&&want==='none'&&it.s==='"Any questions?" "__, thanks."');`,
+    1,
+  ],
+  // '"none, I think."': mayúscula también cuando el hueco abre una intervención entre comillas.
+  ['nn.js', '/^["“]?__/.test(s)', '/^["“]?__|[?.!]["”] ["“]__/.test(s)', 1],
 ];
 
 export function readOriginal(file: string): string {

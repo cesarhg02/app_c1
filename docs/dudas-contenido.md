@@ -43,14 +43,16 @@ El banco de frases deja fuera las frases afectadas; el generador portado las sig
 
 ## No / none / not (referencia/nn.js)
 
-Portado tal cual: todas salen en la app. Las tres primeras son las importantes.
+**Corregido con el visto bueno de César** (en la PWA; `referencia/` no se toca):
 
-- `"Any questions?" "__, thanks."` (respuesta *none*): *"No, thanks."* también es inglés
-  correcto. En Fill the gap marca fallo a "no", y en Spot the mistake pone "no" como el error.
-- `{S~have} got __ much time` (respuesta *not*): sale "She has got not much time". Lo natural
-  es *hasn't got much time* o *has got little time*.
-- `"__, thanks."` y `"__, I think."`: la respuesta sale en minúscula al abrir las comillas
-  ('"none, I think."') porque la mayúscula solo se pone al principio de la frase.
+- `"Any questions?" "__, thanks."`: *no* cuenta como acierto igual que *none*, y en Spot the
+  mistake la palabra errónea pasa a ser *not*.
+- `{S~have} got __ much time` ("She has got not much time"): frase eliminada (quedan 93).
+- `"__, thanks."` y `"__, I think."`: la respuesta lleva mayúscula al abrir la intervención;
+  en mitad de una frase sigue en minúscula.
+
+Sin tocar; salen en la app:
+
 - `{S} warned us not to…`: con sujeto en primera persona sale "I warned us" o "My friends and
   I warned us".
 - `The [hotel|restaurant] was __ better than the one we stayed in`: no se "stays in" un restaurante.
