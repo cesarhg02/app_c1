@@ -1,4 +1,4 @@
-// Collocations de referencia/cl.js y referencia/gm.js, copiadas sin cambios.
+// Collocations de referencia/cl.js y referencia/gm.js, copiadas con una corrección (recommendation).
 // Formato de línea: verbos ¦ etiqueta ¦ tags ¦ sujetos ¦ ítems separados por " ; " (ver src/engine/col.ts)
 
 export const CL_RAW = `
@@ -118,7 +118,7 @@ give ¦ give someone a hard time ¦ - ¦ h ¦ =My boss is {V4} me a hard time ab
 give ¦ give someone credit ¦ - ¦ h ¦ =You have to {V0} her credit for trying. ; =Nobody {V2} {X} any credit for the idea. ; =I'll {V0} you credit: [that was a clever solution|you handled it well].
 make ¦ make an apology ¦ Pi ¦ h ¦ @Pi:o [a public|a formal|an official] apology [to the customers|to the passengers|for the delay] ; an apology to {X} [for being rude|for the misunderstanding|for shouting] ; @Pie a [full|sincere] apology
 make ¦ make a comment ¦ Pi ¦ h ¦ a [rude|funny|nasty|positive] comment about [the new logo|{Xp} haircut|the price|the plan] ; [some|a few] comments on [the design|{Xp} essay|the first draft]
-make ¦ make a recommendation ¦ oi ¦ ow ¦ a recommendation to [the board|the committee|the government] ; [a clear|several|a strong] recommendation[s] 
+make ¦ make a recommendation ¦ oi ¦ ow ¦ a recommendation to [the board|the committee|the government] ; [a clear recommendation|several recommendations|a strong recommendation] 
 make ¦ make a suggestion ¦ oir ¦ h ¦ a suggestion [about the menu|to save money|for the weekend|about where to eat] ; [a useful|a good|an interesting|a sensible] suggestion ; =Can I {V0} a suggestion?
 make ¦ make a phone call ¦ ocry ¦ h ¦ a [quick|short|long|work] phone call ; a phone call to [{P} bank|the hotel|{X}|the insurance company]
 make ¦ make an impression on someone ¦ P ¦ h ¦ a [great|good|bad|terrible|lasting] impression on [the interviewers|{P} new boss|everyone|{X}] ; quite an impression on [the audience|the judges]

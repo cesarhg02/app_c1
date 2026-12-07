@@ -144,8 +144,8 @@ const CON: Record<string, string> = {
 
 export const fixArt = (s: string): string =>
   s
-    .replace(/\b([Aa]) (?=(?:[aiAI]|[eE](?!u)|[oO](?!ne)|u(?!ni|se|su|ro|k)|hour|honest))/g, '$1n ')
-    .replace(/\b([Aa])n (?=(?:[bcdfgjklmnpqrstvwxyz]|h(?!our|onest)|uni|use|usu|euro|one\b))/g, '$1 ');
+    .replace(/(?<![A-Za-zÀ-ÿ])([Aa]) (?=(?:[aiAI]|[eE](?!u)|[oO](?!ne)|u(?!ni|se|su|ro|k)|hour|honest))/g, '$1n ')
+    .replace(/(?<![A-Za-zÀ-ÿ])([Aa])n (?=(?:[bcdfgjklmnpqrstvwxyz]|h(?!our|onest)|uni|use|usu|euro|one\b))/g, '$1 ');
 
 /** Crea el motor sobre un generador aleatorio (inyectable para los tests). */
 export function createLex(rng: Rng = () => Math.random()) {

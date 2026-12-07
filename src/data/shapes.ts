@@ -1,4 +1,4 @@
-// Formas de frase de referencia/col.js (SH), copiadas sin cambios: [tag, plantilla, peso, opciones].
+// Formas de frase de referencia/col.js (SH), con una corrección ({~was} hoping): [tag, plantilla, peso, opciones].
 
 export interface ShapeOptions {
   neg?: number;
@@ -35,7 +35,7 @@ export const SHAPES: [string, string, number?, ShapeOptions?][] = [
  ['i','{S~be} [planning|hoping] to {V0} {C} {T?:fut}',2],
  ['i','{S~be} trying to {V0} {C}',1],
  ['i','{S} [{~want}|{~need}|{~have} decided|would like] to {V0} {C}',2],
- ['i','{S} [decided|managed|tried|promised|finally managed|was hoping] to {V0} {C} {T?:past}',2],
+ ['i','{S} [decided|managed|tried|promised|finally managed|{~was} hoping] to {V0} {C} {T?:past}',2],
  ['i','{S} [should|ought to|will have to|might|could|must] {V0} {C}',2],
  ['i',"Why don't you {V0} {C}?",1,{fix:'you'}],
  ['i','It\'s [about|high] time {S} {V2} {C}',1,{notP:['1s']}],

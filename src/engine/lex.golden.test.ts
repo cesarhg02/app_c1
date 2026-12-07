@@ -1,12 +1,11 @@
 // Prueba de equivalencia: ejecuta referencia/lex.js y el port con la misma semilla
 // y exige el mismo resultado y el mismo consumo de números aleatorios.
-import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import * as port from './lex';
+import { readOriginal as read } from './referencia.testutil';
 import { mulberry32, type Rng } from './rng';
 
-const read = (f: string) => readFileSync(new URL(`../../referencia/${f}`, import.meta.url), 'utf8');
 const plain = <V>(x: V): V => (x === undefined ? x : (JSON.parse(JSON.stringify(x)) as V));
 
 let current: Rng = mulberry32(0);
@@ -145,7 +144,7 @@ describe('lex.ts frente a referencia/lex.js', () => {
     for (const v of verbs) {
       for (const p of ['1s', '2', '3s', '1p', '3p']) expect(port.agree(v, p)).toBe(orig.agree(v, p));
     }
-    const phrases = ['a apple', 'an book', 'a hour', 'an university', 'a one-off', 'an one', 'a European', 'A egg', 'An user', 'a umbrella', 'a unit', 'an honest man', 'a ukulele', 'a orange', 'an usual day', 'an euro', 'banana a idea'];
+    const phrases = ['a apple', 'an book', 'a hour', 'an university', 'a one-off', 'an one', 'a European', 'A egg', 'An user', 'a umbrella', 'a unit', 'an honest man', 'a ukulele', 'a orange', 'an usual day', 'an euro', 'banana a idea', 'Lucía arrived', 'Lucía and a egg'];
     for (const s of phrases) expect(port.fixArt(s)).toBe(orig.fixArt(s));
     for (const s of ['hello', '"hello', '“hello', "'tis", '‘a', '', ' x', '{V} x']) expect(port.cap(s)).toBe(orig.cap(s));
   });

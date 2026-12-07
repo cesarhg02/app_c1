@@ -1,15 +1,13 @@
 // Prueba de equivalencia: ejecuta referencia/col.js (sobre lex.js) y el port con la misma
 // semilla y exige las mismas frases y el mismo consumo de números aleatorios.
-import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CL_RAW, GM_RAW } from '../data/collocations';
 import { createCol, parse, SH, type VerbSelection } from './col';
 import { createLex } from './lex';
+import { readOriginal as read } from './referencia.testutil';
 import { mulberry32, type Rng } from './rng';
 
-const read = (f: string) =>
-  readFileSync(new URL(`../../referencia/${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const plain = <V>(x: V): V => (x === undefined ? x : (JSON.parse(JSON.stringify(x)) as V));
 
 let current: Rng = mulberry32(0);
