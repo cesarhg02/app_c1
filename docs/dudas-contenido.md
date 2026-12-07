@@ -41,6 +41,24 @@ El banco de frases deja fuera las frases afectadas; el generador portado las sig
 - `give someone a hard time`: "Don't give my in-laws a hard time, it wasn't their fault" une dos
   oraciones con una coma. Aceptable en inglés informal.
 
+## No / none / not (referencia/nn.js)
+
+Portado tal cual: todas salen en la app. Las tres primeras son las importantes.
+
+- `"Any questions?" "__, thanks."` (respuesta *none*): *"No, thanks."* también es inglés
+  correcto. En Fill the gap marca fallo a "no", y en Spot the mistake pone "no" como el error.
+- `{S~have} got __ much time` (respuesta *not*): sale "She has got not much time". Lo natural
+  es *hasn't got much time* o *has got little time*.
+- `"__, thanks."` y `"__, I think."`: la respuesta sale en minúscula al abrir las comillas
+  ('"none, I think."') porque la mayúscula solo se pone al principio de la frase.
+- `{S} warned us not to…`: con sujeto en primera persona sale "I warned us" o "My friends and
+  I warned us".
+- `The [hotel|restaurant] was __ better than the one we stayed in`: no se "stays in" un restaurante.
+- `__ one [answered the phone|came to the meeting|replied…] when I [called|wrote]`: combina
+  "answered the phone when I wrote" o "came to the meeting when I called".
+- `once {s~have} made up {P} mind` y `lose {P} job`: en plural sale "their mind", "our job".
+- `[You'd|We'd|{N}'d] better`: con nombre sale "Lucía'd better", muy poco habitual por escrito.
+
 ## Corregido el 2026-12-07 (con el visto bueno de César)
 
 La corrección está en la PWA; `referencia/` no se toca.
