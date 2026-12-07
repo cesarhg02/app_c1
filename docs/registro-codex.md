@@ -10,3 +10,6 @@
 | 2026-12-07 | Carcasa y pantallas estáticas (8 componentes) | Delegada | — | Salida con 2 errores de texto ("C collocations", buscador sin placeholder) corregidos por Claude |
 | 2026-12-07 | Pantalla de test (`TestView.tsx`) | Delegada | — | Rechazada: teclado que se cerraba en Write, colores pegados entre tarjetas, animaciones y layout mal. Reescrita por Claude |
 | 2026-12-07 | Historial y gráfica | Delegada | — | Válida; Claude limpió la interfaz de props |
+| 2026-12-07 | Carcasa de la app | Revisada | 1 | Ninguno. Reportó caracteres corruptos: falso positivo (leyó con otra codificación) |
+| 2026-12-07 | Práctica de preposiciones | Revisada (adversarial) | 1 | Ninguno. El "doble guardado" reportado no se reproduce (comprobado en navegador) |
+| 2026-12-07 | Historial | Revisada | 1 (+1 fallida por el sandbox) | Ninguno aplicable: reportó registros antiguos sin `kind`/`scope`, que en la PWA no existen |

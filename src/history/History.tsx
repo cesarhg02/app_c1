@@ -1,0 +1,56 @@
+import { useMemo } from 'react';
+import type { CSSProperties } from 'react';
+import { CAT, cardById } from '../modules/prepositions/cards';
+import type { Kind, TestRecord } from '../storage/types';
+import { fmtDate, fmtTime, KIND_LABEL, pct, SCOPE_LABEL } from './stats';
+import { Chart } from './Chart';
+
+const KINDS: readonly Kind[] = ['select', 'write', 'rs', 'pv', 'cl', 'gm', 'nn'];
+
+export function History({ tests, kind, onKind, note }: { tests: readonly TestRecord[]; kind: Kind; onKind: (kind: Kind) => void; note: string }) {
+  const shown = useMemo(() => tests.filter((test) => test.kind === kind), [tests, kind]);
+  const points = shown.filter((test) => test.done > 0);
+  const subtitle = `Score in each test${points.length ? ` · ${points.length} test${points.length > 1 ? 's' : ''}${points.some((test) => test.scope === 'review') ? ' · orange = missed-cards review' : ''}` : ''}`;
+
+  return (
+    <section id="vHist" className="view">
+      <div className="seg" id="hSeg">
+        {KINDS.map((value) => (
+          <button key={value} type="button" data-m={value} aria-pressed={kind === value} onClick={() => onKind(value)}>{KIND_LABEL[value]}</button>
+        ))}
+      </div>
+      <div className="panel">
+        <h2>Progress</h2>
+        <p className="lbl" id="hSub">{subtitle}</p>
+        <div className="fig"><Chart points={points} kindLabel={KIND_LABEL[kind]} /></div>
+      </div>
+      <div className="section">
+        <h2>All tests</h2>
+        <ul className="list" id="hList">
+          {shown.length ? [...shown].reverse().map((test) => {
+            const mistakes = test.failed.filter((id) => cardById.has(id));
+            return (
+              <li key={test.id}>
+                <details>
+                  <summary>
+                    <div><div className="when">{fmtDate(test.at)}</div><div className="meta">{SCOPE_LABEL[test.scope] ?? test.scope} · {test.ok}/{test.done}{test.complete ? '' : ` of ${test.total} (unfinished)`} · {fmtTime(test.ms)}</div></div>
+                    <div className="dots">{test.cats.filter((category): category is keyof typeof CAT => category in CAT).map((category) => <i key={category} style={{ '--c': CAT[category].c } as CSSProperties} title={CAT[category].name} />)}</div>
+                    <div className="pct">{pct(test)}%</div>
+                  </summary>
+                  <div className="weak" style={{ padding: '0 0 14px' }}>
+                    {mistakes.length ? mistakes.map((id) => {
+                      const card = cardById.get(id);
+                      if (!card) return null;
+                      return <span key={id} className="tag" style={{ '--c': CAT[card.k].c } as CSSProperties}>{card.plain}{test.wrong[id] && <em>you put {test.wrong[id]}</em>}</span>;
+                    }) : <span className="meta">No mistakes. Perfect.</span>}
+                  </div>
+                </details>
+              </li>
+            );
+          }) : <li className="empty-s">No {KIND_LABEL[kind]} tests yet. Each one you finish shows up here.</li>}
+        </ul>
+        <p className="note" id="sync">{note}</p>
+      </div>
+    </section>
+  );
+}
