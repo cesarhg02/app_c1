@@ -24,3 +24,6 @@
 | 2026-12-07 | Banco de frases: 172 con dos respuestas y muestra de 274 | Revisada | 1 | 2 aceptados ("hardly ever… several complaints", "at the opening night"); 2 de puntuación descartados porque vienen así de `referencia/` |
 | 2026-12-07 | Comparación de razonamiento (`gpt-6-luna`, 120 frases con 23 errores puestos a propósito, una pasada) | Revisada | 1 | Sin ajustar: 21/23 y 32 avisos de más (6.743 tokens). Con `high`: 23/23 y 5 (11.361). Las filas anteriores son sin ajustar |
 | 2026-12-07 | No / none / not: generador, puntuación y sesión | Revisada (adversarial, `high`) | 1 | Ningún bug. La prueba de equivalencia no cubría el repaso de falladas (añadido). Descartado: la preferencia `nn-mode` no se lee de la clave del artefacto (otro origen, y debe pasar por `src/storage/`) |
+| 2026-12-07 | No / none / not: 5 componentes de interfaz | Delegada (`high`) | — | Válida; Claude solo quitó una duplicación |
+| 2026-12-07 | No / none / not: tests del reducer | Delegada (`high`) | — | Válida sin cambios |
+| 2026-12-07 | No / none / not: interfaz y conexión en la app | Revisada (`high`) | 1 | Ninguno |

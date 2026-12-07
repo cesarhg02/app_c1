@@ -58,6 +58,8 @@ Portado tal cual: todas salen en la app. Las tres primeras son las importantes.
   "answered the phone when I wrote" o "came to the meeting when I called".
 - `once {s~have} made up {P} mind` y `lose {P} job`: en plural sale "their mind", "our job".
 - `[You'd|We'd|{N}'d] better`: con nombre sale "Lucía'd better", muy poco habitual por escrito.
+- Las frases con diálogo salen con comillas dobles, porque la tarjeta entrecomilla una frase que
+  ya lleva comillas.
 
 ## Corregido el 2026-12-07 (con el visto bueno de César)
 

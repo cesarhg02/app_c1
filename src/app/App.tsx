@@ -5,6 +5,9 @@ import { ColView } from '../modules/collocations/ColView';
 import { COL, type ColId } from '../modules/collocations/config';
 import { ColHelp } from '../modules/collocations/help';
 import { useColSession, type ColSession } from '../modules/collocations/useColSession';
+import { NnHelp } from '../modules/nn/help';
+import { NnView } from '../modules/nn/NnView';
+import { useNnSession } from '../modules/nn/useNnSession';
 import type { Cat } from '../modules/prepositions/cards';
 import { Done } from '../modules/prepositions/Done';
 import { PrepHelp } from '../modules/prepositions/help';
@@ -23,6 +26,7 @@ type View =
   | { name: 'list' }
   | { name: 'history' }
   | { name: 'col'; id: ColId }
+  | { name: 'nn' }
   | { name: 'test'; test: TestState }
   | { name: 'done'; record: TestRecord };
 
@@ -37,7 +41,7 @@ export function App() {
   const [historyKind, setHistoryKind] = useState<Kind | null>(null);
   const [sel, setSel] = useState<Record<Cat, boolean>>({ v: true, n: true, a: true });
   const [size, setSize] = useState(0);
-  const [help, setHelp] = useState<'prep' | ColId | null>(null);
+  const [help, setHelp] = useState<'prep' | 'nn' | ColId | null>(null);
 
   const saveRecord = (record: TestRecord) => {
     void storage.saveTest(record).then(async (ok) => {
@@ -50,6 +54,7 @@ export function App() {
     cl: useColSession(COL.cl, saveRecord),
     gm: useColSession(COL.gm, saveRecord),
   };
+  const nn = useNnSession(saveRecord);
 
   useEffect(() => {
     void storage.loadTests().then(setTests);
@@ -80,6 +85,10 @@ export function App() {
   // Un test a medias se retoma; la pantalla de resultado, no.
   const open = (part: Part) => {
     if (part === 'prep') return go('prep');
+    if (part === 'nn') {
+      nn.clearResult();
+      return setView({ name: 'nn' });
+    }
     sessions[part].clearResult();
     setView({ name: 'col', id: part });
   };
@@ -99,7 +108,9 @@ export function App() {
           ? [home, { label: prepLabel, onClick: () => go('prep') }, { label: 'Word list' }]
           : view.name === 'col'
             ? [home, { label: `Vocabulary · ${COL[view.id].title}` }]
-            : [home, { label: prepLabel }];
+            : view.name === 'nn'
+              ? [home, { label: 'Grammar · No / none / not' }]
+              : [home, { label: prepLabel }];
 
   return (
     <>
@@ -116,6 +127,7 @@ export function App() {
         <Crumbs items={crumbs} />
         {view.name === 'hub' && <Hub tests={tests} onOpen={open} />}
         {view.name === 'col' && <ColView session={sessions[view.id]} tests={tests} onHelp={() => setHelp(view.id)} />}
+        {view.name === 'nn' && <NnView session={nn} tests={tests} onHelp={() => setHelp('nn')} />}
         {view.name === 'prep' && (
           <Home
             mode={mode}
@@ -143,8 +155,8 @@ export function App() {
         )}
       </div>
       {help && (
-        <HelpModal title={help === 'prep' ? 'Dependent prepositions' : COL[help].title} onClose={() => setHelp(null)}>
-          {help === 'prep' ? <PrepHelp /> : <ColHelp mod={COL[help]} />}
+        <HelpModal title={help === 'prep' ? 'Dependent prepositions' : help === 'nn' ? 'No / none / not' : COL[help].title} onClose={() => setHelp(null)}>
+          {help === 'prep' ? <PrepHelp /> : help === 'nn' ? <NnHelp /> : <ColHelp mod={COL[help]} />}
         </HelpModal>
       )}
     </>
