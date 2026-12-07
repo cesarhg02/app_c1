@@ -22,3 +22,4 @@
 | 2026-12-07 | Prueba del banco de frases: segundo filtro de 400 candidatas | Revisada | 1 | 8 descartes que Claude no hizo (varios discutibles); no detectó 57 de los de Claude y sus avisos de ambigüedad no son fiables |
 | 2026-12-07 | Banco de frases: código del selector | Revisada (adversarial) | 1 | Ninguno |
 | 2026-12-07 | Banco de frases: 172 con dos respuestas y muestra de 274 | Revisada | 1 | 2 aceptados ("hardly ever… several complaints", "at the opening night"); 2 de puntuación descartados porque vienen así de `referencia/` |
+| 2026-12-07 | Comparación de razonamiento (`gpt-6-luna`, 120 frases con 23 errores puestos a propósito, una pasada) | Revisada | 1 | Sin ajustar: 21/23 y 32 avisos de más (6.743 tokens). Con `high`: 23/23 y 5 (11.361). Las filas anteriores son sin ajustar |

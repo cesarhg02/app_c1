@@ -62,6 +62,11 @@ Usa el subagente `codex:codex-rescue` del plugin. Si no está disponible, ejecut
 Después de cada encargo, revisa el diff (`git diff`) y ejecuta los tests antes de
 aceptarlo. No releas archivos enteros si el diff basta.
 
+### Nivel de razonamiento
+Todas las llamadas a Codex, tanto encargos como revisiones, van con razonamiento alto:
+`codex exec -c model_reasoning_effort="high" …`. Si usas el plugin, comprueba que aplica ese
+nivel; si no puedes, usa `codex exec`.
+
 ## Revisión con Codex (máximo 3 iteraciones)
 Al cerrar cada funcionalidad, antes del commit, pide a Codex que la revise con
 `/codex:review` (o en modo adversarial para storage y lógica de puntuación). Si los
