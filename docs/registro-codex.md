@@ -20,3 +20,5 @@
 | 2026-12-07 | Módulo Make / get / do (puntuación, guardado e historial) | Revisada (adversarial) | 1 | Ninguno. El "Enter avanza un test oculto" reportado no se reproduce: la pantalla se desmonta (comprobado en navegador) |
 | 2026-12-07 | Módulo Give / make | Revisada | 1 | Ninguno |
 | 2026-12-07 | Prueba del banco de frases: segundo filtro de 400 candidatas | Revisada | 1 | 8 descartes que Claude no hizo (varios discutibles); no detectó 57 de los de Claude y sus avisos de ambigüedad no son fiables |
+| 2026-12-07 | Banco de frases: código del selector | Revisada (adversarial) | 1 | Ninguno |
+| 2026-12-07 | Banco de frases: 172 con dos respuestas y muestra de 274 | Revisada | 1 | 2 aceptados ("hardly ever… several complaints", "at the opening night"); 2 de puntuación descartados porque vienen así de `referencia/` |

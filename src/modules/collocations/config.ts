@@ -1,8 +1,10 @@
 // Lo que cambia entre los módulos de collocations; el resto del código es común.
 // Textos, colores y formas verbales copiados del artefacto (cl.js e index.html).
+import { CL_BANK } from '../../data/bank/cl';
+import { GM_BANK } from '../../data/bank/gm';
 import { CL_RAW, GM_RAW } from '../../data/collocations';
-import { createCol, parse, type Collocation, type VerbForms } from '../../engine/col';
-import { createLex } from '../../engine/lex';
+import { parse, type Collocation, type VerbForms } from '../../engine/col';
+import { createGen, readBank } from './bank';
 
 export type ColId = 'cl' | 'gm';
 
@@ -30,19 +32,19 @@ export interface ColModule {
   helpForms: string;
   /** Una por etiqueta, en el orden de los datos */
   collocations: Collocation[];
-  gen: ReturnType<ReturnType<typeof createCol>['make']>['gen'];
+  gen: ReturnType<typeof createGen>;
 }
 
-type Definition = Omit<ColModule, 'verbs' | 'collocations' | 'gen'> & { raw: string };
+type Definition = Omit<ColModule, 'verbs' | 'collocations' | 'gen'> & { raw: string; bank: string };
 
-function build({ raw, ...def }: Definition): ColModule {
+function build({ raw, bank, ...def }: Definition): ColModule {
   const byLabel = new Map<string, Collocation>();
   for (const c of parse(raw)) if (!byLabel.has(c.lab)) byLabel.set(c.lab, c);
   return {
     ...def,
     verbs: Object.keys(def.vf),
     collocations: [...byLabel.values()],
-    gen: createCol(createLex()).make(raw, def.vf).gen,
+    gen: createGen(readBank(bank, raw, def.vf)),
   };
 }
 
@@ -52,6 +54,7 @@ export const COL: Record<ColId, ColModule> = {
     title: 'Make / get / do',
     color: 'var(--cl)',
     raw: CL_RAW,
+    bank: CL_BANK,
     vf: {
       make: ['make', 'makes', 'made', 'made', 'making'],
       get: ['get', 'gets', 'got', 'got', 'getting'],
@@ -60,7 +63,7 @@ export const COL: Record<ColId, ColModule> = {
     vc: { make: 'var(--v)', get: 'var(--n)', do: 'var(--a)' },
     fg: { make: '#fff', get: '#fff', do: '#1d1a10' },
     verbList: 'make, get or do',
-    hubText: (n) => `${n} collocations in generated sentences: choose the verb or write its form.`,
+    hubText: (n) => `${n} collocations in varied sentences: choose the verb or write its form.`,
     modeExamples: 'made, getting, done…',
     typeExamples: 'made, is getting → getting, has done → done',
     bothNote: ' A few take more than one verb (get / do some exercise): any correct one counts.',
@@ -72,6 +75,7 @@ export const COL: Record<ColId, ColModule> = {
     title: 'Give / make',
     color: 'var(--gm)',
     raw: GM_RAW,
+    bank: GM_BANK,
     vf: {
       give: ['give', 'gives', 'gave', 'given', 'giving'],
       make: ['make', 'makes', 'made', 'made', 'making'],
