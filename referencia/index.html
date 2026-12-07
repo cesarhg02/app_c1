@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>C1 English practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: focused study desk, calm but alive; nothing childish
+   IDEA: a real deck of revision cards dealt one by one onto two piles
+   PICTURE: the live card itself, large, with the two piles beside it
+   COLOUR and TYPE: orange verbs, blue nouns, yellow adjectives; green/red only for results; Familjen Grotesk + Instrument Sans
+   LAYOUT: tabs for practice, history and word list; the test fills the visible screen so the card stays whole above a phone keyboard */
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ef,#121418);--surf:light-dark(#fff,#1c1f25);--ink:light-dark(#15171c,#eceae6);--mute:light-dark(#6b6e76,#9a9ca3);--line:light-dark(#dddbd5,#2c3038);
+--v:#ea6a12;--n:#2557c9;--a:#e9b400;--miss:#d92d2d;--hit:#1e9a52;--rs:light-dark(#6d42cf,#9a78ee);--pv:light-dark(#0b7f81,#3fb8ba);--cl:light-dark(#b8326f,#e670a6);--nn:light-dark(#4f5bd5,#8f99f5);--gm:light-dark(#0f6fa8,#55b3e8);--vh:100dvh;--vt:0px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+body.testing{overflow:hidden}
+h1,h2,.big{font-family:"Familjen Grotesk",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,6vw,40px)}h2{font-size:22px}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+header p{margin:6px 0 0;color:var(--mute)}
+.tabs,.seg{display:flex;gap:4px;background:var(--surf);border:1px solid var(--line);border-radius:999px;padding:4px;flex-wrap:wrap}
+.tabs button,.seg button{border:0;background:none;color:var(--mute);font:600 15px "Instrument Sans";padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.tabs button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{display:inline-flex;margin:10px 0 16px}
+button{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--surf);border-radius:14px;min-height:48px;padding:0 20px;font-weight:600;cursor:pointer;transition:transform .15s,background .2s}
+.btn:active{transform:scale(.97)}
+:is(.btn,.chip,.tabs button,.seg button,.mode,.opt,input):focus-visible{outline:3px solid var(--n);outline-offset:2px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:20px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 18px}
+.mode{border:2px solid var(--line);border-radius:16px;background:none;text-align:left;padding:14px;cursor:pointer;transition:border-color .2s,transform .2s}
+.mode b{display:block;font:700 19px "Familjen Grotesk"}.mode span{font-size:14px;color:var(--mute)}
+.mode[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.mode:active{transform:scale(.98)}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 18px}
+.chip{border:2px solid var(--c);border-radius:16px;padding:14px 12px;background:transparent;text-align:left;cursor:pointer;transition:background .25s,color .25s,transform .2s}
+.chip b{display:block;font:700 18px "Familjen Grotesk"}.chip span{font-size:14px;opacity:.8}
+.chip[aria-pressed=true]{background:var(--c);color:var(--fg)}
+.chip:active{transform:scale(.97)}
+.sizes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+.sizes button{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.sizes button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.sizes button:disabled{opacity:.4}
+.lbl{font-size:14px;color:var(--mute);margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.weak{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:14px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--ink);border-left:4px solid var(--c)}
+.tag em{font-style:normal;color:var(--mute);margin-left:6px}
+.section{margin-top:22px}
+/* test: fills the visible viewport */
+#vTest{position:fixed;left:0;right:0;top:var(--vt);height:var(--vh);background:var(--bg);z-index:5;padding:10px max(4vw,14px) 12px}
+#vTest .in{max-width:760px;height:100%;margin:0 auto;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%;transition:width .5s cubic-bezier(.2,1.3,.4,1)}
+.bar .h{background:var(--hit)}.bar .m{background:var(--miss)}
+.count{font:700 15px "Familjen Grotesk";white-space:nowrap;font-variant-numeric:tabular-nums}
+.stage{flex:1;min-height:0;display:grid;place-items:center;padding:12px 0;perspective:1400px}
+.deck{position:relative;width:min(330px,86vw);height:min(390px,100%)}
+.deck .ghost{position:absolute;inset:0;border-radius:22px;background:var(--surf);border:1px solid var(--line);transition:opacity .4s}
+.deck .g1{transform:translate(6px,7px) rotate(2deg)}.deck .g2{transform:translate(-5px,12px) rotate(-2.5deg)}
+.card{position:absolute;inset:0;cursor:pointer;user-select:none;-webkit-user-select:none}
+.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.35,.45,1)}
+.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;padding:16px 18px;box-shadow:0 18px 40px -18px rgb(0 0 0/.45),0 2px 6px rgb(0 0 0/.12);overflow:hidden}
+.front{background:var(--c);color:var(--fg,#fff);background-image:radial-gradient(120% 80% at 100% 0,rgb(255 255 255/.18),transparent 60%)}
+.back{background:var(--surf);color:var(--ink);transform:rotateY(180deg);border:2px solid var(--line)}
+.back.ok{background:color-mix(in srgb,var(--hit) 16%,var(--surf));border-color:color-mix(in srgb,var(--hit) 55%,transparent)}
+.back.ko{background:color-mix(in srgb,var(--miss) 14%,var(--surf));border-color:color-mix(in srgb,var(--miss) 55%,transparent)}
+.kind{font:600 13px "Instrument Sans";display:flex;justify-content:space-between;opacity:.9}
+.back .kind{color:var(--mute)}
+.mid{flex:1;min-height:0;display:grid;place-content:center;text-align:center;gap:10px}
+.phrase{font:700 clamp(22px,7vw,32px)/1.18 "Familjen Grotesk"}
+.phrase i,.full i,.wl i{font-style:normal;opacity:.6;font-weight:500}
+.gap{display:inline-block;min-width:2.2em;height:.12em;background:currentColor;vertical-align:-.05em;margin:0 .15em;border-radius:2px;opacity:.85}
+.gap.on{animation:blink 1s ease-in-out infinite}
+.gap.typing{height:auto;background:none;border-bottom:.08em solid currentColor;border-radius:0;padding:0 .15em;vertical-align:baseline;opacity:1;animation:none;min-width:1.2em}
+@keyframes blink{50%{opacity:.3}}
+.fill{display:inline-block;padding:0 .2em;border-bottom:.08em solid currentColor;animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+.prep{font:700 clamp(34px,11vw,56px)/1 "Familjen Grotesk"}
+.full{font-size:18px}.full b{color:var(--ink)}
+.hint{font-size:14px;opacity:.85}
+.tap{font-size:13px;text-align:center;opacity:.8}
+.verdict{font:700 clamp(24px,7vw,30px)/1 "Familjen Grotesk";letter-spacing:.02em}
+.verdict small{display:block;font:500 15px "Instrument Sans";letter-spacing:0;color:var(--ink);margin-top:6px}
+.verdict.ok{color:var(--hit)}.verdict.ko{color:var(--miss)}
+.controls{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px;align-items:center}
+.ask{text-align:center;color:var(--mute);font-size:15px}
+.ask b{color:var(--ink)}.ask .rk{font:700 18px "Familjen Grotesk";letter-spacing:.02em}
+.pile{display:grid;justify-items:center;gap:2px;text-align:center}
+.stack{position:relative;width:36px;height:46px}
+.stack div{position:absolute;inset:0;border-radius:7px;background:var(--c);border:2px solid var(--surf);box-shadow:0 2px 6px rgb(0 0 0/.18)}
+.stack .empty{background:none;border:2px dashed var(--line);box-shadow:none}
+.pile .num{font:700 17px/1 "Familjen Grotesk";font-variant-numeric:tabular-nums}
+.pile small{font-size:12px;color:var(--mute)}
+.pile.missp .num{color:var(--miss)}.pile.hitp .num{color:var(--hit)}
+.bump{animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{30%{transform:scale(1.18)}}
+.opts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:12px}
+.opt{border:1px solid var(--line);background:var(--surf);border-radius:12px;min-height:46px;font:600 16px "Instrument Sans";cursor:pointer;transition:transform .15s,background .2s,border-color .2s,opacity .3s}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:active:not(:disabled){transform:scale(.94)}
+.opt:disabled{cursor:default;opacity:.45}
+.opt.good{background:var(--hit);color:#fff;border-color:var(--hit);opacity:1}
+.opt.bad{background:var(--miss);color:#fff;border-color:var(--miss);opacity:1;animation:shake .4s}
+.opt.should{border:2px solid var(--hit);opacity:1}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.wbox{display:flex;gap:8px;margin-top:6px}
+.ghostin{position:absolute;top:0;left:0;width:100%;height:40px;opacity:0;font-size:16px;border:0;padding:0;pointer-events:none;caret-color:transparent}
+.fbox{flex:1;display:flex;align-items:center;font:600 18px "Instrument Sans";min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:var(--surf);color:var(--ink);cursor:text;transition:border-color .2s;overflow:hidden;white-space:nowrap}
+.fbox.focus{border-color:var(--n)}
+.fbox .ph{color:var(--mute);font:500 15px "Instrument Sans"}
+.caret{display:none;width:2px;height:22px;background:var(--ink);margin-left:2px;animation:blink 1s steps(1) infinite}
+.fbox.focus .caret{display:inline-block}
+.fbox.good{border-color:var(--hit)}.fbox.bad{border-color:var(--miss);animation:shake .4s}
+.wbox button{min-height:48px;border:1px solid var(--line);background:none;border-radius:12px;padding:0 12px;font-size:14px;color:var(--mute);cursor:pointer;white-space:nowrap}
+/* reported speech */
+.rs-top{margin-bottom:14px}
+.rscard{border-top:6px solid var(--rs)}
+.rscard .kind{color:var(--mute);margin-bottom:8px}
+.rsd{font:700 clamp(22px,5.5vw,30px)/1.25 "Familjen Grotesk";margin:4px 0 18px;text-wrap:balance}
+.rsd .who{display:block;font:600 14px "Instrument Sans";color:var(--rs);margin-bottom:6px}
+.frame{font:600 17px/1.4 "Instrument Sans";margin:0 0 8px}.frame i{font-style:normal;color:var(--mute);font-weight:500}
+.rsin{width:100%;font:500 18px "Instrument Sans";min-height:52px;border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);color:var(--ink);transition:border-color .2s}
+.rsin:focus{border-color:var(--rs);outline:none}.rsin.good{border-color:var(--hit)}.rsin.bad{border-color:var(--miss);animation:shake .4s}.rsin:disabled{opacity:1;color:var(--ink)}
+.fb{margin-top:16px;border-radius:14px;padding:14px 16px;animation:rise .35s}
+.fb.ok{background:color-mix(in srgb,var(--hit) 12%,transparent)}.fb.ko{background:color-mix(in srgb,var(--miss) 10%,transparent)}
+.fb .verdict{font-size:22px}.yours{margin:6px 0 0}.yours s,.rsf s{color:var(--miss)}
+.model{font:600 18px/1.45 "Instrument Sans";margin:4px 0 6px}.model b{color:var(--rs)}
+.chg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chg span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--surf);border:1px solid var(--line)}
+.claude{margin-top:12px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--surf);border-left:4px solid var(--rs)}
+.rsf{flex-basis:100%;padding:10px 0;border-top:1px solid var(--line)}.rsf b{color:var(--ink)}
+.clpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}.clpick .opt{min-height:56px;font-size:18px}
+.rsd .gap{min-width:3em}.fill.clfill{color:var(--rs)}
+.clpick.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.uw{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.18em}
+.nnrules{display:grid;gap:8px;margin-top:10px}.nnrule{background:var(--surf);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:12px 14px}.nnrule b{font:700 17px "Familjen Grotesk"}.nnrule p{margin:4px 0 6px;font-size:15px}.nnrule span{font-size:14px;color:var(--mute);font-style:italic}
+/* results + history + list */
+.score{font:700 clamp(64px,18vw,96px)/1 "Familjen Grotesk"}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.stats div{background:var(--bg);border-radius:14px;padding:12px}.stats b{display:block;font:700 22px "Familjen Grotesk"}.stats span{font-size:13px;color:var(--mute)}
+.fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.list{list-style:none;padding:0;margin:0}
+.list li{border-top:1px solid var(--line)}
+.list summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 2px;cursor:pointer;list-style:none;min-height:48px}
+.list summary::-webkit-details-marker{display:none}
+.list .when{font-weight:600}.meta{font-size:13px;color:var(--mute)}
+.pct{font:700 20px "Familjen Grotesk";font-variant-numeric:tabular-nums;text-align:right}
+.dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.empty-s{color:var(--mute);padding:20px 0}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.search{width:100%;font:16px "Instrument Sans";min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--surf);color:var(--ink);margin-bottom:8px}
+.grp{margin-top:22px}.grp h2{display:flex;align-items:center;gap:10px}.grp h2 i{width:14px;height:14px;border-radius:4px;background:var(--c)}
+.grp h2 span{font:500 15px "Instrument Sans";color:var(--mute)}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:10px}
+.wl{background:var(--surf);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:8px 12px;font-size:16px}
+.wl b{font-weight:700}.wl small{display:block;color:var(--mute);font-size:13px}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:9}
+.modal .panel{max-width:380px;animation:pop .35s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+/* hub: grammar and vocabulary topics */
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:-6px 0 16px;font-size:15px}
+.crumbs button{border:0;background:none;color:var(--mute);font:500 15px "Instrument Sans",system-ui,sans-serif;padding:6px 6px;border-radius:8px;cursor:pointer;min-height:36px}
+.crumbs button:hover{color:var(--ink);background:var(--surf)}
+.crumbs span.sep{color:var(--line);padding:0 2px}
+.crumbs b{font-weight:700;padding:6px}
+.hbtn{border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:8px 16px;min-height:40px;font-weight:600;cursor:pointer}
+.hbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.secgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sec{border:1px solid var(--line);background:var(--surf);border-radius:20px;padding:18px;text-align:left;cursor:pointer;position:relative;overflow:hidden;transition:transform .2s,border-color .2s;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.sec::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+.sec:hover{border-color:var(--c)}.sec:active{transform:scale(.98)}
+.sec b{font:700 21px/1.1 "Familjen Grotesk",system-ui,sans-serif}.sec .meta{font-size:14px}
+.sec .prog{margin-top:auto;display:flex;gap:4px;flex-wrap:wrap}
+.sec .prog i{height:6px;flex:1;min-width:10px;border-radius:9px;background:var(--line)}
+.sec .prog i.on{background:var(--c)}
+.grouplbl{font:600 13px "Instrument Sans",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:26px 0 10px}
+.grouplbl:first-child{margin-top:0}
+.hubsec{margin-top:28px}.hubsec:first-child{margin-top:0}.hubsec h2{display:flex;align-items:center;gap:10px;margin-bottom:6px}.hubsec h2 i{width:14px;height:14px;border-radius:4px;background:var(--c)}
+.parts{display:grid;gap:10px}
+.part{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);background:var(--surf);border-radius:16px;padding:14px 16px;text-align:left;width:100%;cursor:pointer;transition:transform .2s,border-color .2s}
+.part:hover:not(:disabled){border-color:var(--c)}.part:active:not(:disabled){transform:scale(.99)}
+.part:disabled{cursor:default}.part:disabled .pn{background:none;color:var(--mute);border:2px dashed var(--line)}
+.pn{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font:700 18px "Familjen Grotesk";background:var(--c);color:#fff}
+.part b{display:block;font:700 18px/1.2 "Familjen Grotesk",system-ui,sans-serif}
+.part .d{font-size:14px;color:var(--mute);margin-top:2px}
+.part .feeds{display:inline-block;font-size:12px;font-weight:600;margin-top:6px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 14%,transparent)}
+.part .st{text-align:right;font-size:13px;color:var(--mute);white-space:nowrap}
+.part .st strong{display:block;font:700 20px "Familjen Grotesk";color:var(--ink)}
+.soon{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.secintro{color:var(--mute);margin:0 0 16px;max-width:60ch}
+@media(max-width:640px){.secgrid{grid-template-columns:1fr}.sec{min-height:0}}
+@media(max-width:420px){.part{grid-template-columns:auto minmax(0,1fr)}.part :is(.st,.soon){grid-column:2;justify-self:start;text-align:left}.part .st strong{display:inline;font-size:16px;margin-right:6px}}
+.helprow{display:flex;justify-content:flex-end;margin:-4px 0 8px}
+.helpbtn{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.helpbtn i{font:700 13px "Familjen Grotesk",system-ui,sans-serif;font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+#helpModal .panel{max-width:560px;width:100%;max-height:min(86vh,var(--vh));overflow:auto;padding:22px 22px 18px}
+#helpModal h2{margin-bottom:12px;padding-right:44px}
+#helpModal h3{font:700 17px "Familjen Grotesk",system-ui,sans-serif;margin:18px 0 6px}
+#helpModal p,#helpModal li{font-size:15px;line-height:1.5}
+#helpModal p{margin:0 0 8px}#helpModal ul{margin:0 0 8px;padding-left:20px}#helpModal li{margin-bottom:4px}
+#helpModal .hm{border:1px solid var(--line);border-left:5px solid var(--c,var(--ink));border-radius:12px;padding:12px 14px;margin:8px 0;background:var(--bg)}
+#helpModal .hm b{font:700 16px "Familjen Grotesk",system-ui,sans-serif;display:block;margin-bottom:4px}
+#helpModal .hm p{margin:0}
+#helpModal kbd{font:600 13px "Instrument Sans",system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--surf)}
+#helpClose{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surf);font-size:20px;line-height:1;cursor:pointer}
+#helpModal .panel{position:relative}
+[hidden]{display:none!important}
+.view{animation:rise .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:560px){.opts{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.opt{min-height:42px}}
+@media(max-width:480px){.chips{grid-template-columns:1fr}.chip{display:flex;justify-content:space-between;align-items:center}.modes{grid-template-columns:1fr}}
+@media(max-height:560px){.kind,.tap{display:none}.hint{font-size:13px}}
+/* Write Mode on phones: compact block pinned to the top so card, input and piles all sit above the keyboard */
+#vTest.w .stage{flex:none;padding:16px 0 20px}
+#vTest.w .deck{height:clamp(165px,28vh,210px)}
+#vTest.w .face{padding:14px 16px}
+#vTest.w .tap{display:none}
+#vTest.w .controls{margin-top:2px}
+@media(hover:hover) and (pointer:fine){#vTest.w .stage{flex:1;padding:12px 0}#vTest.w .deck{height:min(390px,100%)}#vTest.w .tap{display:block}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1 id="appTitle">C1 English practice</h1><p id="appSub">Grammar and vocabulary</p></div>
+    <button class="hbtn" id="toHist" aria-pressed="false">History</button>
+    <div class="tabs" role="tablist" hidden>
+      <button role="tab" id="tabPlay" aria-selected="true">Prepositions</button>
+      <button role="tab" id="tabRS" aria-selected="false">Reported speech</button>
+      <button role="tab" id="tabPV" aria-selected="false">Passive</button>
+      <button role="tab" id="tabCL" aria-selected="false">Make / get / do</button>
+      <button role="tab" id="tabGM" aria-selected="false">Give / make</button>
+      <button role="tab" id="tabNN" aria-selected="false">No / none / not</button>
+      <button role="tab" id="tabHist" aria-selected="false">History</button>
+      <button role="tab" id="tabList" aria-selected="false">Word list</button>
+    </div>
+  </header>
+  <nav class="crumbs" id="crumbs" aria-label="Where you are"></nav>
+
+  <section id="vHub" class="view" hidden><div id="hubBody"></div></section>
+
+  <section id="vHome" class="view" hidden>
+    <div class="panel">
+      <p class="lbl">Mode</p>
+      <div class="modes" id="modes">
+        <button class="mode" data-m="select"><b>Select Mode</b><span>Pick the preposition from 14 options</span></button>
+        <button class="mode" data-m="write"><b>Write Mode</b><span>No options: type it yourself</span></button>
+      </div>
+      <p class="lbl">Categories</p>
+      <div class="chips" id="chips"></div>
+      <p class="lbl">How many cards</p>
+      <div class="sizes" id="sizes"></div>
+      <button class="btn primary" id="start" style="width:100%">Start test</button>
+      <p class="note" id="howto"></p>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="toList">See the word list</button></div>
+    <div class="section" id="weakBox" hidden>
+      <h2 id="weakTitle">Your trickiest cards</h2>
+      <div class="weak" id="weak"></div>
+    </div>
+  </section>
+
+  <section id="vDone" class="view" hidden>
+    <div class="panel">
+      <p class="lbl" id="doneLbl">Result</p>
+      <div class="score" id="dScore">0%</div>
+      <div class="stats" id="dStats"></div>
+      <div id="dFailBox"><p class="lbl">To review</p><div class="weak" id="dFail"></div></div>
+      <div class="row" style="margin-top:20px">
+        <button class="btn primary" id="retry">Review missed cards</button>
+        <button class="btn" id="home">Back to start</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="vRS" class="view" hidden>
+    <div id="rsHome">
+      <div class="panel">
+        <p class="lbl">Sentence types</p>
+        <div class="chips" id="rsTypes"></div>
+        <p class="lbl">How many sentences</p>
+        <div class="sizes" id="rsSizes"></div>
+        <button class="btn primary" id="rsStart" style="width:100%">Start</button>
+        <p class="note" id="rsNote"></p>
+      </div>
+      <div class="section" id="rsWeakBox" hidden><h2>Rules you miss most</h2><div class="weak" id="rsWeak"></div></div>
+    </div>
+    <div id="rsTest" hidden>
+      <div class="top rs-top"><button class="btn" id="rsQuit" style="min-height:40px;padding:0 14px">Stop</button><div class="bar"><i class="h" id="rsBarH"></i><i class="m" id="rsBarM"></i></div><span class="count" id="rsCount">0/0</span></div>
+      <div class="panel rscard" id="rsCard">
+        <div class="kind"><span id="rsKind"></span><span id="rsNum"></span></div>
+        <div class="rsd" id="rsD"></div>
+        <div class="frame" id="rsFrame"></div>
+        <input id="rsIn" class="rsin" type="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your reported sentence" placeholder="Type the rest of the sentence">
+        <div class="row" style="margin-top:10px" id="rsBtns"><button class="btn primary" id="rsCheck">Check</button><button class="btn" id="rsPass">Don't know</button></div>
+        <div id="rsFb" hidden></div>
+      </div>
+    </div>
+    <div id="rsDone" hidden>
+      <div class="panel">
+        <p class="lbl" id="rsDoneLbl">Result</p>
+        <div class="score" id="rsScore">0%</div>
+        <div class="stats" id="rsStats"></div>
+        <div id="rsFailBox"><p class="lbl">To review</p><div id="rsFails"></div></div>
+        <div class="row" style="margin-top:20px"><button class="btn primary" id="rsRetry">Review missed sentences</button><button class="btn" id="rsBack">Back to start</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vPV" class="view" style="--rs:var(--pv)" hidden>
+    <div id="pvHome">
+      <div class="panel">
+        <p class="lbl">Exercise types</p>
+        <div class="chips" id="pvTypes"></div>
+        <p class="lbl">How many sentences</p>
+        <div class="sizes" id="pvSizes"></div>
+        <button class="btn primary" id="pvStart" style="width:100%">Start</button>
+        <p class="note" id="pvNote"></p>
+      </div>
+      <div class="section" id="pvWeakBox" hidden><h2>Rules you miss most</h2><div class="weak" id="pvWeak"></div></div>
+    </div>
+    <div id="pvTest" hidden>
+      <div class="top rs-top"><button class="btn" id="pvQuit" style="min-height:40px;padding:0 14px">Stop</button><div class="bar"><i class="h" id="pvBarH"></i><i class="m" id="pvBarM"></i></div><span class="count" id="pvCount">0/0</span></div>
+      <div class="panel rscard" id="pvCard">
+        <div class="kind"><span id="pvKind"></span><span id="pvNum"></span></div>
+        <div class="rsd" id="pvD"></div>
+        <div class="frame" id="pvFrame"></div>
+        <input id="pvIn" class="rsin" type="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your passive sentence" placeholder="Type the rest of the sentence">
+        <div class="row" style="margin-top:10px" id="pvBtns"><button class="btn primary" id="pvCheck">Check</button><button class="btn" id="pvPass">Don't know</button></div>
+        <div id="pvFb" hidden></div>
+      </div>
+    </div>
+    <div id="pvDone" hidden>
+      <div class="panel">
+        <p class="lbl" id="pvDoneLbl">Result</p>
+        <div class="score" id="pvScore">0%</div>
+        <div class="stats" id="pvStats"></div>
+        <div id="pvFailBox"><p class="lbl">To review</p><div id="pvFails"></div></div>
+        <div class="row" style="margin-top:20px"><button class="btn primary" id="pvRetry">Review missed sentences</button><button class="btn" id="pvBack">Back to start</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vCL" class="view" style="--rs:var(--cl)" hidden></section>
+  <section id="vGM" class="view" style="--rs:var(--gm)" hidden></section>
+  <section id="vNN" class="view" style="--rs:var(--nn)" hidden></section>
+
+  <section id="vHist" class="view" hidden>
+    <div class="seg" id="hSeg"><button data-m="select">Select Mode</button><button data-m="write">Write Mode</button><button data-m="rs">Reported speech</button><button data-m="pv">Passive</button><button data-m="cl">Make / get / do</button><button data-m="gm">Give / make</button><button data-m="nn">No / none / not</button></div>
+    <div class="panel">
+      <h2>Progress</h2>
+      <p class="lbl" id="hSub">Score in each test</p>
+      <div class="fig"><svg id="chart" role="img" aria-label="Score over time"></svg></div>
+    </div>
+    <div class="section">
+      <h2>All tests</h2>
+      <ul class="list" id="hList"></ul>
+      <p class="note" id="sync"></p>
+    </div>
+  </section>
+
+  <section id="vList" class="view" hidden>
+    <input class="search" id="q" type="search" placeholder="Search a word or preposition" autocomplete="off">
+    <div id="groups"></div>
+  </section>
+</div>
+
+<section id="vTest" hidden>
+  <input id="inp" class="ghostin" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the preposition">
+  <div class="in">
+    <div class="top">
+      <button class="btn" id="quit" style="min-height:40px;padding:0 14px">Quit</button>
+      <div class="bar"><i class="h" id="barH"></i><i class="m" id="barM"></i></div>
+      <span class="count" id="count">0/0</span>
+    </div>
+    <div class="stage"><div class="deck" id="deck"><div class="ghost g2"></div><div class="ghost g1"></div></div></div>
+    <div class="controls">
+      <div class="pile missp" id="pileM"><div class="stack" id="stM"></div><span class="num" id="numM">0</span><small>Wrong</small></div>
+      <div>
+        <div class="ask" id="ask"></div>
+        <div class="wbox" id="wbox" hidden>
+          <div class="fbox" id="fbox"><span id="ftxt"></span><i class="caret"></i></div>
+          <button id="pass" type="button">Don't know</button>
+        </div>
+      </div>
+      <div class="pile hitp" id="pileH"><div class="stack" id="stH"></div><span class="num" id="numH">0</span><small>Right</small></div>
+    </div>
+    <div class="opts" id="opts"></div>
+  </div>
+</section>
+
+<div class="modal" id="modal" hidden>
+  <div class="panel">
+    <h2>Leave the test?</h2>
+    <p id="mTxt" style="color:var(--mute)"></p>
+    <div class="row">
+      <button class="btn primary" id="mSave">Save and quit</button>
+      <button class="btn" id="mDrop">Discard</button>
+      <button class="btn" id="mBack">Keep going</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="helpModal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="panel"><button id="helpClose" aria-label="Close">×</button><h2 id="helpTitle"></h2><div id="helpBody"></div>
+  <button class="btn primary" id="helpOk" style="width:100%;margin-top:14px">Got it</button></div>
+</div>
+
+<script>
+{
+const RAW={
+v:`account [for]|accuse sb [of]|accustom sb [to]|agree [with] sb/sth [about]|amount [to]|apologise (to sb) [for]|appeal [to]|apply [to]|approve [of]|attach sth [to]|attribute sth [to]|base sth [on]|believe [in]|blame sb/sth [for]|charge sb [for]~a price or a service|charge sb [with]~a crime|comment [on]|compare sb/sth [to/with]|compete [with]|concentrate [on]|connect sb/sth [with]|consider sb/sth [as]|consist [of]|contrast sb/sth [with]|cope [with]|dedicate sth [to]|depend [on]|devote sth [to]|differ [from]|disapprove [of]|discourage sb [from]|distinguish sb/sth [from]|distract sb [from]|divide sth [into/between]|dream [of]|exclude sb/sth [from]|experiment [on]|focus [on]|help (sb) [with]|hope [for]|impress sb [with]|include sb/sth [in]|insure (sth) [against]|interfere [with/in]|invest (sth) [in]|involve sb [in]|link sb/sth [to/with]|listen [to]|object [to]|operate [on]|participate [in]|persist [in]|prepare (sb/sth) [for]|prevent sb/sth [from]|prohibit sb/sth [from]|protest [against]|provide sb [with]|react [to/against]|recognise sb/sth [as]|recover [from]|refer sb/sth [to]|regard sb/sth [as]|relate sb/sth [to]|rely [on]|remind sb [of]|resort [to]|result [in]|search [for]|separate sb/sth [from]|spend sth [on]|suffer [from]|think [about/of]|warn sb [about/against]`,
+a:`acceptable [to]|afraid [of]|angry [with/about]|anxious [about]|available [to/for]|aware [of]|capable [of]|closed [to]|confident [of/in]|convenient [for]|critical [of]|damaging [for]|delighted [with/by/at]|dependent [on]|devoted [to]|different [from/to]|disappointed [with]|familiar [with/to]|good/bad/clever [at]|in common [with]|independent [of]|interested [in]|involved [in]|kind [to]|obsessed [with]|open [to]|pleased [with/about]|prejudiced [against]|proud [of]|relevant [to]|responsible [to/for]|sensitive [to]|shocked [at/by]|sorry [about/for]|suitable [for]|suited [to]|surprised [at/by]|tired [of]|tolerant [of]|upset [about]`,
+n:`attention [to]|belief [in]|capacity [for]|confidence [in]|criticism [of]|difficulty [in/with]|discussion [about]|experience [of/in]|information [on/about]|problem [of/with]|reputation [for]|trust [in]`};
+
+const CAT={v:{name:'Verbs',c:'var(--v)',fg:'#fff'},n:{name:'Nouns',c:'var(--n)',fg:'#fff'},a:{name:'Adjectives',c:'var(--a)',fg:'#1d1a10'}};
+const KIND={select:'Select Mode',write:'Write Mode',rs:'Reported speech',pv:'Passive',cl:'Make / get / do',gm:'Give / make',nn:'No / none / not'};
+const SCOPE={full:'Full deck',sample:'Sample',review:'Missed-cards review',rsset:'Generated sentences',rsreview:'Missed-sentences review',pvset:'Generated sentences',pvreview:'Missed-sentences review',clpick:'Which verb?',cltype:'Write the form',clreview:'Missed-sentences review',gmpick:'Which verb?',gmtype:'Write the form',gmreview:'Missed-sentences review',nnpick:'Fill the gap',nnspot:'Spot the mistake',nnreview:'Missed-sentences review'};
+const OLDSCOPE={completo:'full',muestra:'sample',repaso:'review'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const soft=s=>esc(s).replace(/\(([^)]*)\)/g,'<i>($1)</i>').replace(/(^|\s)(sb\/sth|sb|sth)(?=\s|$)/g,'$1<i>$2</i>');
+const CARDS=[];
+for(const k of ['v','n','a'])for(const line of RAW[k].split('|')){
+  const [txt,hint]=line.split('~');
+  const parts=txt.split(/(\[[^\]]+\])/).filter(Boolean);
+  const preps=[],slots=[];let front='',full='';
+  for(const p of parts){if(p[0]==='['){const w=p.slice(1,-1);slots.push(w.split('/'));preps.push(w.replace(/\//g,' / '));front+=`<span class="gap" data-g="${slots.length-1}"></span>`;full+='<b>'+esc(w)+'</b>'}else{front+=soft(p);full+=soft(p)}}
+  CARDS.push({id:k+':'+txt,k,front,full,slots,prep:preps.join(' … '),hint:hint||'',plain:txt.replace(/[\[\]]/g,'')});
+}
+const byId=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const $=id=>document.getElementById(id);
+const inp=$('inp'),fbox=$('fbox'),ftxt=$('ftxt');
+let boxState='';
+function syncBox(){const f=document.activeElement===inp,v=inp.value;ftxt.innerHTML=v?esc(v):(f?'':'<span class="ph">Tap here to type</span>');fbox.className='fbox'+(f?' focus':'')+(boxState?' '+boxState:'')}
+const focusInp=()=>{try{inp.focus({preventScroll:true})}catch(e){inp.focus()}};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let sel={v:true,n:true,a:true},size=0,mode=lsGet('prep-mode')==='write'?'write':'select',hMode=mode,tests=[],T=null,busy=false,db=null,uid=null;
+const kindOf=t=>t.kind||'select',scopeOf=t=>t.scope||OLDSCOPE[t.mode]||'full';
+
+/* ---------- viewport: keep the test inside the visible area above the keyboard ---------- */
+const vv=window.visualViewport,root=document.documentElement;
+function fit(){root.style.setProperty('--vh',(vv?vv.height:innerHeight)+'px');root.style.setProperty('--vt',(vv?vv.offsetTop:0)+'px')}
+if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}addEventListener('resize',fit);fit();
+inp.addEventListener('focus',()=>{for(const d of [60,300])setTimeout(()=>{if(document.body.classList.contains('testing')){window.scrollTo(0,0);fit()}},d)});
+
+/* ---------- storage ---------- */
+const LS='prep-c1-tests';
+try{tests=JSON.parse(lsGet(LS)||'[]')}catch(e){tests=[]}
+const lsSave=()=>lsSet(LS,JSON.stringify(tests));
+const setSync=s=>{$('sync').textContent=s};
+async function saveTest(t){
+  tests=tests.filter(x=>x.id!==t.id).concat(t).sort((a,b)=>a.at-b.at);lsSave();
+  if(db&&uid){try{await db.collection('data/users/'+uid).doc(t.id).set(t);setSync('History saved to your account.')}catch(e){setSync('Could not save to your account; kept in this browser.')}}
+}
+(async()=>{
+  try{
+    const c=window.claude;if(!c||!c.use){setSync('History saved in this browser only.');return}
+    db=await c.use('db');const u=await c.use('user');uid=u?await u.id():null;
+    if(!db||!uid){db=null;setSync('History saved in this browser only.');return}
+    const timer=setTimeout(()=>setSync('Storage not reachable yet; showing the local copy.'),10000);
+    const snap=await db.collection('data/users/'+uid).get();clearTimeout(timer);
+    const remote=snap.docs.filter(d=>d.exists&&d.id.startsWith('t')).map(d=>d.data());
+    const ids=new Set(remote.map(r=>r.id)),localOnly=tests.filter(t=>!ids.has(t.id));
+    tests=remote.concat(localOnly).sort((a,b)=>a.at-b.at);lsSave();
+    for(const t of localOnly){try{await db.collection('data/users/'+uid).doc(t.id).set(t)}catch(e){}}
+    setSync('History synced to your account, so you see it on any device.');
+    renderHome();if(window.__rs)window.__rs.home();if(window.__pv)window.__pv.home();if(window.__cl)window.__cl.home();if(window.__gm)window.__gm.home();if(window.__nn)window.__nn.home();if(!$('vHist').hidden)renderHist();if(!$('vHub').hidden)openHub();
+  }catch(e){db=null;setSync('History saved in this browser only.')}
+})();
+
+/* ---------- views ---------- */
+const TABS={vHome:'tabPlay',vDone:'tabPlay',vRS:'tabRS',vPV:'tabPV',vCL:'tabCL',vGM:'tabGM',vNN:'tabNN',vHist:'tabHist',vList:'tabList'};
+function show(v){
+  for(const s of ['vHub','vHome','vDone','vRS','vPV','vCL','vGM','vNN','vHist','vList','vTest'])$(s).hidden=s!==v;
+  document.body.classList.toggle('testing',v==='vTest');
+  for(const t of ['tabPlay','tabRS','tabPV','tabCL','tabGM','tabNN','tabHist','tabList'])$(t).setAttribute('aria-selected',TABS[v]===t);
+  if(v!=='vTest')crumbs(v);
+  const el=$(v);if(v!=='vTest'){el.classList.remove('view');void el.offsetWidth;el.classList.add('view');window.scrollTo({top:0})}
+}
+$('tabPlay').onclick=()=>{renderHome();show('vHome')};
+$('tabHist').onclick=()=>{renderHist();show('vHist')};
+$('tabList').onclick=()=>{renderList();show('vList')};
+
+function pool(){return CARDS.filter(c=>sel[c.k])}
+function renderHome(){
+  for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===mode);
+  $('chips').innerHTML=['v','n','a'].map(k=>`<button class="chip" style="--c:${CAT[k].c};--fg:${CAT[k].fg}" data-k="${k}" aria-pressed="${sel[k]}"><b>${CAT[k].name}</b><span>${CARDS.filter(c=>c.k===k).length} cards</span></button>`).join('');
+  const n=pool().length;
+  $('sizes').innerHTML=[[0,'All ('+n+')'],[20,'20'],[40,'40']].map(([v,l])=>`<button data-s="${v}" aria-pressed="${size===v}" ${v&&v>=n?'disabled':''}>${l}</button>`).join('');
+  $('start').disabled=!n;$('start').textContent=n?`Start ${KIND[mode]} · ${size&&size<n?size:n} cards`:'Pick at least one category';
+  $('howto').textContent=mode==='select'
+    ?'Pick the missing preposition from the buttons. If there are two gaps, fill them in order. The card only flips once you answer: right answers go to the green pile, wrong ones to the red pile.'
+    :'Type the missing preposition and press Enter. The keyboard stays open for the whole test. If there are two gaps, type the first, press Enter, then the second. Press Enter again to skip the wait after each result.';
+  const w=weakest(mode);$('weakBox').hidden=!w.length;$('weakTitle').textContent=`Your trickiest cards · ${KIND[mode]}`;
+  $('weak').innerHTML=w.map(([id,f,s])=>`<span class="tag" style="--c:${CAT[byId[id].k].c}">${esc(byId[id].plain)}<em>${f}/${s}</em></span>`).join('');
+}
+$('modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;mode=b.dataset.m;lsSet('prep-mode',mode);renderHome()};
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;sel[b.dataset.k]=!sel[b.dataset.k];renderHome()};
+$('sizes').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;size=+b.dataset.s;renderHome()};
+function weakest(kind){const m={};for(const t of tests){if(kindOf(t)!==kind)continue;for(const id of t.seen||[])(m[id]=m[id]||[0,0])[1]++;for(const id of t.failed||[])if(m[id])m[id][0]++}
+  return Object.entries(m).filter(([id,[f]])=>f>0&&byId[id]).map(([id,[f,s]])=>[id,f,s]).sort((a,b)=>b[1]/b[2]-a[1]/a[2]||b[1]-a[1]).slice(0,12)}
+
+/* ---------- test ---------- */
+const OPTS=['about','against','as','at','between','by','for','from','in','into','of','on','to','with'];
+$('opts').innerHTML=OPTS.map(w=>`<button class="opt" data-w="${w}">${w}</button>`).join('');
+$('opts').onclick=e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)submit(b.dataset.w,b)};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const cur=()=>byId[T.queue[T.i]];
+function startTest(ids,scope,kind){
+  T={id:'t'+Date.now(),kind,scope,at:Date.now(),cats:[...new Set(ids.map(i=>byId[i].k))],queue:shuffle(ids.slice()),i:0,hit:[],miss:[],wrong:{},finished:false};
+  $('deck').querySelectorAll('.card').forEach(c=>c.remove());
+  drawStack('stM',[]);drawStack('stH',[]);
+  $('opts').hidden=kind!=='select';$('wbox').hidden=kind!=='write';$('vTest').classList.toggle('w',kind==='write');
+  fit();show('vTest');
+  if(kind==='write'){inp.value='';boxState='';focusInp();syncBox()}
+  dealCard();
+}
+$('start').onclick=()=>{let ids=shuffle(pool().map(c=>c.id));if(size&&size<ids.length)ids=ids.slice(0,size);startTest(ids,size?'sample':'full',mode)};
+function updateTop(){const n=T.queue.length;$('count').textContent=`${T.i}/${n}`;
+  $('barH').style.width=T.hit.length/n*100+'%';$('barM').style.width=T.miss.length/n*100+'%';
+  $('numH').textContent=T.hit.length;$('numM').textContent=T.miss.length;
+  const left=n-T.i;document.querySelector('.g1').style.opacity=left>1?1:0;document.querySelector('.g2').style.opacity=left>2?1:0}
+function dealCard(){
+  updateTop();const c=cur();T.g=0;T.done=false;T.picks=[];clearTimeout(T.timer);
+  const el=document.createElement('div');el.className='card';el.style.setProperty('--c',CAT[c.k].c);el.style.setProperty('--fg',CAT[c.k].fg);
+  el.innerHTML=`<div class="inner"><div class="face front"><div class="kind"><span>${CAT[c.k].name}</span><span>${T.i+1}</span></div><div class="mid"><div class="phrase">${c.front}</div>${c.hint?`<div class="hint">${esc(c.hint)}</div>`:''}</div><div class="tap">${T.kind==='select'?'Pick the preposition below':'Type the preposition'}</div></div>
+  <div class="face back"><div class="kind"><span>${CAT[c.k].name}</span><span>${T.i+1}</span></div><div class="mid"><div class="verdict"></div><div class="prep">${esc(c.prep)}</div><div class="full">${c.full}</div>${c.hint?`<div class="hint" style="color:var(--mute)">${esc(c.hint)}</div>`:''}</div><div class="tap" style="color:var(--mute)">Tap to continue</div></div></div>`;
+  el.addEventListener('pointerup',advance);
+  $('deck').appendChild(el);T.el=el;
+  for(const o of $('opts').children){o.disabled=false;o.className='opt'}
+  inp.value='';boxState='';syncBox();
+  setGap();
+  el.animate([{transform:'translate(40px,-60px) rotate(9deg) scale(.92)',opacity:0},{transform:'translate(-4px,4px) rotate(-1.2deg) scale(1.01)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:480,easing:'cubic-bezier(.2,.9,.3,1)'});
+  busy=false;
+}
+function activeGap(){return T.el.querySelector(`.front .gap[data-g="${T.g}"]`)}
+function setGap(){const c=cur();T.el.querySelectorAll('.front .gap').forEach(g=>g.classList.toggle('on',+g.dataset.g===T.g));
+  $('ask').innerHTML=c.slots.length>1?`Gap <b>${T.g+1}</b> of ${c.slots.length}`:(T.kind==='select'?'Which preposition?':'Type it and press Enter')}
+inp.addEventListener('input',()=>{
+  if(!T||T.kind!=='write'||T.finished)return;
+  if(T.done||busy){inp.value='';return}
+  boxState='';syncBox();
+  const g=activeGap();if(!g)return;const v=inp.value.trim();
+  g.textContent=v;g.classList.toggle('typing',!!v);g.classList.toggle('on',!v);
+});
+inp.addEventListener('keydown',e=>{if(e.key!=='Enter'||!T||T.finished)return;e.preventDefault();if(T.done)advance();else submit(inp.value)});
+function flashInput(cls){boxState='';syncBox();void fbox.offsetWidth;boxState=cls;syncBox()}
+function submit(raw,b){
+  if(!T||T.done||busy)return;const w=String(raw).trim().toLowerCase().replace(/\s+/g,' ');if(!w)return;
+  const c=cur(),ok=c.slots[T.g].includes(w);T.picks.push(w);
+  const gap=activeGap();if(gap)gap.outerHTML=`<span class="fill">${esc(w)}</span>`;
+  if(ok){T.g++;
+    if(T.g<c.slots.length){if(b){b.classList.add('good');setTimeout(()=>b.classList.remove('good'),380)}else{flashInput('good');inp.value='';syncBox()}setGap();return}
+    if(b)b.classList.add('good');else flashInput('good');reveal(true,w)}
+  else{if(b){b.classList.add('bad');for(const s of c.slots[T.g]){const o=$('opts').querySelector(`[data-w="${s}"]`);if(o)o.classList.add('should')}}else flashInput('bad');reveal(false,w)}
+}
+/* keep the keyboard open: taps inside the test don't steal focus from the input */
+const keepEl=e=>e.target.closest('#pass,#fbox')||(T.done&&e.target.closest('.card'));
+const keep=e=>{if(T&&T.kind==='write'&&!T.finished&&keepEl(e))e.preventDefault()};
+/* tap anywhere else to hide the keyboard; tap the answer box to bring it back */
+$('vTest').addEventListener('pointerdown',e=>{if(!T||T.kind!=='write'||T.finished||keepEl(e)||e.target.closest('#quit'))return;inp.blur()});
+fbox.addEventListener('pointerup',()=>{if(T&&!T.finished)focusInp()});
+inp.addEventListener('focus',syncBox);inp.addEventListener('blur',syncBox);
+$('vTest').addEventListener('mousedown',keep);$('vTest').addEventListener('touchstart',keep,{passive:false});
+$('pass').addEventListener('pointerup',()=>{if(!T||T.done||busy)return;T.picks.push('—');flashInput('bad');reveal(false,null)});
+function reveal(ok,w){
+  T.done=true;T.ok=ok;if(!ok)T.wrong[T.queue[T.i]]=T.picks.join(' … ');
+  for(const o of $('opts').children)o.disabled=true;
+  const v=T.el.querySelector('.verdict');v.className='verdict '+(ok?'ok':'ko');T.el.querySelector('.back').classList.add(ok?'ok':'ko');
+  v.innerHTML=ok?'CORRECT':`INCORRECT<small>${w?`You ${T.kind==='select'?'picked':'wrote'} <s>${esc(w)}</s>`:'No answer given'}</small>`;
+  $('ask').innerHTML=ok?'<span class="rk" style="color:var(--hit)">CORRECT</span>':'<span class="rk" style="color:var(--miss)">INCORRECT</span>';
+  setTimeout(()=>{if(!T||!T.el)return;inp.value='';syncBox();T.el.classList.add('flip');
+    T.el.animate([{transform:'scale(1)'},{transform:'scale(1.05) translateY(-8px)'},{transform:'scale(1)'}],{duration:560,easing:'ease-out'});
+    T.timer=setTimeout(advance,ok?750:1500)},ok?120:220);
+}
+function advance(){if(!T||!T.done||busy||T.finished)return;clearTimeout(T.timer);answer(T.ok)}
+function answer(ok){
+  busy=true;
+  const id=T.queue[T.i];(ok?T.hit:T.miss).push(id);T.i++;
+  const el=T.el,pile=$(ok?'pileH':'pileM'),st=$(ok?'stH':'stM');
+  const a=el.getBoundingClientRect(),b=st.getBoundingClientRect();
+  const tx=b.left+b.width/2-(a.left+a.width/2),ty=b.top+b.height/2-(a.top+a.height/2),s=b.width/a.width;
+  const r=(ok?1:-1)*(14+Math.random()*10);
+  const anim=el.animate([{transform:'none'},{transform:`translate(${tx*.45}px,${ty*.3-40}px) rotate(${r*.6}deg) scale(.7)`,offset:.45},{transform:`translate(${tx}px,${ty}px) rotate(${r}deg) scale(${s})`,opacity:.2}],{duration:520,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
+  updateTop();
+  anim.onfinish=()=>{el.remove();drawStack(ok?'stH':'stM',ok?T.hit:T.miss);pile.classList.remove('bump');void pile.offsetWidth;pile.classList.add('bump');
+    if(T.i>=T.queue.length)finish(true);else dealCard()};
+}
+function drawStack(id,arr){const last=arr.slice(-6);
+  $(id).innerHTML=last.length?last.map((cid,i)=>`<div style="--c:${CAT[byId[cid].k].c};transform:translate(${(i%2?2:-2)}px,${-i*2}px) rotate(${((cid.length*7+i*13)%11)-5}deg)"></div>`).join(''):'<div class="empty"></div>'}
+document.addEventListener('keydown',e=>{if($('vTest').hidden||!$('modal').hidden||!T||e.target===inp)return;
+  if((e.key==='Enter'||e.key===' ')&&T.done){e.preventDefault();advance()}});
+
+$('quit').onclick=()=>{if(!T.i){endTest();renderHome();show('vHome');return}
+  $('mTxt').textContent=`You've done ${T.i} of ${T.queue.length} cards. Save it as an unfinished test or discard it.`;$('modal').hidden=false};
+$('mBack').onclick=()=>{$('modal').hidden=true;if(T&&T.kind==='write')focusInp()};
+$('mDrop').onclick=()=>{$('modal').hidden=true;endTest();renderHome();show('vHome')};
+$('mSave').onclick=()=>{$('modal').hidden=true;finish(false)};
+function endTest(){if(T){T.finished=true;clearTimeout(T.timer)}inp.blur();$('deck').querySelectorAll('.card').forEach(c=>c.remove());T=null}
+
+function fmtTime(ms){const s=Math.round(ms/1000);return s<60?s+' s':Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s'}
+function finish(complete){
+  const t=T;
+  const rec={id:t.id,kind:t.kind,scope:t.scope,at:t.at,cats:t.cats,total:t.queue.length,done:t.i,ok:t.hit.length,ko:t.miss.length,ms:Date.now()-t.at,complete,failed:t.miss.slice(),wrong:t.wrong,seen:t.hit.concat(t.miss)};
+  endTest();saveTest(rec);
+  const pct=rec.done?Math.round(rec.ok/rec.done*100):0;
+  $('doneLbl').textContent=`${KIND[rec.kind]} · ${complete?'Test finished':'Saved as unfinished'}`;
+  $('dStats').innerHTML=`<div><b style="color:var(--hit)">${rec.ok}</b><span>Right</span></div><div><b style="color:var(--miss)">${rec.ko}</b><span>Wrong</span></div><div><b>${fmtTime(rec.ms)}</b><span>Time</span></div>`;
+  $('dFail').innerHTML=rec.failed.map(id=>`<span class="tag" style="--c:${CAT[byId[id].k].c}">${esc(byId[id].plain)}<em>you put ${esc(rec.wrong[id]||'')}</em></span>`).join('');
+  $('dFailBox').hidden=!rec.failed.length;$('retry').hidden=!rec.failed.length;
+  $('retry').textContent=`Review missed cards (${rec.failed.length})`;$('retry').onclick=()=>startTest(rec.failed,'review',rec.kind);
+  show('vDone');
+  const el=$('dScore'),t0=performance.now();
+  const tick=now=>{const p=Math.min((now-t0)/900,1),e=1-Math.pow(1-p,3);el.textContent=Math.round(pct*e)+'%';if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+}
+$('home').onclick=()=>{renderHome();show('vHome')};
+
+/* ---------- history ---------- */
+const fmtDate=ms=>new Date(ms).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+$('hSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;hMode=b.dataset.m;renderHist()};
+const shown=()=>tests.filter(t=>kindOf(t)===hMode);
+function renderHist(){
+  for(const b of $('hSeg').children)b.setAttribute('aria-pressed',b.dataset.m===hMode);
+  const list=shown().reverse();
+  $('hList').innerHTML=list.length?list.map(t=>{const pct=t.done?Math.round(t.ok/t.done*100):0;
+    return `<li><details><summary><div><div class="when">${esc(fmtDate(t.at))}</div><div class="meta">${esc(SCOPE[scopeOf(t)])} · ${t.ok}/${t.done}${t.complete?'':' of '+t.total+' (unfinished)'} · ${esc(fmtTime(t.ms))}</div></div><div class="dots">${(t.cats||[]).filter(k=>CAT[k]).map(k=>`<i style="--c:${CAT[k].c}" title="${CAT[k].name}"></i>`).join('')}</div><div class="pct">${pct}%</div></summary>
+    <div class="weak" style="padding:0 0 14px">${(t.kind==='rs'&&window.__rs?window.__rs.failHtml(t):t.kind==='pv'&&window.__pv?window.__pv.failHtml(t):t.kind==='cl'&&window.__cl?window.__cl.failHtml(t):t.kind==='gm'&&window.__gm?window.__gm.failHtml(t):t.kind==='nn'&&window.__nn?window.__nn.failHtml(t):(t.failed||[]).filter(id=>byId[id]).map(id=>`<span class="tag" style="--c:${CAT[byId[id].k].c}">${esc(byId[id].plain)}${t.wrong&&t.wrong[id]?`<em>you put ${esc(t.wrong[id])}</em>`:''}</span>`).join(''))||'<span class="meta">No mistakes. Perfect.</span>'}</div></details></li>`}).join('')
+    :`<li class="empty-s">No ${KIND[hMode]} tests yet. Each one you finish shows up here.</li>`;
+  drawChart();
+}
+const svg=$('chart');
+function drawChart(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const pts=shown().filter(t=>t.done);
+  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="14">The chart appears after your first ${KIND[hMode]} test</text>`;$('hSub').textContent='Score in each test';return}
+  const L=W<520?28:36,R=14,Tp=14,B=26,iw=W-L-R,ih=H-Tp-B;
+  const X=i=>L+(pts.length===1?iw/2:i/(pts.length-1)*iw),Y=v=>Tp+ih-(v/100)*ih;
+  let g='';for(const v of [0,50,100])g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`;
+  const p=pts.map((t,i)=>[X(i),Y(t.ok/t.done*100)]);
+  g+=`<path d="M${p[0][0]},${Y(0)} ${p.map(q=>`L${q[0]},${q[1]}`).join(' ')} L${p[p.length-1][0]},${Y(0)}Z" fill="var(--ink)" opacity=".06"/><path d="${p.map((q,i)=>(i?'L':'M')+q[0]+','+q[1]).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  g+=p.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="${scopeOf(pts[i])==='review'?'var(--v)':'var(--ink)'}" stroke="var(--surf)" stroke-width="2"><title>${esc(fmtDate(pts[i].at))}: ${Math.round(pts[i].ok/pts[i].done*100)}%</title></circle>`).join('');
+  if(W>=520){const step=Math.ceil(pts.length/6);pts.forEach((t,i)=>{if(i%step===0||i===pts.length-1)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(new Date(t.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</text>`})}
+  svg.innerHTML=g;
+  $('hSub').textContent=`Score in each test · ${pts.length} test${pts.length>1?'s':''}`+(pts.some(t=>scopeOf(t)==='review')?' · orange = missed-cards review':'');
+}
+const ro=new ResizeObserver(()=>{if(!$('vHist').hidden)drawChart()});ro.observe(svg);
+
+/* ---------- word list ---------- */
+function renderList(){
+  const q=$('q').value.trim().toLowerCase();
+  $('groups').innerHTML=['v','n','a'].map(k=>{
+    const items=CARDS.filter(c=>c.k===k&&(!q||c.plain.toLowerCase().includes(q)));
+    if(!items.length)return '';
+    return `<div class="grp" style="--c:${CAT[k].c}"><h2><i></i>${CAT[k].name} + preposition <span>${items.length}</span></h2><div class="words">${items.map(c=>`<div class="wl">${c.full}${c.hint?`<small>${esc(c.hint)}</small>`:''}</div>`).join('')}</div></div>`}).join('')||'<p class="empty-s">Nothing matches that search.</p>';
+}
+$('q').addEventListener('input',renderList);
+
+/* ---------- hub: grammar and vocabulary topics ---------- */
+const SECS=[
+ {id:'gram',name:'Grammar',c:'var(--cl)',intro:'Structures that come up again and again at C1. Sentences are generated at random every time.',items:[
+  {t:'Reported speech',d:'Turn direct speech into reported speech: tense back-shift, pronouns, time and place words.',go:'rs',kinds:['rs']},
+  {t:'Passive',d:'Rewrite active sentences in the passive, including reporting verbs and causatives.',go:'pv',kinds:['pv']},
+  {t:'No / none / not',d:'Fill the gap or spot the mistake: no + noun, not + verb or adjective, none (of).',go:'nn',kinds:['nn']}]},
+ {id:'voc',name:'Vocabulary',c:'var(--v)',intro:'Collocations and fixed phrases that C1 candidates often get wrong.',items:[
+  {t:'Dependent prepositions',d:'Flip cards with verbs, nouns and adjectives that take a fixed preposition.',go:'prep',kinds:['select','write']},
+  {t:'Make / get / do',d:'{n} collocations in generated sentences: choose the verb or write its form.',n:'__cl',go:'cl',kinds:['cl']},
+  {t:'Give / make',d:'{n} collocations candidates often mix up (make an apology, give a speech, give someone a refund…): choose the verb or write its form.',n:'__gm',go:'gm',kinds:['gm']}]}
+];
+const secById=Object.fromEntries(SECS.map(s=>[s.id,s]));
+const GO={prep:{sec:'voc',t:'Dependent prepositions',open:()=>{renderHome();show('vHome')}},cl:{sec:'voc',t:'Make / get / do',open:()=>$('tabCL').click()},gm:{sec:'voc',t:'Give / make',open:()=>$('tabGM').click()},nn:{sec:'gram',t:'No / none / not',open:()=>$('tabNN').click()},rs:{sec:'gram',t:'Reported speech',open:()=>$('tabRS').click()},pv:{sec:'gram',t:'Passive',open:()=>$('tabPV').click()}};
+const VIEWGO={vHome:'prep',vDone:'prep',vList:'prep',vCL:'cl',vGM:'gm',vNN:'nn',vRS:'rs',vPV:'pv'};
+function crumbs(v){
+  const c=[];const H=()=>c.push(['Home',()=>openHub()]);
+  if(v==='vHub'){}
+  else if(v==='vHist'){H();c.push(['History'])}
+  else if(VIEWGO[v]){const g=GO[VIEWGO[v]];H();c.push([secById[g.sec].name+' · '+g.t,v==='vList'?g.open:null]);if(v==='vList')c.push(['Word list'])}
+  $('crumbs').hidden=!c.length;
+  $('crumbs').innerHTML=c.map(([t,f],i)=>(i?'<span class="sep" aria-hidden="true">›</span>':'')+(f?`<button data-i="${i}">${esc(t)}</button>`:`<b aria-current="page">${esc(t)}</b>`)).join('');
+  $('crumbs').onclick=e=>{const b=e.target.closest('button');if(b)c[+b.dataset.i][1]()};
+  $('toHist').setAttribute('aria-pressed',v==='vHist');
+}
+const statsFor=kinds=>{const ts=tests.filter(t=>kinds.includes(kindOf(t))&&t.done);if(!ts.length)return null;const last=ts[ts.length-1];return{n:ts.length,last:Math.round(last.ok/last.done*100)}};
+const hubDesc=it=>{if(!it.n)return it.d;const m=window[it.n];return m&&m._tpl?it.d.replace('{n}',new Set(m._tpl.map(t=>t.lab)).size):it.d.replace('{n} c','C')};
+addEventListener('load',()=>{if(!$('vHub').hidden)openHub()});
+function openHub(){
+  $('hubBody').innerHTML=SECS.map(s=>`<div class="hubsec" style="--c:${s.c}"><h2><i></i>${esc(s.name)}</h2><p class="secintro">${esc(s.intro)}</p><div class="parts">${s.items.map((it,i)=>{
+    const st=statsFor(it.kinds);
+    const right=st?`<span class="st"><strong>${st.last}%</strong>last of ${st.n} test${st.n>1?'s':''}</span>`:'<span class="st">Not started</span>';
+    return `<button class="part" data-s="${s.id}" data-i="${i}"><span class="pn">${i+1}</span><span><b>${esc(it.t)}</b><span class="d">${esc(hubDesc(it))}</span></span>${right}</button>`}).join('')}</div></div>`).join('');
+  show('vHub');
+}
+$('hubBody').onclick=e=>{const b=e.target.closest('.part');if(!b)return;GO[secById[b.dataset.s].items[+b.dataset.i].go].open()};
+$('toHist').onclick=()=>{renderHist();show('vHist')};
+$('toList').onclick=()=>{renderList();show('vList')};
+
+
+/* ---------- "How it works" for each activity ---------- */
+const hm=(t,c,d)=>`<div class="hm" style="--c:${c}"><b>${t}</b><p>${d}</p></div>`;
+const colHelp=(name,verbs,c,ex,forms)=>({t:name,c,b:`<p>You get a sentence with one gap. The gap is always a form of ${verbs}, and what decides which verb is the collocation: the noun or phrase that follows it. Every sentence is built when you play from the collocation list, with different people, tenses, questions, negatives and situations, so you learn the collocation, not the sentence.</p>
+<h3>Modes</h3>
+${hm('Which verb?',c,`Choose ${verbs} with the buttons (or keys <kbd>1</kbd> <kbd>2</kbd>${verbs.includes(' or do')?' <kbd>3</kbd>':''}). Tense doesn't matter here: you only decide the verb. After answering you see the exact form it takes in that sentence.`)}
+${hm('Write the form',c,`Type only the word that goes in the gap, in the right form: ${forms}. Anything already in the sentence (has, will, is…) stays out: “She has ___ a mistake” → <i>made</i>. Press <kbd>Enter</kbd> to check.`)}
+<h3>Good to know</h3>
+<ul><li>A few collocations take both verbs (${ex}). Either one counts.</li>
+<li>If your answer is marked wrong but you think it works too, press <b>Ask Claude</b> and it checks whether yours is also a natural collocation. If it is, the point is given back.</li>
+<li>Use the verb buttons to practise one verb only, and pick 10, 20 or 30 sentences.</li>
+<li>After the test you can repeat only the sentences you missed. The start screen shows the collocations you miss most, and the full list with a search box.</li></ul>`});
+const writeHelp=(what,first,c)=>`<p>${what}</p>
+<p>${first}</p>
+<h3>Checking your answer</h3>
+<ul><li>Type only what comes after the words given; they are shown in front of the box. Capitals, full stops and contractions (he'd, wasn't) don't matter.</li>
+<li>The common correct variants are accepted, and after each answer you see the model sentence, the alternatives and the rules that applied.</li>
+<li>If yours doesn't match but you think it's right, press <b>Ask Claude</b> to have it checked. If Claude agrees, the point is given back.</li>
+<li><b>Don't know</b> shows the answer and counts the sentence as missed.</li>
+<li>After the test you can repeat only the sentences you missed. The start screen shows the rules you miss most.</li></ul>`;
+const HELP={
+ prep:{t:'Dependent prepositions',c:'var(--v)',b:`<p>A deck of ${CARDS.length} flip cards with verbs, nouns and adjectives that always take the same preposition. Each card shows the phrase with the preposition missing (“depend ___”). Answer and the card flips: right answers go to the green pile, wrong ones to the red pile.</p>
+<h3>Modes</h3>
+${hm('Select Mode','var(--v)','Pick the preposition from 14 buttons. Quicker, good for a first round or for revising on the go.')}
+${hm('Write Mode','var(--n)','No options: type the preposition and press <kbd>Enter</kbd>. Closer to the exam, where nobody gives you choices. The keyboard stays open for the whole test, and <kbd>Enter</kbd> also skips the wait after each card.')}
+<h3>Good to know</h3>
+<ul><li><b>Categories</b>: practise verbs, nouns, adjectives or any mix. <b>How many cards</b>: the full deck, or a random 20 or 40.</li>
+<li>Some phrases take two prepositions (“agree with sb about sth”): fill the gaps in order.</li>
+<li>Where two prepositions are both correct (“compare to / with”), either one counts.</li>
+<li>Some cards carry a hint (“charge sb for · a price or a service”) because the preposition changes the meaning.</li>
+<li>After the test you can review only the missed cards. The start screen shows your trickiest cards, and <b>See the word list</b> has every phrase with a search box.</li></ul>`},
+ rs:{t:'Reported speech',c:'var(--rs)',b:writeHelp(`You see what someone said, in quotation marks, and turn it into reported speech. Every sentence is generated when you play, mixing ${'verb phrases, tenses and modals, time and place words, subjects and speakers'}, so you won't see the same list twice.`,
+ `Choose the <b>types</b> you want to practise:</p>${hm('Statements','var(--rs)','“I’m ill” → She said (that) she was ill. Tense back-shift, pronouns, time and place words (tomorrow → the next day, here → there).')}${hm('Questions','var(--rs)','“Are you coming?” → He asked me if / whether I was coming. “Where do you live?” → She wanted to know where I lived. Statement word order, no do / did.')}${hm('Commands & requests','var(--rs)','“Don’t be late.” → He told me not to be late. “Could you help me?” → She asked me to help her.')}<p>In the report, “me” is you, so “you” in the quote becomes “I / me”.`,'var(--rs)')},
+ pv:{t:'Passive',c:'var(--pv)',b:writeHelp('You see an active sentence and rewrite it in the passive, starting with the words given. Every sentence is generated when you play, from verbs with their own objects and agents, tenses and modals.',
+ `Choose the <b>types</b> you want to practise:</p>${hm('Basic passive','var(--pv)','All tenses and modals: is built, was being built, has been built, must have been built… Leave out the agent when it’s someone, they or people; keep it with “by” when it tells you who did it.')}${hm('It is said / is said to…','var(--pv)','People say that he is rich → It is said that he is rich / He is said to be rich. Watch the infinitive: to be, to be doing, to have done.')}${hm('Have something done','var(--pv)','A mechanic repaired my car → I had my car repaired. Have takes the tense of the original verb, and “get” instead of “have” is accepted too.')}<p>If you add an agent that gives no information (by someone, by people), it is accepted but you get a warning, because in the exam you would leave it out.`,'var(--pv)')},
+ cl:colHelp('Make / get / do','make, get or do','var(--cl)','get / do some exercise','make, makes, made, making; get, got (gotten is accepted too); do, does, did, done'),
+ gm:colHelp('Give / make','give or make','var(--gm)','give / make a speech, give / make a presentation','give, gives, gave, given, giving; make, made, making'),
+ nn:{t:'No / none / not',c:'var(--nn)',b:`<p>Each sentence needs <b>no</b>, <b>none</b> or <b>not</b>. The sentences come from patterns that are filled in with different people and details every time, and each one tests one of six rules (no + noun, no + comparative, not + verb, not + adjective, not + a / quantifier, none). The rules are listed on the start screen, and after every answer you see the one that applied.</p>
+<h3>Modes</h3>
+${hm('Fill the gap','var(--nn)','Choose no, none or not for the gap (keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> work too).')}
+${hm('Spot the mistake','var(--nn)','Like an error-correction task: one word is underlined and about a third of the sentences are already right. Choose <b>Correct</b>, or the word that should replace the underlined one.')}
+<h3>Good to know</h3>
+<ul><li>Pick 10, 20 or 30 sentences. After the test you can repeat only the ones you missed.</li>
+<li>The start screen shows the rules you miss most, so you know which one to review.</li></ul>`}};
+const helpWhere={prep:'#vHome .panel',rs:'#rsHome .panel',pv:'#pvHome .panel',cl:'#clHome .panel',gm:'#gmHome .panel',nn:'#nnHome .panel'};
+let helpBack=null;
+function openHelp(k){const x=HELP[k];helpBack=document.activeElement;$('helpTitle').textContent='How it works · '+x.t;$('helpBody').innerHTML=x.b;$('helpModal').hidden=false;$('helpModal').querySelector('.panel').scrollTop=0;setTimeout(()=>{try{$('helpOk').focus({preventScroll:true})}catch(e){}},30)}
+function closeHelp(){$('helpModal').hidden=true;if(helpBack&&helpBack.focus)try{helpBack.focus({preventScroll:true})}catch(e){}}
+$('helpClose').onclick=closeHelp;$('helpOk').onclick=closeHelp;
+$('helpModal').addEventListener('click',e=>{if(e.target===$('helpModal'))closeHelp()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('helpModal').hidden){e.preventDefault();e.stopPropagation();closeHelp()}},true);
+document.addEventListener('DOMContentLoaded',()=>{for(const [k,sel] of Object.entries(helpWhere)){const p=document.querySelector(sel);if(!p||p.querySelector('.helpbtn'))continue;
+ const r=document.createElement('div');r.className='helprow';r.innerHTML=`<button class="hbtn helpbtn" type="button" data-help="${k}"><i aria-hidden="true">?</i>How it works</button>`;p.prepend(r);r.firstChild.onclick=()=>openHelp(k)}});
+
+window.__c1={$,esc,shuffle,fmtTime,saveTest,show,tests:()=>tests,help:openHelp};
+renderHome();
+openHub();
+}
+</script>
+<script src="lex.js"></script>
+<script src="col.js"></script>
+<script src="rs.js"></script>
+<script src="pv.js"></script>
+<script src="cl.js"></script>
+<script src="gm.js"></script>
+<script src="nn.js"></script>
+</body>
+</html>
