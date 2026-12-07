@@ -19,3 +19,4 @@
 | 2026-12-07 | Collocations: 5 componentes de interfaz | Delegada | — | Válida; Claude corrigió textos fijados a make/get/do (faltaban en el encargo), temporizadores y la respuesta que se perdía al volver al test |
 | 2026-12-07 | Módulo Make / get / do (puntuación, guardado e historial) | Revisada (adversarial) | 1 | Ninguno. El "Enter avanza un test oculto" reportado no se reproduce: la pantalla se desmonta (comprobado en navegador) |
 | 2026-12-07 | Módulo Give / make | Revisada | 1 | Ninguno |
+| 2026-12-07 | Prueba del banco de frases: segundo filtro de 400 candidatas | Revisada | 1 | 8 descartes que Claude no hizo (varios discutibles); no detectó 57 de los de Claude y sus avisos de ambigüedad no son fiables |
