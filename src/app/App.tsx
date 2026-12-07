@@ -48,6 +48,7 @@ export function App() {
 
   const sessions: Record<ColId, ColSession> = {
     cl: useColSession(COL.cl, saveRecord),
+    gm: useColSession(COL.gm, saveRecord),
   };
 
   useEffect(() => {

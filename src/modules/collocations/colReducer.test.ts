@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Sentence } from '../../engine/col';
 import { weakestLabels } from '../../history/stats';
@@ -96,11 +97,17 @@ describe('collocations más falladas', () => {
   });
 });
 
-describe('módulo Make / get / do', () => {
-  it('tiene las 77 collocations y genera frases solo de los verbos elegidos', () => {
-    expect(COL.cl.collocations).toHaveLength(77);
-    const out = COL.cl.gen(20, { make: false, get: true, do: false });
+describe('configuración de los módulos', () => {
+  it.each([
+    ['cl', 77, 'get'],
+    ['gm', 66, 'give'],
+  ] as const)('%s: collocations, formas del original y frases del verbo elegido', (id, total, verb) => {
+    const mod = COL[id];
+    const source = readFileSync(new URL(`../../../referencia/${id}.js`, import.meta.url), 'utf8');
+    expect(mod.vf).toEqual(new Function(`return ${/const VF=(\{.*?\});/.exec(source)![1]}`)());
+    expect(mod.collocations).toHaveLength(total);
+    const out = mod.gen(20, { [verb]: true });
     expect(out).toHaveLength(20);
-    expect(out.every((x) => x.verbs.includes('get') && x.sent.includes('{V}'))).toBe(true);
+    expect(out.every((x) => x.verbs.includes(verb) && x.sent.includes('{V}'))).toBe(true);
   });
 });

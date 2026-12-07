@@ -18,3 +18,4 @@
 | 2026-12-07 | Generador de collocations (`col.ts`) y golden test | Revisada (adversarial) | 1 | Ninguno |
 | 2026-12-07 | Collocations: 5 componentes de interfaz | Delegada | — | Válida; Claude corrigió textos fijados a make/get/do (faltaban en el encargo), temporizadores y la respuesta que se perdía al volver al test |
 | 2026-12-07 | Módulo Make / get / do (puntuación, guardado e historial) | Revisada (adversarial) | 1 | Ninguno. El "Enter avanza un test oculto" reportado no se reproduce: la pantalla se desmonta (comprobado en navegador) |
+| 2026-12-07 | Módulo Give / make | Revisada | 1 | Ninguno |

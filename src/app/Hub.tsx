@@ -3,9 +3,9 @@ import { COL } from '../modules/collocations/config';
 import type { Kind, TestRecord } from '../storage/types';
 
 /** Módulos que ya se pueden abrir. */
-export type Part = 'prep' | 'cl';
+export type Part = 'prep' | 'cl' | 'gm';
 
-const KINDS: Record<Part, Kind[]> = { prep: ['select', 'write'], cl: ['cl'] };
+const KINDS: Record<Part, Kind[]> = { prep: ['select', 'write'], cl: ['cl'], gm: ['gm'] };
 
 export function Hub({ tests, onOpen }: { tests: readonly TestRecord[]; onOpen: (part: Part) => void }) {
   const sections = [
@@ -17,7 +17,7 @@ export function Hub({ tests, onOpen }: { tests: readonly TestRecord[]; onOpen: (
     { name: 'Vocabulary', c: 'var(--v)', intro: 'Collocations and fixed phrases that C1 candidates often get wrong.', items: [
       ['Dependent prepositions', 'Flip cards with verbs, nouns and adjectives that take a fixed preposition.', 'prep'],
       ['Make / get / do', COL.cl.hubText(COL.cl.collocations.length), 'cl'],
-      ['Give / make', 'Collocations candidates often mix up (make an apology, give a speech, give someone a refund…): choose the verb or write its form.', 'gm'],
+      ['Give / make', COL.gm.hubText(COL.gm.collocations.length), 'gm'],
     ] },
   ];
   return <section id="vHub" className="view"><div id="hubBody">{sections.map((section) => <div className="hubsec" style={{ '--c': section.c } as React.CSSProperties} key={section.name}>

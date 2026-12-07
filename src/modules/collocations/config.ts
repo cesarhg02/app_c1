@@ -1,10 +1,10 @@
 // Lo que cambia entre los módulos de collocations; el resto del código es común.
 // Textos, colores y formas verbales copiados del artefacto (cl.js e index.html).
-import { CL_RAW } from '../../data/collocations';
+import { CL_RAW, GM_RAW } from '../../data/collocations';
 import { createCol, parse, type Collocation, type VerbForms } from '../../engine/col';
 import { createLex } from '../../engine/lex';
 
-export type ColId = 'cl';
+export type ColId = 'cl' | 'gm';
 
 export interface ColModule {
   id: ColId;
@@ -66,5 +66,25 @@ export const COL: Record<ColId, ColModule> = {
     bothNote: ' A few take more than one verb (get / do some exercise): any correct one counts.',
     helpBoth: 'get / do some exercise',
     helpForms: 'make, makes, made, making; get, got (gotten is accepted too); do, does, did, done',
+  }),
+  gm: build({
+    id: 'gm',
+    title: 'Give / make',
+    color: 'var(--gm)',
+    raw: GM_RAW,
+    vf: {
+      give: ['give', 'gives', 'gave', 'given', 'giving'],
+      make: ['make', 'makes', 'made', 'made', 'making'],
+    },
+    vc: { give: 'var(--n)', make: 'var(--v)' },
+    fg: { give: '#fff', make: '#fff' },
+    verbList: 'give or make',
+    hubText: (n) =>
+      `${n} collocations candidates often mix up (make an apology, give a speech, give someone a refund…): choose the verb or write its form.`,
+    modeExamples: 'gave, making, given…',
+    typeExamples: 'gave, is making → making, has given → given',
+    bothNote: ' A few take both verbs (give / make a speech): either one counts.',
+    helpBoth: 'give / make a speech, give / make a presentation',
+    helpForms: 'give, gives, gave, given, giving; make, made, making',
   }),
 };
