@@ -11,6 +11,10 @@ La PWA genera las mismas frases que el artefacto, incluidas estas.
 - `give someone a hard time`: puede salir "Don't give you a hard time, it wasn't your fault."
 - `give someone a call`: el complemento `[when {s~be} free|later|tomorrow]` se combina con frases en pasado → "I heard that he gave me a call when he's free last week".
 
+## Motor de frases (referencia/lex.js, `fixArt`)
+
+- El nombre *Lucía* seguido de una palabra que empieza por vocal sale como **Lucían** ("by the time Lucían arrived"): la regla a/an trata la última *a* como un artículo porque la *í* no cuenta como letra.
+
 ## Dependent prepositions (referencia/index.html, `RAW`)
 
 - `damaging [for]` (adjetivos): lo habitual es *damaging to*; con la lista actual, "to" cuenta como fallo.
