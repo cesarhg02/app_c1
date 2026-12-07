@@ -5,3 +5,8 @@
 | 2026-12-07 | Motor: tests unitarios (`lex.test.ts`) | Delegada | — | Ninguno |
 | 2026-12-07 | Motor: port `lex.ts` y golden test | Revisada (adversarial) | 1 | `createLex()` capturaba `Math.random` al crearse (el original lo consulta en cada llamada); el golden no cubría los bordes de `wpick` |
 | 2026-12-07 | Storage y estadísticas | Revisada (adversarial) | 1 | `at` infinito pasaba la validación (caso muy de borde) |
+| 2026-12-07 | Preposiciones: datos en `src/data` y test del parser | Delegada | — | Ninguno (señaló 2 dudas de contenido) |
+| 2026-12-07 | Preposiciones: parser y puntuación | Revisada (adversarial) | 1 | Ninguno |
+| 2026-12-07 | Carcasa y pantallas estáticas (8 componentes) | Delegada | — | Salida con 2 errores de texto ("C collocations", buscador sin placeholder) corregidos por Claude |
+| 2026-12-07 | Pantalla de test (`TestView.tsx`) | Delegada | — | Rechazada: teclado que se cerraba en Write, colores pegados entre tarjetas, animaciones y layout mal. Reescrita por Claude |
+| 2026-12-07 | Historial y gráfica | Delegada | — | Válida; Claude limpió la interfaz de props |
