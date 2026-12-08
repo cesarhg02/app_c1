@@ -76,3 +76,23 @@ La corrección está en la PWA; `referencia/` no se toca.
 
 - `damaging [for]` (adjetivos): lo habitual es *damaging to*; con la lista actual, "to" cuenta como fallo.
 - `consider sb/sth [as]` (verbos): *consider* normalmente va sin preposición (*consider him a friend*); "as" es discutible.
+
+## Passive (referencia/pv.js)
+
+**Corrección: mejoras aprobadas por César el 2026-12-08** (en la PWA; `referencia/` no se toca):
+
+- Los números de las frases valen en letra o en cifra (*2 days ago*, *8 o'clock*, *100 years ago*).
+- *recently* vale también tras el primer auxiliar (*has recently been replaced*).
+- Con *the fish*, *the series* y *the whole class* valen el verbo en singular y en plural.
+
+**Siguen contando como fallo** (no aprobado o sin consultar):
+
+- Ortografía americana y sin guion: *organized*, *canceled*, *neighbors'*, *startup* (no aprobado).
+- *has been recently replaced* (solo se aprobó *has recently been replaced*).
+- *the company's earning* (la contracción *'s* = *is* se confunde con el posesivo).
+
+**Acepta de más** (igual que el original): un *by…* añadido donde el modelo no lleva agente cuenta
+como acierto aunque cambie el sentido (*by the police* cuando la activa decía *someone*).
+
+**Fallo del original, corregido en la PWA:** al abrir el módulo solo salía marcado *Have something
+done* y las frases eran solo de ese tipo. Ahora arrancan marcados los tres.

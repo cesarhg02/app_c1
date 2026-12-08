@@ -33,3 +33,4 @@
 | 2026-12-08 | Passive: generador, corrector, puntuación y equivalencia | Revisada (adversarial, `high`) | 1 | Ningún bug. Descartado: `id` y `at` usan un solo `Date.now()` (el original, dos); sin efecto y como en los demás módulos |
 | 2026-12-08 | Passive: 5 componentes de interfaz | Delegada (`high`) | — | Válida; faltaba en la ayuda el párrafo del agente que sobra (añadido por Claude) |
 | 2026-12-08 | Passive: interfaz y conexión en la app | Revisada (`high`) | 1 | Ninguno |
+| 2026-12-08 | Passive: tres mejoras de corrección aprobadas por César | Revisada (adversarial, `high`) | 1 | Ninguno |

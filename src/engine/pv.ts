@@ -72,8 +72,22 @@ interface Seg {
 }
 const sg = (a: string, ch = false): Seg => ({ a: [a], ch });
 
+// Mejoras de corrección aprobadas por César (no están en el original):
+// los números que salen en las frases valen en letra o en cifra,
+const DIGITS: Record<string, string> = { two: '2', three: '3', four: '4', six: '6', seven: '7', eight: '8', ten: '10' };
+const digits = (s: string): string =>
+  s
+    .replace(/\b(?:a|one) hundred\b/g, '100')
+    .replace(/\b(?:a|one) million\b/g, '1 million')
+    .replace(/\bnineteenth\b/g, '19th')
+    .replace(/\b(two|three|four|six|seven|eight|ten)\b/g, (w) => DIGITS[w]);
+// "recently" puede ir tras el primer auxiliar (has recently been replaced),
+const mid = (vp: string): string => vp.replace(' ', ' recently ');
+// y estos sujetos admiten el verbo en singular y en plural.
+const BOTH_NUMBERS = ['the fish', 'the series', 'the whole class'];
+
 export function norm(s: string): string {
-  return String(s)
+  const out = String(s)
     .toLowerCase()
     .replace(/[’‘`´]/g, "'")
     .replace(/[.,!?;:"“”()]/g, ' ')
@@ -90,6 +104,7 @@ export function norm(s: string): string {
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/^that /, '');
+  return digits(out);
 }
 
 function expand(...lists: Seg[][]): string[] {
@@ -265,7 +280,15 @@ export function createPvGen(rng: Rng = () => Math.random()) {
     const vp = tense.ps(person, v, m);
     const byAgent = vague ? sg('') : sg(`by ${agent.a}`, true);
     const segs = [sg(vp, true), sg(o[3] || ''), byAgent, sg(tm || '')];
-    const alt = !vague && tm ? [sg(vp), sg(o[3] || ''), sg(tm), sg(`by ${agent.a}`)] : null;
+    const alt = !vague && tm;
+    const vps = [vp];
+    if (BOTH_NUMBERS.includes(o[0])) vps.push(tense.ps(person === '3s' ? '3p' : '3s', v, m));
+    const accepted = vps.flatMap((x) => {
+      const lists = [[sg(x), sg(o[3] || ''), byAgent, sg(tm || '')]];
+      if (!vague && tm) lists.push([sg(x), sg(o[3] || ''), sg(tm), sg(`by ${agent.a}`)]);
+      if (tm === 'recently') lists.push([sg(mid(x)), sg(o[3] || ''), byAgent]);
+      return lists;
+    });
 
     const rules = [tense.l, vague ? 'No agent after someone / they / people' : 'Keep the agent: by + who did it'];
     if (o[2]) {
@@ -278,7 +301,7 @@ export function createPvGen(rng: Rng = () => Math.random()) {
       frame: cap(subject),
       model: model(segs),
       parts: parts(segs),
-      acc: alt ? expand(segs, alt) : expand(segs),
+      acc: expand(...accepted),
       rules,
       also: alt ? 'the time phrase before the agent' : '',
     };
@@ -359,6 +382,10 @@ export function createPvGen(rng: Rng = () => Math.random()) {
     const active = `${cap(jn(j.a, act, ow.a, j.o, tm))}.`;
     const segs = [sg(haveForm(k, ow.p, false), true), sg(ow.r, !!ow.sw), sg(j.o), sg(j.v.pp, true), sg(tm || '')];
     const alt = [sg(haveForm(k, ow.p, true)), sg(ow.r), sg(j.o), sg(j.v.pp), sg(tm || '')];
+    const accepted = [segs, alt];
+    if (tm === 'recently') {
+      for (const get of [false, true]) accepted.push([sg(mid(haveForm(k, ow.p, get))), sg(ow.r), sg(j.o), sg(j.v.pp)]);
+    }
     const rules = ['Causative: have + object + pp', `have takes the tense (${CT[k].l}): ${haveForm(k, ow.p, false)}`];
     if (ow.sw) rules.push("Possessive follows the new subject (my sister's → her)");
     return {
@@ -368,7 +395,7 @@ export function createPvGen(rng: Rng = () => Math.random()) {
       frame: cap(ow.s),
       model: model(segs),
       parts: parts(segs),
-      acc: expand(segs, alt),
+      acc: expand(...accepted),
       rules,
       also: `get instead of have (${haveForm(k, ow.p, true)})`,
     };

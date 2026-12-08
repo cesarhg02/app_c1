@@ -45,6 +45,26 @@ const CORRECTIONS: [string, string, string, number][] = [
   ['nn.js', "We needed [milk|petrol|change], but there was __ [at home|in the station|in the till].", "We needed [milk, but there was __ at home|petrol, but there was __ in the station|change, but there was __ in the till].", 1],
   // "the new car… what the agent said"
   ['nn.js', "The new [flat|office|car] is __ bigger than the old one, despite what [the agent|the salesman] said.", "The new [flat is __ bigger than the old one, despite what the agent|office is __ bigger than the old one, despite what the agent|car is __ bigger than the old one, despite what the salesman] said.", 1],
+  // Passive, mejoras de corrección aprobadas: números en cifra,
+  [
+    'pv.js',
+    ".trim().replace(/^that /,'')}",
+    ".trim().replace(/^that /,'').replace(/\\b(?:a|one) hundred\\b/g,'100').replace(/\\b(?:a|one) million\\b/g,'1 million').replace(/\\bnineteenth\\b/g,'19th').replace(/\\b(two|three|four|six|seven|eight|ten)\\b/g,w=>({two:'2',three:'3',four:'4',six:'6',seven:'7',eight:'8',ten:'10'})[w])}",
+    1,
+  ],
+  // "has recently been replaced" y "the fish was / were fed".
+  [
+    'pv.js',
+    'acc:alt?expand(segs,alt):expand(segs),rules',
+    "acc:expand(...[vp,...(['the fish','the series','the whole class'].includes(o[0])?[T.ps(pn==='3s'?'3p':'3s',v,m)]:[])].flatMap(x=>{const l=[[sg(x),sg(o[3]||''),byA,sg(tm||'')]];if(!vague&&tm)l.push([sg(x),sg(o[3]||''),sg(tm),sg('by '+ag.a)]);if(tm==='recently')l.push([sg(x.replace(' ',' recently ')),sg(o[3]||''),byA]);return l})),rules",
+    1,
+  ],
+  [
+    'pv.js',
+    'acc:expand(segs,alt),rules',
+    "acc:expand(segs,alt,...(tm==='recently'?[0,1].map(g=>[sg(haveF(k,ow.p,g).replace(' ',' recently ')),sg(ow.r),sg(j.o),sg(j.v.pp)]):[])),rules",
+    1,
+  ],
 ];
 
 export function readOriginal(file: string): string {

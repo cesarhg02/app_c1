@@ -63,3 +63,42 @@ describe('createPvGen', () => {
     expect(items.every((item: PvItem) => item.ty === 'c')).toBe(true);
   });
 });
+
+describe('mejoras de corrección aprobadas', () => {
+  const items = Array.from({ length: 200 }, (_, seed) => createPvGen(mulberry32(seed))(30, ['b', 'i', 'c'])).flat();
+  const find = (test: (item: PvItem) => boolean): PvItem => {
+    const item = items.find(test);
+    if (!item) throw new Error('no ha salido ninguna frase así');
+    return item;
+  };
+  const ok = (item: PvItem, answer: string) => expect(pvMatch(item, answer).ok, `${item.d} → ${answer}`).toBe(true);
+  const ko = (item: PvItem, answer: string) => expect(pvMatch(item, answer).ok, `${item.d} → ${answer}`).toBe(false);
+
+  it('acepta los números en cifra y en letra', () => {
+    expect(norm("two days ago at eight o'clock from seven to ten")).toBe("2 days ago at 8 o'clock from 7 to 10");
+    expect(norm('over a hundred years ago')).toBe(norm('over 100 years ago'));
+    expect(norm('over a million a year')).toBe(norm('over 1 million a year'));
+    expect(norm('in the nineteenth century')).toBe(norm('in the 19th century'));
+    const item = find((x) => x.model.includes('two days ago'));
+    ok(item, item.model.replace('two days ago', '2 days ago'));
+  });
+
+  it('acepta recently tras el primer auxiliar', () => {
+    for (const ty of ['b', 'c'] as const) {
+      const item = find((x) => x.ty === ty && x.model.includes('recently'));
+      ok(item, item.model.replace(' recently', '').replace(' ', ' recently '));
+      ok(item, item.model);
+    }
+  });
+
+  it.each(['The fish', 'The series', 'The whole class'])('acepta singular y plural con %s', (frame) => {
+    const item = find((x) => x.frame === frame && /^(was|were|is|are|has|have) /.test(x.model));
+    const other: Record<string, string> = { was: 'were', were: 'was', is: 'are', are: 'is', has: 'have', have: 'has' };
+    ok(item, item.model.replace(/^\w+/, (w) => other[w]));
+  });
+
+  it('no acepta los dos números en los demás sujetos', () => {
+    const item = find((x) => x.ty === 'b' && x.frame === 'The meeting' && x.model.startsWith('was '));
+    ko(item, item.model.replace(/^was/, 'were'));
+  });
+});
