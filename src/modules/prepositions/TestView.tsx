@@ -17,9 +17,11 @@ interface Props {
   initial: TestState;
   onFinish: (final: TestState, complete: boolean) => void;
   onDiscard: () => void;
+  /** Sale sin cerrar el test, tal como está */
+  onLater: (state: TestState) => void;
 }
 
-export function TestView({ initial, onFinish, onDiscard }: Props) {
+export function TestView({ initial, onFinish, onDiscard, onLater }: Props) {
   const [state, dispatch] = useReducer(testReducer, initial);
   /** Estado de la tarjeta que está volando hacia un montón, o null si no hay ninguna */
   const [leaving, setLeaving] = useState<TestState | null>(null);
@@ -232,7 +234,7 @@ export function TestView({ initial, onFinish, onDiscard }: Props) {
 
   const quit = () => {
     if (isOver(state)) return;
-    if (!state.i) onDiscard();
+    if (!state.i && !state.picks.length) onDiscard();
     else setModal(true);
   };
   useBackLayer(LEVEL.exercise, quit);
@@ -358,8 +360,10 @@ export function TestView({ initial, onFinish, onDiscard }: Props) {
       </section>
       {modal && (
         <ConfirmModal
-          text={`You've done ${state.i} of ${n} cards. Save it as an unfinished test or discard it.`}
-          onSave={() => onFinish(state, false)}
+          text={`You've done ${state.i} of ${n} cards.`}
+          // Sin ninguna tarjeta pasada no hay nada que guardar como test.
+          onSave={state.i ? () => onFinish(state, false) : undefined}
+          onLater={() => onLater(state)}
           onDiscard={onDiscard}
           onBack={() => {
             setModal(false);

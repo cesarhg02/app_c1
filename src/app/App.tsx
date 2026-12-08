@@ -62,6 +62,8 @@ export function App() {
   const [sel, setSel] = useState<Record<Cat, boolean>>({ v: true, n: true, a: true });
   const [size, setSize] = useState(0);
   const [theme, setTheme] = useState<Theme>('system');
+  // Test de tarjetas dejado a medias; como los de frases, se conserva mientras la app siga abierta.
+  const [paused, setPaused] = useState<TestState | null>(null);
   const [help, setHelp] = useState<'prep' | 'nn' | 'pv' | 'rs' | ColId | null>(null);
 
   const saveRecord = (record: TestRecord) => {
@@ -113,9 +115,15 @@ export function App() {
     saveRecord(record);
   };
 
+  const resumeCards = () => {
+    if (!paused) return go('prep');
+    setPaused(null);
+    setView({ name: 'test', test: paused });
+  };
+
   // Un test a medias se retoma; la pantalla de resultado, no.
   const open = (part: Part) => {
-    if (part === 'prep') return go('prep');
+    if (part === 'prep') return resumeCards();
     if (part === 'nn') {
       nn.clearResult();
       return setView({ name: 'nn' });
@@ -144,7 +152,10 @@ export function App() {
   useBackLayer(LEVEL.sub, up, nested);
 
   if (view.name === 'test') {
-    return <TestView key={view.test.id} initial={view.test} onFinish={finish} onDiscard={() => go('prep')} />;
+    return <TestView key={view.test.id} initial={view.test} onFinish={finish} onDiscard={() => go('prep')} onLater={(state) => {
+      setPaused(state);
+      go('hub');
+    }} />;
   }
 
   const leave = () => go('hub');
@@ -155,11 +166,15 @@ export function App() {
   if (view.name === 'rs' && rs.run) return <RsView session={rs} tests={tests} onHelp={noop} onLater={leave} />;
 
   // Atajos de la portada: tests a medias y, si no, lo último que se practicó.
-  const show = (part: Part) => setView(part === 'cl' || part === 'gm' ? { name: 'col', id: part } : ({ name: part } as View));
+  const show = (part: Part) => {
+    if (part === 'prep') return resumeCards();
+    setView(part === 'cl' || part === 'gm' ? { name: 'col', id: part } : ({ name: part } as View));
+  };
   const running = ([['cl', sessions.cl], ['gm', sessions.gm], ['nn', nn], ['pv', pv], ['rs', rs]] as const).flatMap(([part, session]): Shortcut[] => {
     const run = session.run;
     return run ? [{ key: part, label: 'resume', part, detail: `${run.i + (run.done ? 1 : 0)} ${t('of')} ${run.items.length}`, onClick: () => show(part) }] : [];
   });
+  if (paused) running.unshift({ key: 'prep', label: 'resume', part: 'prep', detail: `${paused.i} ${t('of')} ${paused.queue.length}`, onClick: resumeCards });
   const last = lastPractice(tests);
   const again = (): Shortcut[] => {
     if (!last || running.some((r) => r.part === last.part)) return [];
