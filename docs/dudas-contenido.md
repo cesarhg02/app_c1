@@ -96,3 +96,25 @@ como acierto aunque cambie el sentido (*by the police* cuando la activa decía *
 
 **Fallo del original, corregido en la PWA:** al abrir el módulo solo salía marcado *Have something
 done* y las frases eran solo de ese tipo. Ahora arrancan marcados los tres.
+
+**Frases sin sentido, corregidas el 2026-12-08** (solo recombinando u omitiendo opciones del
+original; en la PWA):
+
+- Agentes que no pegaban con el objeto, ahora cada objeto con los suyos: *my parents hired three
+  new nurses*, *two engineers checked passports*, *a health inspector inspects the bridges*, *the IT
+  department installed a new boiler*, *the station staff updated the software*, *a famous artist
+  painted the kitchen*, *the postman delivered the new furniture / the pizzas*, *volunteers clean the
+  hotel rooms / offices*, *a local newspaper published her first novel*, *most students use plastic in
+  almost everything*, *the owners closed the road / airport*.
+- *should have stolen / destroyed / damaged / bitten*: esos cuatro verbos salen sin *should have*.
+- Tiempos que no pegaban: construir (y diseñar un edificio) *yesterday / tomorrow / on Friday…*;
+  grabar *every day*; pagar el alquiler *every day*; dar de comer o fregar los platos *twice a year*;
+  dentista, óptico, veterinario, gestor y revisión del coche *every week / month* (ahora *once a year*);
+  el arquitecto sin fecha en pasado y futuro.
+- Ladrones y fugitivos ya no preparan productos, trabajan en proyectos secretos, cobran primas, ganan
+  un millón al año, negocian con una empresa ni venden el negocio.
+- En presente simple, *leaves the country*, *prepares a new product* y *considers selling the business*:
+  ahora salen en continuo o en pasado.
+- Limpiar el piso, cortar el césped o el pelo *once a year*: ahora *every week / every month*.
+- *our / my parents' suit, CV, watch*: esas tres cosas salen solo con un dueño.
+

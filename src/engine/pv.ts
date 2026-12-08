@@ -11,6 +11,7 @@ import {
   OWNERS,
   RV,
   SC_RAW,
+  SKIP_TIME,
   T1,
   type Agent,
   type HaveTense,
@@ -249,7 +250,9 @@ export function createPvGen(rng: Rng = () => Math.random()) {
     else if (/P/.test(s.f)) ks = ks.filter((k) => ['past', 'pperf', 'pp', 'mperf'].includes(k));
     const tk = wpick(ks.map((k) => ({ k, w: PT[k].w }))).k;
     const tense = PT[tk];
-    const m = tense.m ? rnd(tense.m) : null;
+    const m = tense.m
+      ? rnd(tk === 'mperf' && /X/.test(s.f) ? tense.m.filter((x) => x !== 'should') : tense.m)
+      : null;
 
     let agent: { a: string; p: Num };
     let vague: boolean;
@@ -267,8 +270,10 @@ export function createPvGen(rng: Rng = () => Math.random()) {
     }
 
     let tm: string | null = null;
-    if (tense.tm && !/H/.test(s.f) && (tense.must || chance(0.6))) {
-      tm = rnd(T1[tense.tm]);
+    const skip = [...(SKIP_TIME[v.b] ?? []), ...(SKIP_TIME[o[0]] ?? [])];
+    const times = tense.tm ? T1[tense.tm].filter((x) => !skip.includes(x)) : [];
+    if (times.length && !/H/.test(s.f) && (tense.must || chance(0.6))) {
+      tm = rnd(times);
       if (tm === 'every day' && o[3] === 'every day') tm = null;
     }
     if (tk === 'past' && /build|design/.test(v.b) && chance(0.5)) tm = 'in 2019';
@@ -309,7 +314,7 @@ export function createPvGen(rng: Rng = () => Math.random()) {
 
   function said(): PvItem {
     const sb = rnd(IS);
-    const iv = rnd(IV.filter((x) => !/h/.test(x.f) || sb[2]));
+    const iv = rnd(IV.filter((x) => (!/h/.test(x.f) || sb[2]) && !(sb[3] && /w/.test(x.f))));
     let rv = rnd(RV);
     const state = /x/.test(iv.f);
     if (rv[0] === 'expect' && state) rv = RV[1];
@@ -374,10 +379,18 @@ export function createPvGen(rng: Rng = () => Math.random()) {
 
   function causative(): PvItem {
     const j = rnd(JOB);
-    const ow = wpick(OW);
+    const ow = wpick(/s/.test(j.f) ? OW.filter((o) => o.p !== '3p') : OW);
     const ks = (Object.keys(CT) as HaveTense[]).filter((k) => k !== 'ps' || /h/.test(j.f));
     const k = rnd(ks);
-    const tm = k === 'ps' || chance(0.6) ? rnd(CT[k].tm) : null;
+    const times =
+      k === 'ps' && /y/.test(j.f)
+        ? ['once a year']
+        : k === 'ps' && /m/.test(j.f)
+          ? ['every month', 'every week']
+        : /d/.test(j.f) && ['past', 'will', 'goingto'].includes(k)
+          ? []
+          : CT[k].tm;
+    const tm = times.length && (k === 'ps' || chance(0.6)) ? rnd(times) : null;
     const act = k === 'ps' ? j.v.s : PT[k].a('3s', j.v, null);
     const active = `${cap(jn(j.a, act, ow.a, j.o, tm))}.`;
     const segs = [sg(haveForm(k, ow.p, false), true), sg(ow.r, !!ow.sw), sg(j.o), sg(j.v.pp, true), sg(tm || '')];
