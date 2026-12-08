@@ -1,21 +1,56 @@
 # App C1 — Instrucciones del proyecto
 
 ## Qué es
-App de práctica para el examen Cambridge C1 English. Objetivo de esta fase: replicar como
-PWA lo que ya existe en el artefacto de `referencia/` (index.html + 7 scripts). Nada de
-funcionalidades nuevas hasta que la réplica esté terminada.
+App de práctica para el examen Cambridge C1 English, como PWA. La réplica del artefacto de
+`referencia/` (index.html + 7 scripts) está terminada y publicada.
 
-El artefacto tiene varios módulos: dependent prepositions (verbos, sustantivos y
-adjetivos) con flip cards, make / get / do, give / make, passive voice, reported speech y
-no / none / not, además de un historial de tests con gráfica. `lex.js` es un motor de
-frases con un lenguaje de plantillas propio y `col.js` un generador de collocations que
-usan varios módulos. Ese motor es la pieza crítica: pórtalo primero, con tests, y
-comprueba que genera las mismas frases que el original.
+Módulos: dependent prepositions (verbos, sustantivos y adjetivos) con flip cards, make / get /
+do, give / make, passive voice, reported speech y no / none / not, además de un historial de
+tests con gráfica. El motor de frases (`lex`) y el generador de collocations (`col`) son la
+pieza crítica: sus pruebas de equivalencia con el original deben seguir pasando.
 
-Réplica módulo a módulo, empezando por la base común (motor, guardado e historial) y
-dependent prepositions.
+El dueño del proyecto es César. Háblale siempre en español. No tiene conocimientos de diseño:
+lleva tú la iniciativa y explícalo sin jerga.
 
-El dueño del proyecto es César. Háblale siempre en español.
+## Fase actual: rediseño visual y de navegación
+Encaminado a cómo será la app como producto. El diagnóstico y el detalle están en
+`diseno/propuestas.md` y las maquetas en `diseno/maquetas/index.html`. Si ese documento
+contradice este apartado, manda este.
+
+### Decidido por César (8-12-2026)
+- **Estilo:** dirección A «Card table», con la forma de corregir de B (tu respuesta y la buena
+  con los cambios marcados). Marcar es solo presentación: no cambia qué se da por correcto.
+- **Navegación:** barra inferior con tres pestañas, Practise · Review · Progress. Ajustes en un
+  icono arriba. Los ejercicios, a pantalla completa y sin barra.
+- **Progreso por módulo:** las dos cifras, porcentaje del contenido dominado y media de los 3
+  últimos tests terminados.
+- **Repaso en passive y reported speech:** más adelante.
+- **Idioma de la interfaz:** el usuario elige entre inglés y español. El contenido de los
+  ejercicios sigue en inglés.
+- **Distribución:** de momento, web instalable. En el lanzamiento, Google Play y App Store: no
+  tomes decisiones que lo dificulten. Empaquetarla (p. ej. Capacitor) se pide entonces.
+- **Cobro:** gratis mientras César la prueba. El lanzamiento queda lejos: no diseñes nada de
+  pagos.
+- **Para más adelante:** racha diaria (le gusta la idea).
+
+### Sin decidir (pregunta antes de programarlo)
+- Qué es «dominado». Propuesta: un elemento (tarjeta, collocation o regla) que no se ha fallado
+  en los 2 últimos tests en los que apareció. En passive y reported speech no hay una lista fija
+  de reglas sobre la que calcular el porcentaje.
+- Si se traducen también la ayuda y las explicaciones de reglas. Son contenido: cualquier
+  traducción la aprueba César antes.
+
+### Orden de trabajo
+1. Colores, letra y botones comunes, con los contrastes arreglados.
+2. Pantalla de ejercicio única para los seis módulos.
+3. Barra inferior, portada nueva y «atrás» del móvil.
+4. Progress y Review.
+5. Copia de seguridad, ajustes (incluido el idioma) y primer uso.
+6. Icono, nombre y detalles de instalación.
+
+Los textos nuevos de interfaz se escriben ya preparados para los dos idiomas. No cambies la
+lógica de corrección, puntuación o guardado como parte del rediseño; si una pantalla lo
+necesita, pregunta antes.
 
 ## Stack (no lo cambies sin preguntar)
 - Vite + React + TypeScript
@@ -87,7 +122,8 @@ Sirve para medir si el apoyo de Codex compensa.
 
 ## Contenido
 - La fuente del contenido es `referencia/`. No inventes frases, preposiciones, reglas
-  ni explicaciones nuevas, y no modifiques los archivos de `referencia/`.
+  ni explicaciones nuevas, y no modifiques los archivos de `referencia/`. Los textos de
+  interfaz del rediseño (botones, menús, avisos) sí pueden ser nuevos.
 - Si detectas una entrada dudosa o incorrecta, no la corrijas por tu cuenta: anótala en
   `docs/dudas-contenido.md` para que la revise César.
 

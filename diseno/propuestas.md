@@ -370,12 +370,14 @@ ayuda, que guardar puede fallar y que el test a medias no sobrevive al cierre.
 
 ---
 
-## 6. Decisiones que necesito de ti
+## 6. Decisiones tomadas (8-12-2026)
 
-1. **Estilo visual.** A «Card table» (recomendada, con la corrección de B) · B «Marked paper» · C «Daily run».
-2. **Navegación.** Practise · Review · Progress (recomendada) · solo Practise y Progress, con el repaso en la portada · sin barra inferior.
-3. **Lanzamiento.** Web instalable primero (recomendada) · también Google Play desde el principio · Google Play y App Store.
-4. **Nota de cada módulo.** Media de los 3 últimos tests terminados (recomendada) · último test, como hoy · porcentaje del contenido ya dominado.
-5. **Repaso en Passive y Reported speech.** Dejarlo para después (recomendada) · frases nuevas de la regla fallada · guardar la frase entera para repetirla (cambia lo que se guarda).
-6. **Para quién y cómo se cobra.** Gratis mientras se prueba (recomendada) · pago único · suscripción · venta a academias.
-7. **Idioma de la interfaz.** Inglés (recomendada) · español · a elegir.
+Mandan sobre lo propuesto más arriba. Lo vigente está en `CLAUDE.md`.
+
+1. **Estilo:** A «Card table» con la corrección de B. La racha diaria, para más adelante.
+2. **Navegación:** Practise · Review · Progress.
+3. **Lanzamiento:** ahora web instalable; al lanzar, Google Play y App Store.
+4. **Progreso por módulo:** porcentaje del contenido dominado y media de los 3 últimos tests terminados.
+5. **Repaso en Passive y Reported speech:** más adelante.
+6. **Cobro:** gratis mientras se prueba; no se piensa en pagos todavía.
+7. **Idioma de la interfaz:** a elegir entre inglés y español.
