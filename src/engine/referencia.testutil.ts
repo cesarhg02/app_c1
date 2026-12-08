@@ -2,6 +2,7 @@
 // las pruebas de equivalencia sigan exigiendo que todo lo demás sea idéntico.
 // referencia/ no se modifica.
 import { readFileSync } from 'node:fs';
+import { SKIP } from '../data/rs';
 
 /** [archivo, texto original, texto corregido, veces que aparece] */
 const CORRECTIONS: [string, string, string, number][] = [
@@ -128,6 +129,28 @@ const CORRECTIONS: [string, string, string, number][] = [
     1,
   ],
   ['rs.js', 'acc:alts?expand(segs,alts):expand(segs),rules', 'acc:lists?expand(...lists):alts?expand(segs,alts):expand(segs),rules', 1],
+  // Reported speech: `book` repetido, doble espacio y combinaciones sin sentido. La tabla de
+  // exclusiones es la de src/data/rs.ts; aquí se le enseña al original a respetarla.
+  ['rs.js', 'book|books|booked|booked|booking|the flights|c\n', '', 1],
+  ['rs.js', '|[a table for four/the hotel/{this} restaurant]|c', '|[the flights/a table for four/the hotel/{this} restaurant]|c', 1],
+  ['rs.js', "x.split('/').join('|')+']'))},f=v.f,", `x.split('/').join('|')+']')).trim()},K=(${JSON.stringify(SKIP)})[v.b+' '+v.c]||{},f=v.f,`, 1],
+  ['rs.js', 'if(/[xmk]/.test(f)||hasYOU)return null;', "if(/[xmk]/.test(f)||hasYOU||K.cmd==='no')return null;", 1],
+  ['rs.js', "const ck=/b/.test(f)?'neg':rnd(['imp','imp','neg','req']);", "const kinds=K.cmd==='pos'?['imp','imp','req']:K.cmd==='imp'?['imp']:['imp','imp','neg','req'];const ck=/b/.test(f)||K.cmd==='neg'?'neg':rnd(kinds);", 1],
+  [
+    'rs.js',
+    'const tm=!/n/.test(f)&&chance(.45)?rnd(TM.fut.filter(t=>!/year|month|after tomorrow/.test(t[0]))):null;',
+    'const pool=/n/.test(f)?[]:TM.fut.filter(t=>!/year|month|after tomorrow/.test(t[0])&&!(K.tm||[]).includes(t[0]));\n  const tm=pool.length&&chance(.45)?rnd(pool):null;',
+    1,
+  ],
+  ['rs.js', 'if(su.name&&su.d===sp.n)return null;', 'if(su.name&&su.d===sp.n)return null;if((K.s||[]).some(n=>su.d.endsWith(n)))return null;', 1],
+  ['rs.js', 'let ks=Object.keys(TN).filter(k=>TN[k].ok(f));', 'let ks=Object.keys(TN).filter(k=>TN[k].ok(f)&&!(K.t||[]).includes(k));', 1],
+  ['rs.js', 'if(!o.length)return null;[wh,tk]=rnd(o)}', "const asked=o.filter(([w,k])=>!(K.q||[]).some(x=>x===w||x===w+' '+k));if(!asked.length)return null;[wh,tk]=rnd(asked)}", 1],
+  [
+    'rs.js',
+    'let tm=(!TIMEQ.includes(wh)&&tc&&!/n/.test(f)&&chance(.65))?rnd(TM[tc]):null;',
+    'const pool=tc&&!/n/.test(f)?TM[tc].filter(t=>!(K.tm||[]).includes(t[0])):[];\n  let tm=(!TIMEQ.includes(wh)&&pool.length&&chance(.65))?rnd(pool):null;',
+    1,
+  ],
 ];
 
 export function readOriginal(file: string): string {

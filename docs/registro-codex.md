@@ -40,3 +40,4 @@
 | 2026-12-08 | Reported speech: 5 componentes, sesión, conexión en la app y tests | Delegada (`high`) | — | Válida sin cambios |
 | 2026-12-08 | Reported speech: interfaz y conexión en la app | Revisada (`high`) | 1 | Ninguno |
 | 2026-12-08 | Reported speech: corrección aprobada por César (A1, A2, A4, A5, A6, A8, A9 y C) | Revisada (adversarial, `high`) | 1 | Ningún bug; dos huecos de test (*lately*, *mom*), cerrados |
+| 2026-12-08 | Reported speech: combinaciones sin sentido (244 opciones de complemento leídas) | Revisada (`high`) | 1 | Ningún bug. Una omisión: *When did … believe in ghosts?* (corregida) |

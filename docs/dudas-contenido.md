@@ -150,3 +150,33 @@ Variantes que no entraban en lo aprobado y también se pueden preguntar:
 - *at 8* o *at 8:00* sin *o'clock* (*at 8 o'clock* sí vale).
 - El adverbio delante del auxiliar (*Hugo recently had been reading*; *had recently been* sí vale).
 - *then* al principio (*then he was recommending…*): delante parece que significa “después”.
+
+## Reported speech (referencia/rs.js): frases recombinadas el 2026-12-08
+
+Con el visto bueno de César. No se ha escrito ninguna frase nueva: solo se quitan combinaciones.
+La lista exacta está al final de `src/data/rs.ts` (`RULES`).
+
+- Dos momentos a la vez: *start a new job next month tomorrow / on Monday tonight*. Esas dos opciones
+  salen sin otra expresión de tiempo, y *next month* sin pasado.
+- Doble espacio en *starting a new job  now*.
+- *book* estaba dos veces en la lista de verbos (salía el doble): ahora es una sola línea.
+- Cosas que llevan tiempo con *tonight / tomorrow / next week*: escribir un libro, aprender a
+  conducir, ahorrar para un coche, tener un piso o un negocio, mudarse o abrir un restaurante *tonight*.
+- Costumbres absurdas: *run a marathon every morning*, *pay the rent every day*, *go on holiday twice
+  a week*, *go to the doctor every day*.
+- Rutinas de un rato *next year / last month*: contestar el teléfono, revisar correos, pasear al perro,
+  esperar el autobús, pedir una pizza…
+- Cosas que no se planean ni se ordenan: *Live here*, *When will you arrive late?*, *I must spend too
+  much money*, *Don't borrow some money*, *Don't improve your English*, *I'll lose my keys*.
+- Gustos y creencias con momento concreto: *I'll hate this weather tomorrow*, *When did you prefer
+  tea?*, *My sister will believe in ghosts next week*.
+- Sujetos que chocan: *My grandparents visit their grandparents*, *My parents argue with their
+  brother*, *Your friends meet their friends*, *My manager is going to speak to the manager*.
+
+Quedan frases poco naturales pero con sentido (*Don't arrive in Zurich*, *Could you study law,
+please?*, *I have got a promotion*). Si alguna molesta, se quita igual.
+
+### Corrección: una duda más, sin cambiar
+
+Los nombres y *café* exigen la tilde: *Lucia*, *Ines* o *a small cafe* cuentan como fallo. No estaba
+en las variantes aprobadas.

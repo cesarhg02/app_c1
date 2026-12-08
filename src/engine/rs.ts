@@ -2,7 +2,7 @@
 //
 // IMPORTANTE: consume los números aleatorios en el mismo orden que el original y corrige
 // igual que él (lo comprueba rs.golden.test.ts).
-import { NPX, TM, VB_RAW, type RsTime, type RsType, type TimeClass } from '../data/rs';
+import { NPX, SKIP, TM, VB_RAW, type RsTime, type RsType, type TimeClass } from '../data/rs';
 import { createLex, NF, NM } from './lex';
 import type { Rng } from './rng';
 
@@ -376,7 +376,10 @@ export function createRsGen(rng: Rng = () => Math.random()) {
     const ty = rnd(types);
     const sp = rnd(SPK);
     const v0 = rnd(VB);
-    const v: Verb = { ...v0, c: alt(v0.c.replace(/\[([^\]]*)\]/g, (_m, x: string) => `[${x.split('/').join('|')}]`)) };
+    const c = alt(v0.c.replace(/\[([^\]]*)\]/g, (_m, x: string) => `[${x.split('/').join('|')}]`)).trim();
+    const v: Verb = { ...v0, c };
+    const skip = SKIP[`${v.b} ${v.c}`] ?? {};
+    const times = (list: readonly RsTime[]): RsTime[] => list.filter((t) => !skip.tm?.includes(t[0]));
     const f = v.f;
     const chg: Change[] = [];
     const rules: string[] = [];
@@ -391,10 +394,12 @@ export function createRsGen(rng: Rng = () => Math.random()) {
     const timeSeg = (tm: RsTime | null): Seg => (tm ? sg(tm[1] || [tm[0]], !!tm[1]) : sg(''));
 
     if (ty === 'c') {
-      if (/[xmk]/.test(f) || hasYOU) return null;
-      const kind = /b/.test(f) ? 'neg' : rnd(['imp', 'imp', 'neg', 'req']);
-      const tm =
-        !/n/.test(f) && chance(0.45) ? rnd(TM.fut.filter((t) => !/year|month|after tomorrow/.test(t[0]))) : null;
+      if (/[xmk]/.test(f) || hasYOU || skip.cmd === 'no') return null;
+      const kinds =
+        skip.cmd === 'pos' ? ['imp', 'imp', 'req'] : skip.cmd === 'imp' ? ['imp'] : ['imp', 'imp', 'neg', 'req'];
+      const kind = /b/.test(f) || skip.cmd === 'neg' ? 'neg' : rnd(kinds);
+      const pool = /n/.test(f) ? [] : times(TM.fut.filter((t) => !/year|month|after tomorrow/.test(t[0])));
+      const tm = pool.length && chance(0.45) ? rnd(pool) : null;
       const cD = fillC(v.c, 'd', YOU, sp);
       const cR = fillC(v.c, 'r', YOU, sp, chg);
       const body = jn(v.b, cD.t, tm?.[0]);
@@ -418,10 +423,11 @@ export function createRsGen(rng: Rng = () => Math.random()) {
       const q = ty === 'q';
       let su = wpick(q ? QSUBJ : SUBJ);
       if (su.name && su.d === sp.n) return null;
+      if (skip.s?.some((noun) => su.d.endsWith(noun))) return null;
       if (su.g === '?') su = { ...su, g: chance(0.5) ? 'm' : 'f' };
       if (hasME && (q || su.d === 'I' || su.d === 'we')) return null;
       if (hasYOU && su.d === 'you') return null;
-      let ks = (Object.keys(TN) as Tense[]).filter((k) => TN[k].ok(f));
+      let ks = (Object.keys(TN) as Tense[]).filter((k) => TN[k].ok(f) && !skip.t?.includes(k));
       if (q) ks = ks.filter((k) => QTENSES.includes(k));
       if (!ks.length) return null;
       let tk: Tense;
@@ -434,14 +440,16 @@ export function createRsGen(rng: Rng = () => Math.random()) {
           if (k === 'ppc') o.push(['how long', k]);
           if (k === 'ps' && /h/.test(f)) o.push(['how often', k]);
         }
-        if (!o.length) return null;
-        [wh, tk] = rnd(o);
+        const asked = o.filter(([w, k]) => !skip.q?.some((x) => x === w || x === `${w} ${k}`));
+        if (!asked.length) return null;
+        [wh, tk] = rnd(asked);
       } else {
         tk = wpick(ks.map((k) => ({ k, w: TN[k].w }))).k;
       }
       const tense = TN[tk];
       const tc = tense.tm(f);
-      let tm = !TIMEQ.includes(wh as string) && tc && !/n/.test(f) && chance(0.65) ? rnd(TM[tc]) : null;
+      const pool = tc && !/n/.test(f) ? times(TM[tc]) : [];
+      let tm = !TIMEQ.includes(wh as string) && pool.length && chance(0.65) ? rnd(pool) : null;
       if (tm && tm[0] === 'when you called' && su.d === 'you') tm = null;
       if (tm && tk === 'can' && /year|month/.test(tm[0])) tm = null;
       const dp = dParts(tk, su.p, v);

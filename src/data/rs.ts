@@ -58,10 +58,9 @@ clean|cleans|cleaned|cleaned|cleaning|the flat|chd
 rent|rents|rented|rented|renting|a car|c
 spend|spends|spent|spent|spending|too much money|chd
 get|gets|got|got|getting|a promotion|k
-book|books|booked|booked|booking|the flights|c
 fix|fixes|fixed|fixed|fixing|{P} bike|c
 bring|brings|brought|brought|bringing|the tickets|c
-book|books|booked|booked|booking|[a table for four/the hotel/{this} restaurant]|c
+book|books|booked|booked|booking|[the flights/a table for four/the hotel/{this} restaurant]|c
 change|changes|changed|changed|changing|[{P} phone number/jobs/the plan]|c
 pay|pays|paid|paid|paying|[the bill/the rent/for dinner]|ch
 order|orders|ordered|ordered|ordering|[a pizza/a taxi/new glasses]|c
@@ -135,3 +134,119 @@ export const TM: Record<TimeClass, RsTime[]> = {
  past:[['three weeks ago',['three weeks before','three weeks earlier','three weeks previously']],['last year',['the year before','the previous year']],['this morning',['that morning']],['yesterday',['the day before','the previous day']],['last week',['the week before','the previous week']],['last night',['the night before','the previous night']],['two days ago',['two days before','two days earlier','two days previously']],['last month',['the month before','the previous month']]],
  pastc:[['when you called',['when I called','when I had called']],["at eight o'clock"]],
  fut:[['next year',['the following year','the year after','the next year']],['the day after tomorrow',['two days later','in two days\' time']],['tomorrow',['the next day','the following day','the day after','a day later']],['next week',['the following week','the week after','the next week']],['tonight',['that night','that evening']],['this weekend',['that weekend']],['next month',['the following month','the month after','the next month']],['later']]};
+
+/* ---------- combinaciones sin sentido (docs/dudas-contenido.md) ---------- */
+
+export interface RsSkip {
+  /** Tiempos y modales que no salen */
+  t?: string[];
+  /** Expresiones de tiempo (en estilo directo) que no salen */
+  tm?: string[];
+  /** Preguntas que no salen: "when", "how often" o con su tiempo, "when will" */
+  q?: string[];
+  /** Órdenes: ninguna, solo negativas, sin negativas o solo el imperativo */
+  cmd?: 'no' | 'neg' | 'pos' | 'imp';
+  /** Sujetos que no salen (por cómo terminan) */
+  s?: string[];
+}
+
+const SHORT_PAST = ['this morning', 'yesterday', 'last night', 'two days ago'];
+const SHORT_FUT = ['the day after tomorrow', 'tomorrow', 'tonight', 'this weekend'];
+const SHORT = [...SHORT_PAST, ...SHORT_FUT];
+/** Un día o unas semanas: poco para escribir un libro o aprender a conducir */
+const WEEKS = ['today', 'this week', 'last week', 'next week', 'three weeks ago'];
+const LONG = ['next year', 'next month', 'last year', 'last month', 'this year', 'this month'];
+const NIGHT = ['tonight', 'last night', 'this morning'];
+const HABITS = TM.habit.map((t) => t[0]);
+const ANY_TIME = Object.values(TM).flatMap((list) => list.map((t) => t[0]));
+const EIGHT = "at eight o'clock";
+/** Tiempos que suponen que algo se hace a propósito */
+const PLANNED = ['can', 'must', 'goingto', 'haveto', 'should'];
+/** Sujetos en plural que no comparten hermano, cumpleaños o CV */
+const PLURAL = ['parents', 'kids', 'friends', 'colleagues', 'grandparents', 'flatmates'];
+
+/** [verbo y complemento ya elegido, con sus huecos sin rellenar; lo que se quita] */
+const RULES: [string[], RsSkip][] = [
+  // El complemento ya lleva el cuándo.
+  [['start a new job on Monday'], { t: ['pp'], tm: ANY_TIME, q: ['when'] }],
+  [['start a new job next month'], { t: ['pp', 'past'], tm: ANY_TIME, q: ['when'] }],
+  [['have a meeting at nine'], { tm: ['now', 'at the moment', 'this week', 'this month', 'this year', 'tonight', 'later', 'next year', 'next month', 'next week', 'this weekend', 'last night', 'last week', 'last year', 'last month'] }],
+
+  // Cosas que llevan más que un rato.
+  [['write a book about AI', 'write a book about the war', 'write a book about {P} grandparents'], { tm: [...SHORT, ...WEEKS] }],
+  [['learn to drive'], { tm: [...SHORT, ...WEEKS] }],
+  [['save money for a new car'], { tm: [...SHORT, EIGHT] }],
+  [['run {P} own business'], { tm: [...HABITS, ...SHORT, EIGHT], q: ['how often'] }],
+  [['own a flat in Barcelona', 'own two cars', 'own a small café'], { tm: [...SHORT, ...WEEKS, 'last month', 'next month', 'later'] }],
+  [['move to Zurich', 'move to Berlin', 'move to a smaller flat', 'move to the countryside', 'open a restaurant', 'change jobs'], { tm: NIGHT }],
+
+  // Cosas que no se hacen por costumbre.
+  [['run a marathon'], { t: ['ps', 'ppc'], tm: ['tonight', 'last night'] }],
+  [['go on holiday', 'come to the party', 'answer the question'], { t: ['ps'] }],
+  [['pay the rent'], { tm: HABITS.filter((t) => t !== 'once a month') }],
+  [['go to the doctor'], { tm: ['every day', 'every weekend', 'every morning'] }],
+  [['fly to Berlin', 'fly home', 'fly to Lisbon', 'argue with the referee'], { tm: ['every day', 'every morning'] }],
+  [['study law', 'study medicine'], { tm: ['once a month'] }],
+
+  // Momentos que no pegan.
+  [['cook dinner for everyone'], { tm: ['every morning', 'this morning'] }],
+  [['cook paella'], { tm: ['every morning', 'this morning'] }],
+  [['prepare dinner'], { tm: ['this morning'] }],
+  [['pay for dinner'], { tm: ['every morning'] }],
+  [
+    [
+      'cook dinner for everyone', 'cook lunch', 'prepare dinner', 'pay for dinner', 'order a pizza', 'order a taxi',
+      'answer the phone', 'answer the question', 'answer {P} emails', 'check the emails', 'check the train times',
+      'reply to the email', 'walk home', 'walk the dog', 'wait for the bus', 'miss the bus', 'miss the train',
+      'look for {P} glasses', 'find {P} keys', 'open the windows', 'listen to music', 'watch a film', 'drink coffee',
+      'apologise for the delay', 'apologise to {P} sister',
+    ],
+    { tm: LONG },
+  ],
+  [['answer the phone'], { tm: ['next week'] }],
+  [['wait for the bus'], { tm: ['this week'] }],
+  [['pass the driving test'], { tm: ['tonight', 'last night'] }],
+  [['get a promotion'], { tm: ['tonight', 'this weekend', 'last night'] }],
+  [['win a prize'], { t: ['pc'] }],
+
+  // Cosas que no se planean, no se ordenan o no se piden así.
+  [['feel ill'], { t: ['will'] }],
+  [['live {here}'], { cmd: 'no' }],
+  [['lose {P} keys', 'forget {P} password', 'break {P} phone'], { t: ['will'] }],
+  [['arrive late', 'spend too much money', 'eat too much sugar'], { t: PLANNED, cmd: 'neg', q: ['when will'] }],
+  [['come home late'], { cmd: 'neg' }],
+  [['drink a lot of water'], { cmd: 'imp', q: ['when will'] }],
+  [['borrow some money', 'improve {P} English', 'improve the website', 'improve {P} CV', 'recommend a good dentist'], { cmd: 'pos' }],
+  [
+    ['fail the exam', 'miss the bus', 'miss the train', 'miss the deadline', 'complain about the noise', 'complain about the food', 'complain about the service', 'argue with {P} brother', 'argue with the neighbours', 'argue with the referee', 'worry about the exam', 'worry about money', 'worry about {P} job', 'fly to Berlin', 'fly home', 'fly to Lisbon'],
+    { q: ['when will'] },
+  ],
+  [['enjoy {P} new job'], { t: ['can', 'must', 'goingto', 'haveto'], tm: ['tonight', EIGHT, 'this morning', 'last night'], q: ['when'], cmd: 'no' }],
+
+  // Gustos y creencias: sin momento concreto.
+  [['hate {this} weather', 'like {this} city', 'like the food {here}', 'like the new boss', 'prefer tea', 'prefer the old version', 'prefer working from home'], { tm: ANY_TIME, q: ['when'] }],
+  [['prefer tea', 'prefer the old version', 'prefer working from home'], { t: ['will'] }],
+  [['believe in ghosts'], { t: ['will'], tm: ANY_TIME, q: ['when'] }],
+
+  // Sujetos que chocan con el complemento.
+  [['visit {P} grandparents', 'write a book about {P} grandparents'], { s: ['grandparents'] }],
+  [['like the new boss'], { s: ['boss', 'manager'] }],
+  [['speak to the manager'], { s: ['manager'] }],
+  [['speak to {P} landlord'], { s: ['landlord', 'landlady'] }],
+  [['borrow {P} brother\'s car', 'argue with {P} brother'], { s: [...PLURAL, 'brother'] }],
+  [['apologise to {P} sister'], { s: [...PLURAL, 'sister'] }],
+  [['meet {P} friends in town'], { s: ['friends'] }],
+  [['celebrate {P} birthday', 'improve {P} CV'], { s: [...PLURAL, 'we'] }],
+];
+
+/** Por verbo y complemento. Las listas de varias reglas se suman. */
+export const SKIP: Record<string, RsSkip> = {};
+for (const [keys, rule] of RULES) {
+  for (const key of keys) {
+    const skip = (SKIP[key] ??= {});
+    for (const list of ['t', 'tm', 'q', 's'] as const) {
+      if (rule[list]) skip[list] = [...new Set([...(skip[list] ?? []), ...rule[list]])];
+    }
+    if (rule.cmd) skip.cmd = rule.cmd;
+  }
+}
