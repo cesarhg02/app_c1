@@ -20,6 +20,8 @@ interface Props {
   /** Hay texto escrito sin corregir */
   hasDraft?: boolean;
   footer: ReactNode;
+  /** En los ejercicios de elegir: al acertar, pasa solo a la siguiente */
+  autoNext?: () => void;
   children: ReactNode;
   /** Guarda como sin terminar; sin ninguna respuesta, descarta */
   onStop: () => void;
@@ -28,7 +30,10 @@ interface Props {
   onLater: () => void;
 }
 
-export function ExerciseScreen({ color, ok, ko, answered, total, index, done, correct, hasDraft, footer, children, onStop, onDiscard, onLater }: Props) {
+/** Cuánto se ve el «CORRECT» antes de pasar. */
+const AUTO_NEXT_MS = 1300;
+
+export function ExerciseScreen({ color, ok, ko, answered, total, index, done, correct, hasDraft, footer, autoNext, children, onStop, onDiscard, onLater }: Props) {
   const [modal, setModal] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   useVisualViewport();
@@ -49,6 +54,16 @@ export function ExerciseScreen({ color, ok, ko, answered, total, index, done, co
     const timer = window.setTimeout(() => body.current?.querySelector('.fb')?.scrollIntoView({ block: 'nearest' }), 250);
     return () => window.clearTimeout(timer);
   }, [done]);
+
+  // Se pausa con la ventana de salir abierta.
+  const advance = useRef(autoNext);
+  advance.current = autoNext;
+  const auto = !!autoNext && done && correct && !modal;
+  useEffect(() => {
+    if (!auto) return;
+    const timer = window.setTimeout(() => advance.current?.(), AUTO_NEXT_MS);
+    return () => window.clearTimeout(timer);
+  }, [auto, index]);
 
   return (
     <>

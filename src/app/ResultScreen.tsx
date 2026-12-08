@@ -1,0 +1,63 @@
+// Resultado de un test, igual para los seis módulos: nota y cifras a la vista, los dos primeros
+// fallos (el resto, a petición) y los botones siempre abajo.
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { fmtTime, pct } from '../history/stats';
+import { t } from '../i18n';
+import type { TestRecord } from '../storage/types';
+import { BottomBar } from './BottomBar';
+
+const FIRST = 2;
+
+export function ResultScreen({ label, record, color, mistakes, onRetry, onHome }: {
+  label: string;
+  record: TestRecord;
+  color?: string;
+  /** Un elemento por fallo */
+  mistakes: ReactNode[];
+  onRetry: () => void;
+  onHome: () => void;
+}) {
+  const score = pct(record);
+  const [shown, setShown] = useState(0);
+  const [all, setAll] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / 900, 1);
+      setShown(Math.round(score * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [score]);
+
+  return (
+    <section id="vDone" className="view" style={color ? ({ '--rs': color } as CSSProperties) : undefined}>
+      <div className="panel">
+        <p className="lbl" id="doneLbl">{label}</p>
+        <div className="score" id="dScore">{shown}%</div>
+        <div className="stats" id="dStats">
+          <div><b style={{ color: 'var(--hit)' }}>{record.ok}</b><span>Right</span></div>
+          <div><b style={{ color: 'var(--miss)' }}>{record.ko}</b><span>Wrong</span></div>
+          <div><b>{fmtTime(record.ms)}</b><span>Time</span></div>
+        </div>
+        {mistakes.length > 0 && (
+          <div id="dFailBox">
+            <p className="lbl">To review</p>
+            <div id="dFail">{all ? mistakes : mistakes.slice(0, FIRST)}</div>
+            {mistakes.length > FIRST && (
+              <button type="button" className="btn more" id="dMore" aria-expanded={all} onClick={() => setAll(!all)}>
+                {all ? t('showLess') : `${t('showAll')} (${mistakes.length})`}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      <BottomBar>
+        <button type="button" className={mistakes.length ? 'btn' : 'btn primary'} id="home" onClick={onHome}>Back to start</button>
+        {mistakes.length > 0 && <button type="button" className="btn primary" id="retry" onClick={onRetry}>Review missed ({mistakes.length})</button>}
+      </BottomBar>
+    </section>
+  );
+}

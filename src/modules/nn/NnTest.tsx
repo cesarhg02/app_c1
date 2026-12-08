@@ -52,15 +52,8 @@ export function NnTest({ state, onCheck, onNext, onStop, onDiscard, onLater }: {
       ? <>{before}<span className="gap on" />{after}</>
       : <>{before}<span className="uw">{fit(item, item.shown || item.a)}</span>{after}</>;
   return <ExerciseScreen color="var(--nn)" ok={state.ok} ko={state.ko} answered={answered(state)} total={total} index={state.i} done={state.done} correct={state.correct} onStop={onStop} onDiscard={onDiscard} onLater={onLater}
-    footer={<>
-      <div className="clpick">{opts.map((answer) => {
-        const isSelected = state.ans === answer;
-        const text = state.mode === 'spot' && answer !== 'ok' ? `→ ${answer}` : answerLabel(answer);
-        const selectedClass = state.done && isSelected ? state.correct ? ' good' : ' bad' : '';
-        return <button className={`opt${state.done && wanted.includes(answer) ? ' should' : ''}${selectedClass}`} key={answer} disabled={state.done} onClick={() => onCheck(answer)}>{text}</button>;
-      })}</div>
-      {state.done && <button ref={next} className="btn primary" onClick={onNext}>{state.i + 1 < total ? 'Next' : 'See result'}</button>}
-    </>}>
+    autoNext={onNext}
+    footer={state.done && !state.correct && <button ref={next} className="btn primary" onClick={onNext}>{state.i + 1 < total ? 'Next' : 'See result'}</button>}>
     <div ref={card}>
       <div className="panel rscard">
         <div className="kind"><span>{state.mode === 'pick' ? 'No, none or not?' : 'Correct, or change the underlined word?'}</span></div>
@@ -69,9 +62,15 @@ export function NnTest({ state, onCheck, onNext, onStop, onDiscard, onLater }: {
       {state.done && <div className={`fb ${state.correct ? 'ok' : 'ko'}`}>
         <div className={`verdict ${state.correct ? 'ok' : 'ko'}`}>{state.correct ? 'CORRECT' : 'INCORRECT'}</div>
         {!state.correct && state.mode === 'spot' && <p className="yours">{t('youChose')} <s>{state.ans && answerLabel(state.ans)}</s></p>}
-        {state.mode === 'spot' && <p className="yours">{item.ok ? 'The sentence was already correct.' : <>“{fit(item, item.shown || item.a)}” was wrong: it should be “{fit(item, solution)}”.</>}</p>}
-        <div className="claude" style={{ borderLeftColor: rule.c }}><b>{rule.t}.</b> {rule.d}</div>
+        {!state.correct && state.mode === 'spot' && <p className="yours">{item.ok ? 'The sentence was already correct.' : <>“{fit(item, item.shown || item.a)}” was wrong: it should be “{fit(item, solution)}”.</>}</p>}
+        {!state.correct && <div className="claude" style={{ borderLeftColor: rule.c }}><b>{rule.t}.</b> {rule.d}</div>}
       </div>}
+      <div className="clpick">{opts.map((answer) => {
+        const isSelected = state.ans === answer;
+        const text = state.mode === 'spot' && answer !== 'ok' ? `→ ${answer}` : answerLabel(answer);
+        const selectedClass = state.done && isSelected ? state.correct ? ' good' : ' bad' : '';
+        return <button className={`opt${state.done && wanted.includes(answer) ? ' should' : ''}${selectedClass}`} key={answer} disabled={state.done} onClick={() => onCheck(answer)}>{text}</button>;
+      })}</div>
     </div>
   </ExerciseScreen>;
 }

@@ -5,6 +5,8 @@ import { BANK } from '../../engine/nn';
 import { RULES } from '../../data/nn';
 import { MODE_NAME } from './nnReducer';
 import type { NnMode } from '../../engine/nn';
+import { BottomBar } from '../../app/BottomBar';
+import { t } from '../../i18n';
 
 export function NnHome({ mode, size, tests, onMode, onSize, onStart, onHelp }: {
   mode: NnMode; size: number; tests: readonly TestRecord[];
@@ -21,10 +23,10 @@ export function NnHome({ mode, size, tests, onMode, onSize, onStart, onHelp }: {
       </div>
       <p className="lbl">How many sentences</p>
       <div className="sizes">{[10, 20, 30].map((n) => <button key={n} aria-pressed={size === n} onClick={() => onSize(n)}>{n}</button>)}</div>
-      <button className="btn primary" style={{ width: '100%' }} onClick={onStart}>{`Start ${MODE_NAME[mode]} · ${size} sentences`}</button>
-      <p className="note">{BANK.length} sentence patterns, each filled in with different people, places and details every time. {mode === 'pick'
+      <BottomBar><button className="btn primary" onClick={onStart}>{`Start ${MODE_NAME[mode]} · ${size} sentences`}</button></BottomBar>
+      <details className="about"><summary>{t('about')}</summary><p className="note">{BANK.length} sentence patterns, each filled in with different people, places and details every time. {mode === 'pick'
         ? 'Choose the word that goes in the gap (keys 1, 2, 3 work too). The card then tells you which rule applies.'
-        : 'Like the exam-style correction task: about a third of the sentences are already right. Choose Correct, or the word that should replace the underlined one.'}</p>
+        : 'Like the exam-style correction task: about a third of the sentences are already right. Choose Correct, or the word that should replace the underlined one.'}</p></details>
     </div>
     {weak.length > 0 && <div className="section"><h2>Rules you miss most</h2><div className="weak">{weak.map((item) => {
       const rule = Object.values(RULES).find((r) => r.t === item.lab);

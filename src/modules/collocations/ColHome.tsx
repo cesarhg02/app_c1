@@ -4,6 +4,8 @@ import type { TestRecord } from '../../storage/types';
 import type { VerbSelection } from '../../engine/col';
 import type { ColMode } from './colReducer';
 import type { ColModule } from './config';
+import { BottomBar } from '../../app/BottomBar';
+import { t } from '../../i18n';
 
 export function ColHome({ mod, mode, verbs, size, tests, onMode, onToggleVerb, onSize, onStart, onHelp }: {
   mod: ColModule; mode: ColMode; verbs: VerbSelection; size: number; tests: readonly TestRecord[];
@@ -25,8 +27,8 @@ export function ColHome({ mod, mode, verbs, size, tests, onMode, onToggleVerb, o
       <div className="chips">{mod.verbs.map((verb) => <button className="chip" key={verb} style={{ '--c': mod.vc[verb], '--fg': mod.fg[verb] } as CSSProperties} aria-pressed={!!verbs[verb]} onClick={() => onToggleVerb(verb)}><b>{verb}</b><span>{mod.collocations.filter((c) => c.v[0] === verb).length} collocations</span></button>)}</div>
       <p className="lbl">How many sentences</p>
       <div className="sizes">{[10, 20, 30].map((n) => <button key={n} aria-pressed={size === n} onClick={() => onSize(n)}>{n}</button>)}</div>
-      <button className="btn primary" style={{ width: '100%' }} disabled={!active} onClick={onStart}>{active ? `Start ${mode === 'pick' ? 'Which verb?' : 'Write the form'} · ${size} sentences` : 'Pick at least one verb'}</button>
-      <p className="note">Sentences come from a reviewed set covering {mod.collocations.length} collocations with different subjects, tenses and time phrases, so each collocation keeps coming back in a different sentence. {mode === 'pick' ? 'Pick the verb that goes in the gap. The card then shows the exact form it takes in that sentence.' : `Type the verb exactly as it goes in the gap (${mod.typeExamples}). Anything already in the sentence, like has or will, stays out.`}{mod.bothNote}</p>
+      <BottomBar><button className="btn primary" disabled={!active} onClick={onStart}>{active ? `Start ${mode === 'pick' ? 'Which verb?' : 'Write the form'} · ${size} sentences` : 'Pick at least one verb'}</button></BottomBar>
+      <details className="about"><summary>{t('about')}</summary><p className="note">Sentences come from a reviewed set covering {mod.collocations.length} collocations with different subjects, tenses and time phrases, so each collocation keeps coming back in a different sentence. {mode === 'pick' ? 'Pick the verb that goes in the gap. The card then shows the exact form it takes in that sentence.' : `Type the verb exactly as it goes in the gap (${mod.typeExamples}). Anything already in the sentence, like has or will, stays out.`}{mod.bothNote}</p></details>
     </div>
     {weak.length > 0 && <div className="section"><h2>Collocations you miss most</h2><div className="weak">{weak.map((item) => { const coll = mod.collocations.find((c) => c.lab === item.lab); const verb = coll?.v[0] || 'make'; return <span className="tag" style={{ '--c': mod.vc[verb] } as CSSProperties} key={item.lab}>{item.lab}<em>{item.failed}/{item.seen}</em></span>; })}</div></div>}
     <div className="section">

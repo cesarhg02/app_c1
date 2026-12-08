@@ -59,8 +59,9 @@ export function ColTest({ mod, state, draft, onDraft, onCheck, onNext, onStop, o
   const nextButton = <button ref={next} className="btn primary" onClick={goNext}>{state.i + 1 < total ? 'Next' : 'See result'}</button>;
   const choices = <div className={`clpick${mod.verbs.length === 2 ? ' two' : ''}`}>{mod.verbs.map((verb) => <button className={`opt${state.done && item.verbs.includes(verb) ? ' should' : ''}${state.done && state.ans === verb ? correct ? ' good' : ' bad' : ''}`} key={verb} disabled={state.done} onClick={() => onCheck(verb)}>{verb}</button>)}</div>;
   return <ExerciseScreen color={mod.color} ok={state.ok} ko={state.ko} answered={answered(state)} total={total} index={state.i} done={state.done} correct={correct} hasDraft={state.mode === 'type' && !state.done && !!draft.trim()} onStop={onStop} onDiscard={onDiscard} onLater={onLater}
+    autoNext={state.mode === 'pick' ? onNext : undefined}
     footer={state.mode === 'pick'
-      ? <>{choices}{state.done && nextButton}</>
+      ? state.done && !correct && nextButton
       : state.done ? nextButton : <><button className="btn" onClick={() => onCheck(null)}>Don't know</button><button className="btn primary" onClick={checkText}>Check</button></>}>
     <div ref={card}>
       <div className="panel rscard">
@@ -73,6 +74,7 @@ export function ColTest({ mod, state, draft, onDraft, onCheck, onNext, onStop, o
         {!correct && !state.ans && <p className="yours">{t('noAnswer')}</p>}
         <div className="chg"><span style={{ borderLeft: `4px solid ${mod.vc[item.verbs[0]]}` }}>{item.lab}</span><span>Form here: {item.model}</span>{otherForms.length > 0 && <span>Also correct: {otherForms.join(', ')}</span>}</div>
       </div>}
+      {state.mode === 'pick' && choices}
     </div>
   </ExerciseScreen>;
 }
