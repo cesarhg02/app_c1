@@ -5,6 +5,20 @@ import { CAT, cardById } from '../modules/prepositions/cards';
 import type { Kind, TestRecord } from '../storage/types';
 import { fmtDate, fmtTime, KIND_LABEL, pct, SCOPE_LABEL } from './stats';
 import { Chart } from './Chart';
+import { t } from '../i18n';
+import { COL } from '../modules/collocations/config';
+import { CARDS } from '../modules/prepositions/cards';
+import { cardStates, collocationStates, mastered, recentAverage, share } from './progress';
+
+/** Dominado solo existe en vocabulario; en las preposiciones suman los dos modos. */
+function learnt(tests: readonly TestRecord[], kind: Kind): { done: number; total: number } | null {
+  if (kind === 'select' || kind === 'write') return { done: mastered(cardStates(tests), CARDS.map((c) => c.id)), total: CARDS.length };
+  if (kind !== 'cl' && kind !== 'gm') return null;
+  const labels = COL[kind].collocations.map((c) => c.lab);
+  return { done: mastered(collocationStates(tests, kind), labels), total: labels.length };
+}
+
+const optionLabel = (kind: Kind): string => (kind === 'select' || kind === 'write' ? `Dependent prepositions · ${KIND_LABEL[kind]}` : KIND_LABEL[kind]);
 
 const KINDS: readonly Kind[] = ['select', 'write', 'rs', 'pv', 'cl', 'gm', 'nn'];
 
@@ -13,15 +27,23 @@ export function History({ tests, kind, onKind, note }: { tests: readonly TestRec
   const points = shown.filter((test) => test.done > 0);
   const subtitle = `Score in each test${points.length ? ` · ${points.length} test${points.length > 1 ? 's' : ''}${points.some((test) => test.scope === 'review') ? ' · orange = missed-cards review' : ''}` : ''}`;
 
+  const kinds: Kind[] = kind === 'select' || kind === 'write' ? ['select', 'write'] : [kind];
+  const average = recentAverage(tests, kinds);
+  const vocabulary = learnt(tests, kind);
+
   return (
     <section id="vHist" className="view">
-      <div className="seg" id="hSeg">
-        {KINDS.map((value) => (
-          <button key={value} type="button" data-m={value} aria-pressed={kind === value} onClick={() => onKind(value)}>{KIND_LABEL[value]}</button>
-        ))}
+      <label className="pick">{t('exercise')}
+        <select id="hKind" value={kind} onChange={(event) => onKind(event.target.value as Kind)}>
+          {KINDS.map((value) => <option key={value} value={value}>{optionLabel(value)}</option>)}
+        </select>
+      </label>
+      <div className="summary">
+        <div><b>{average === null ? '–' : `${average}%`}</b><span>{t('lastThree')}</span></div>
+        {vocabulary && <div><b>{share(vocabulary.done, vocabulary.total)}%</b><span>{t('masteredOf')} · {vocabulary.done} {t('of')} {vocabulary.total}</span></div>}
       </div>
       <div className="panel">
-        <h2>Progress</h2>
+        <h2>{t('scores')}</h2>
         <p className="lbl" id="hSub">{subtitle}</p>
         <div className="fig"><Chart points={points} kindLabel={KIND_LABEL[kind]} /></div>
       </div>

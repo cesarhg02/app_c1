@@ -90,6 +90,10 @@ export function useColSession(mod: ColModule, onSave: (record: TestRecord) => vo
       const chosen = Object.values(verbs).some(Boolean) ? verbs : Object.fromEntries(mod.verbs.map((v) => [v, true]));
       begin(mod.gen(count, chosen), `${mod.id}${m}`, m);
     },
+    review(labels: readonly string[]) {
+      const items = mod.pick(labels, 20);
+      if (items.length) begin(items, `${mod.id}review`, mode);
+    },
     retry() {
       if (result) begin(shuffle(reviewItems(result.fails)), `${mod.id}review`, result.mode);
     },

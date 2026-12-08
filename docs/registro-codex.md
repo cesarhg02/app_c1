@@ -45,3 +45,4 @@
 | 2026-12-08 | Rediseño paso 1: paleta, contraste, botones y accesibilidad común | Revisada (`high`) | 1 | Ninguno. No vio que la ventana de salir podía robar el foco a la casilla en Write Mode (detectado y corregido por Claude) |
 | 2026-12-08 | Rediseño paso 2: pantalla de ejercicio única y corrección marcada | Revisada (`high`) | 1 | 2: cerrar con la primera respuesta a medio escribir la borraba sin preguntar; «Finish later» perdía lo escrito en collocations (corregidos) |
 | 2026-12-08 | Rediseño paso 3: barra, portada, «atrás» y cálculo de progreso | Revisada (`high`) | 1 | Ningún bug de cálculo. 3 matices no aplicados: las tarjetas no se retoman (ya era así), «Continue» deduce categorías del historial (guardarlas es dato nuevo: preguntar a César), doble «atrás» en milisegundos |
+| 2026-12-08 | Rediseño paso 4: Review y Progress | Revisada (adversarial, `high`) | 1 | Ninguno |

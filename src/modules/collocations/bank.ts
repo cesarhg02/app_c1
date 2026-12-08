@@ -33,6 +33,16 @@ function shuffle<T>(list: T[], rng: Rng): T[] {
   return out;
 }
 
+/** Una frase al azar por cada collocation pedida, en orden aleatorio, hasta n. */
+export function pickFor(sentences: Sentence[], labels: readonly string[], n: number, rng: Rng = Math.random): Sentence[] {
+  return shuffle([...labels], rng)
+    .flatMap((lab) => {
+      const own = sentences.filter((s) => s.lab === lab);
+      return own.length ? [own[Math.floor(rng() * own.length)]] : [];
+    })
+    .slice(0, n);
+}
+
 /** Hasta n frases distintas; primero una por collocation y después hasta tres, como el original. */
 export function createGen(sentences: Sentence[], rng: Rng = Math.random) {
   return (n: number, verbs: VerbSelection): Sentence[] => {

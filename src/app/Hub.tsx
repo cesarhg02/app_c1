@@ -25,7 +25,9 @@ function vocabularyShare(tests: readonly TestRecord[], part: Part): number | nul
   return share(mastered(collocationStates(tests, part), labels), labels.length);
 }
 
-export function Hub({ tests, shortcuts, onOpen }: { tests: readonly TestRecord[]; shortcuts: readonly Shortcut[]; onOpen: (part: Part) => void }) {
+export function Hub({ tests, shortcuts, pending, onOpen, onReview }: {
+  tests: readonly TestRecord[]; shortcuts: readonly Shortcut[]; pending: number; onOpen: (part: Part) => void; onReview: () => void;
+}) {
   const groups: { name: TextKey; parts: Part[] }[] = [
     { name: 'grammar', parts: ['rs', 'pv', 'nn'] },
     { name: 'vocabulary', parts: ['prep', 'cl', 'gm'] },
@@ -39,6 +41,11 @@ export function Hub({ tests, shortcuts, onOpen }: { tests: readonly TestRecord[]
           <span className="go">{s.detail} <span aria-hidden="true">→</span></span>
         </button>
       ))}
+      {pending > 0 && (
+        <button type="button" className="notice" onClick={onReview}>
+          <span>{pending} {t('toReview')}</span><span aria-hidden="true">→</span>
+        </button>
+      )}
       {groups.map((group) => (
         <div key={group.name}>
           <h2 className="group">{t(group.name)}</h2>

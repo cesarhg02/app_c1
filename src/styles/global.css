@@ -15,9 +15,9 @@ header{display:flex;align-items:center;gap:12px;margin-bottom:18px;min-height:48
 header .x{font-size:28px;padding-bottom:4px}
 .crumb{margin:0 0 2px;font-size:13px;color:var(--mute)}
 header p{margin:6px 0 0;color:var(--mute)}
-.tabs,.seg{display:flex;gap:4px;background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:4px;flex-wrap:wrap}
-.tabs button,.seg button{border:0;background:none;color:var(--mute);font:600 15px "Instrument Sans";padding:8px 14px;border-radius:13px;cursor:pointer;min-height:44px}
-.tabs button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{display:flex;gap:4px;background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:4px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:var(--mute);font:600 15px "Instrument Sans";padding:8px 14px;border-radius:13px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg{display:inline-flex;margin:10px 0 16px}
 button{font:inherit;color:inherit}
 .btn{border:1px solid var(--edge);background:var(--surf);border-radius:14px;min-height:48px;padding:0 20px;font-weight:600;cursor:pointer;transition:transform .15s,background .2s}
@@ -235,3 +235,14 @@ button{font:inherit;color:inherit}
 .tabs button[aria-current]{color:var(--ink);background:var(--bg)}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:639px){.part:last-child:nth-child(odd){grid-column:1/-1;min-height:0}}
+/* repaso y progreso */
+.review{margin-bottom:12px;border-top:5px solid var(--c)}
+.review h2{margin:0}.review .lbl{margin:4px 0 12px}.review .btn{width:100%}
+.review summary,.notice{cursor:pointer;min-height:48px}.review summary{display:flex;align-items:center;font-size:14px;color:var(--mute)}
+.notice{display:flex;justify-content:space-between;align-items:center;width:100%;border:1px solid var(--edge);border-radius:16px;background:var(--surf);padding:10px 16px;margin-bottom:4px;font-weight:600}
+.pick{display:block;margin-bottom:14px;font-size:13px;color:var(--mute)}
+.pick select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 12px;border-radius:12px;border:1px solid var(--edge);background:var(--surf);color:var(--ink);font:600 16px "Instrument Sans",system-ui,sans-serif}
+.summary{display:flex;gap:10px;margin-bottom:12px}
+.summary div{flex:1;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:12px}
+.summary b{display:block;font:700 26px "Familjen Grotesk",system-ui,sans-serif}
+.summary span{font-size:13px;color:var(--mute)}

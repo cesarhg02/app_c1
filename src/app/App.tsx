@@ -28,6 +28,9 @@ import { MODULES } from './modules';
 import { TabBar, type Tab } from './TabBar';
 import { LEVEL, useBackLayer } from './useBackLayer';
 import { lastPractice } from '../history/lastPractice';
+import { reviewQueue, type ReviewPart } from '../history/review';
+import { shuffle } from '../modules/prepositions/testReducer';
+import { Review, ROUND } from './Review';
 import { SCOPE_LABEL, KIND_LABEL } from '../history/stats';
 import { t } from '../i18n';
 
@@ -168,6 +171,14 @@ export function App() {
     return [{ key: 'continue', label: 'continue', part: last.part, detail: how ? `${how} · ${count}` : count, onClick: start }];
   };
 
+  const queue = reviewQueue(tests);
+  const startReview = (part: ReviewPart, ids: string[]) => {
+    if (part === 'prep') return begin(shuffle(ids).slice(0, ROUND), 'review', mode);
+    if (part === 'nn') nn.review(ids);
+    else sessions[part].review(ids);
+    show(part);
+  };
+
   const tab: Tab | null = view.name === 'hub' || view.name === 'review' || view.name === 'history' ? view.name : null;
   const part: Part | null = view.name === 'col' ? view.id : view.name === 'nn' || view.name === 'pv' || view.name === 'rs' ? view.name : tab ? null : 'prep';
   const title = tab ? (tab === 'hub' ? 'C1 English practice' : t(tab === 'review' ? 'tabReview' : 'tabProgress')) : view.name === 'list' ? 'Word list' : MODULES[part!].title;
@@ -182,8 +193,8 @@ export function App() {
             <h1 id="appTitle">{title}</h1>
           </div>
         </header>
-        {view.name === 'hub' && <Hub tests={tests} shortcuts={[...running, ...again()]} onOpen={open} />}
-        {view.name === 'review' && <section className="view"><p className="empty-s">Coming soon.</p></section>}
+        {view.name === 'hub' && <Hub tests={tests} shortcuts={[...running, ...again()]} pending={queue.reduce((n, q) => n + q.items.length, 0)} onOpen={open} onReview={() => go('review')} />}
+        {view.name === 'review' && <Review queue={queue} busy={running.map((r) => r.part)} onReview={startReview} onResume={show} />}
         {view.name === 'col' && <ColView session={sessions[view.id]} tests={tests} onHelp={() => setHelp(view.id)} onLater={leave} />}
         {view.name === 'nn' && <NnView session={nn} tests={tests} onHelp={() => setHelp('nn')} onLater={leave} />}
         {view.name === 'pv' && <PvView session={pv} tests={tests} onHelp={() => setHelp('pv')} onLater={leave} />}
@@ -211,7 +222,7 @@ export function App() {
         )}
         {view.name === 'list' && <WordList />}
         {view.name === 'history' && (
-          <History tests={tests} kind={historyKind ?? mode} onKind={setHistoryKind} note={note} />
+          <History tests={tests} kind={historyKind ?? tests[tests.length - 1]?.kind ?? mode} onKind={setHistoryKind} note={note} />
         )}
       </div>
       {tab && <TabBar active={tab} onTab={go} />}

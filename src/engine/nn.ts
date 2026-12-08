@@ -86,8 +86,10 @@ export function createNnGen(rng: Rng = () => Math.random()) {
     s: lex.render(pattern.s, { S: subject(pattern) }).s,
   });
 
-  return function generate(n: number, mode: NnMode): NnItem[] {
-    const base = BANK.filter((b) => mode !== 'spot' || !b.x);
+  /** only: títulos de regla a los que limitarse (para el repaso). */
+  return function generate(n: number, mode: NnMode, only?: ReadonlySet<string>): NnItem[] {
+    const base = BANK.filter((b) => (mode !== 'spot' || !b.x) && (!only || only.has(RULES[b.r].t)));
+    if (!base.length) return [];
     let pool: Pattern[] = [];
     while (pool.length < n) pool = pool.concat(shuffle(base.slice(), rng));
     return pool

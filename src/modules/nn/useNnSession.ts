@@ -77,6 +77,11 @@ export function useNnSession(onSave: (record: TestRecord) => void) {
       setSize(count);
       begin(nnGen(count, m), `nn${m}`, m);
     },
+    /** Repaso: unas tres frases por regla pendiente. */
+    review(rules: readonly string[]) {
+      const items = nnGen(Math.min(20, Math.max(6, rules.length * 3)), 'pick', new Set(rules));
+      if (items.length) begin(items, 'nnreview', 'pick');
+    },
     retry() {
       if (result) begin(shuffle(reviewItems(result.fails)), 'nnreview', result.mode);
     },

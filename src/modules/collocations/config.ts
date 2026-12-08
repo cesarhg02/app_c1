@@ -3,8 +3,8 @@
 import { CL_BANK } from '../../data/bank/cl';
 import { GM_BANK } from '../../data/bank/gm';
 import { CL_RAW, GM_RAW } from '../../data/collocations';
-import { parse, type Collocation, type VerbForms } from '../../engine/col';
-import { createGen, readBank } from './bank';
+import { parse, type Collocation, type Sentence, type VerbForms } from '../../engine/col';
+import { createGen, pickFor, readBank } from './bank';
 
 export type ColId = 'cl' | 'gm';
 
@@ -33,18 +33,22 @@ export interface ColModule {
   /** Una por etiqueta, en el orden de los datos */
   collocations: Collocation[];
   gen: ReturnType<typeof createGen>;
+  /** Frases de repaso: una por collocation */
+  pick: (labels: readonly string[], n: number) => Sentence[];
 }
 
-type Definition = Omit<ColModule, 'verbs' | 'collocations' | 'gen'> & { raw: string; bank: string };
+type Definition = Omit<ColModule, 'verbs' | 'collocations' | 'gen' | 'pick'> & { raw: string; bank: string };
 
 function build({ raw, bank, ...def }: Definition): ColModule {
   const byLabel = new Map<string, Collocation>();
   for (const c of parse(raw)) if (!byLabel.has(c.lab)) byLabel.set(c.lab, c);
+  const sentences = readBank(bank, raw, def.vf);
   return {
     ...def,
     verbs: Object.keys(def.vf),
     collocations: [...byLabel.values()],
-    gen: createGen(readBank(bank, raw, def.vf)),
+    gen: createGen(sentences),
+    pick: (labels, n) => pickFor(sentences, labels, n),
   };
 }
 
