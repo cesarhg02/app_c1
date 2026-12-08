@@ -1,10 +1,12 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
+import { ExerciseScreen } from '../../app/ExerciseScreen';
 import { RULES } from '../../data/nn';
 import { fit, splitGap } from '../../engine/nn';
 import { answered, answerLabel, options, rightAnswers, type NnAnswer, type NnState } from './nnReducer';
+import { t } from '../../i18n';
 
-export function NnTest({ state, onCheck, onNext, onStop }: {
-  state: NnState; onCheck: (answer: NnAnswer) => void; onNext: () => void; onStop: () => void;
+export function NnTest({ state, onCheck, onNext, onStop, onDiscard, onLater }: {
+  state: NnState; onCheck: (answer: NnAnswer) => void; onNext: () => void; onStop: () => void; onDiscard: () => void; onLater: () => void;
 }) {
   const next = useRef<HTMLButtonElement>(null);
   const card = useRef<HTMLDivElement>(null);
@@ -20,7 +22,7 @@ export function NnTest({ state, onCheck, onNext, onStop }: {
   }, [state.done]);
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
-      if (document.getElementById('helpModal') || !item || event.defaultPrevented) return;
+      if (document.getElementById('helpModal') || document.getElementById('modal') || !item || event.defaultPrevented) return;
       if (event.key === 'Enter' && state.done && (event.target as HTMLElement).tagName !== 'BUTTON') {
         event.preventDefault();
         onNext();
@@ -45,28 +47,31 @@ export function NnTest({ state, onCheck, onNext, onStop }: {
   // Un diálogo ya trae sus comillas.
   const dialogue = item.s.startsWith('"');
   const shownSentence = state.done
-    ? <>{before}<span className="fill clfill">{fit(item, solution)}</span>{after}</>
+    ? <>{before}{state.mode === 'pick' && !state.correct && state.ans && <><span className="sr">{t('srYours')} </span><s className="struck">{fit(item, answerLabel(state.ans))}</s> <span className="sr">{t('srRight')} </span></>}<span className="fill clfill">{fit(item, solution)}</span>{after}</>
     : state.mode === 'pick'
       ? <>{before}<span className="gap on" />{after}</>
       : <>{before}<span className="uw">{fit(item, item.shown || item.a)}</span>{after}</>;
-  return <section className="view" style={{ '--rs': 'var(--nn)' } as CSSProperties}>
-    <div className="top rs-top"><button className="btn" onClick={onStop}>Stop</button><div className="bar"><i className="h" style={{ width: `${state.ok / total * 100}%` }} /><i className="m" style={{ width: `${state.ko / total * 100}%` }} /></div><span className="count">{answered(state)}/{total}</span></div>
-    <div className="panel rscard" ref={card}>
-      <div className="kind"><span>{state.mode === 'pick' ? 'No, none or not?' : 'Correct, or change the underlined word?'}</span><span>{state.i + 1}</span></div>
-      <div className="rsd">{dialogue ? shownSentence : <>“{shownSentence}”</>}</div>
+  return <ExerciseScreen color="var(--nn)" ok={state.ok} ko={state.ko} answered={answered(state)} total={total} index={state.i} done={state.done} correct={state.correct} onStop={onStop} onDiscard={onDiscard} onLater={onLater}
+    footer={<>
       <div className="clpick">{opts.map((answer) => {
         const isSelected = state.ans === answer;
         const text = state.mode === 'spot' && answer !== 'ok' ? `→ ${answer}` : answerLabel(answer);
         const selectedClass = state.done && isSelected ? state.correct ? ' good' : ' bad' : '';
         return <button className={`opt${state.done && wanted.includes(answer) ? ' should' : ''}${selectedClass}`} key={answer} disabled={state.done} onClick={() => onCheck(answer)}>{text}</button>;
       })}</div>
+      {state.done && <button ref={next} className="btn primary" onClick={onNext}>{state.i + 1 < total ? 'Next' : 'See result'}</button>}
+    </>}>
+    <div ref={card}>
+      <div className="panel rscard">
+        <div className="kind"><span>{state.mode === 'pick' ? 'No, none or not?' : 'Correct, or change the underlined word?'}</span></div>
+        <div className="rsd">{dialogue ? shownSentence : <>“{shownSentence}”</>}</div>
+      </div>
       {state.done && <div className={`fb ${state.correct ? 'ok' : 'ko'}`}>
         <div className={`verdict ${state.correct ? 'ok' : 'ko'}`}>{state.correct ? 'CORRECT' : 'INCORRECT'}</div>
-        {!state.correct && <p className="yours">You chose: <s>{state.ans && answerLabel(state.ans)}</s></p>}
+        {!state.correct && state.mode === 'spot' && <p className="yours">{t('youChose')} <s>{state.ans && answerLabel(state.ans)}</s></p>}
         {state.mode === 'spot' && <p className="yours">{item.ok ? 'The sentence was already correct.' : <>“{fit(item, item.shown || item.a)}” was wrong: it should be “{fit(item, solution)}”.</>}</p>}
         <div className="claude" style={{ borderLeftColor: rule.c }}><b>{rule.t}.</b> {rule.d}</div>
-        <div className="row" style={{ marginTop: 14 }}><button ref={next} className="btn primary" onClick={onNext}>{state.i + 1 < total ? 'Next' : 'See result'}</button></div>
       </div>}
     </div>
-  </section>;
+  </ExerciseScreen>;
 }

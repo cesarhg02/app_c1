@@ -5,10 +5,10 @@ import { ColHome } from './ColHome';
 import { ColTest } from './ColTest';
 import type { ColSession } from './useColSession';
 
-export function ColView({ session, tests, onHelp }: { session: ColSession; tests: readonly TestRecord[]; onHelp: () => void }) {
+export function ColView({ session, tests, onHelp, onLater }: { session: ColSession; tests: readonly TestRecord[]; onHelp: () => void; onLater: () => void }) {
   const { mod, run, result } = session;
   if (run) {
-    return <ColTest key={run.id} mod={mod} state={run} onCheck={session.check} onNext={session.next} onStop={session.stop} />;
+    return <ColTest key={run.id} mod={mod} state={run} draft={session.draft} onDraft={session.setDraft} onCheck={session.check} onNext={session.next} onStop={session.stop} onDiscard={session.discard} onLater={onLater} />;
   }
   if (result) {
     return (

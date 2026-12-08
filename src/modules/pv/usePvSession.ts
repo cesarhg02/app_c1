@@ -65,6 +65,8 @@ export function usePvSession(onSave: (record: TestRecord) => void) {
       if (!run.i && !run.done) setRun(null);
       else finish(run, false);
     },
+    /** Abandona el test en curso sin guardar nada. */
+    discard: () => setRun(null),
     retry() {
       if (result) begin(shuffle(reviewItems(result.fails)), 'pvreview');
     },

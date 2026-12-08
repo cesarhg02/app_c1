@@ -29,6 +29,8 @@ export function useColSession(mod: ColModule, onSave: (record: TestRecord) => vo
   const [size, setSize] = useState(20);
   const [run, setRun] = useState<ColState | null>(null);
   const [result, setResult] = useState<ColResult | null>(null);
+  // Lo escrito sin corregir; aquí para que «Finish later» no lo pierda.
+  const [draft, setDraft] = useState('');
 
   useEffect(() => {
     void storage.getPref(`${mod.id}-mode`).then((m) => {
@@ -38,6 +40,7 @@ export function useColSession(mod: ColModule, onSave: (record: TestRecord) => vo
 
   const begin = (items: Sentence[], scope: ColScope, m: ColMode) => {
     setResult(null);
+    setDraft('');
     setRun(startCol(mod.id, m, items, scope));
   };
 
@@ -55,6 +58,8 @@ export function useColSession(mod: ColModule, onSave: (record: TestRecord) => vo
     size,
     run,
     result,
+    draft,
+    setDraft,
     setSize,
     changeMode(m: ColMode) {
       setMode(m);
@@ -66,6 +71,7 @@ export function useColSession(mod: ColModule, onSave: (record: TestRecord) => vo
     next() {
       if (!run?.done) return;
       const state = colReducer(run, { type: 'next' });
+      setDraft('');
       if (isOver(state)) finish(state, true);
       else setRun(state);
     },
@@ -75,6 +81,8 @@ export function useColSession(mod: ColModule, onSave: (record: TestRecord) => vo
       if (!run.i && !run.done) setRun(null);
       else finish(run, false);
     },
+    /** Abandona el test en curso sin guardar nada. */
+    discard: () => setRun(null),
     retry() {
       if (result) begin(shuffle(reviewItems(result.fails)), `${mod.id}review`, result.mode);
     },

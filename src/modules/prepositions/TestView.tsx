@@ -278,8 +278,8 @@ export function TestView({ initial, onFinish, onDiscard }: Props) {
         />
         <div className="in">
           <div className="top">
-            <button className="btn" id="quit" onClick={quit}>
-              Quit
+            <button className="x" id="quit" type="button" aria-label="Quit" onClick={quit}>
+              ✕
             </button>
             <div className="bar">
               <i className="h" style={{ width: `${(state.hit.length / n) * 100}%` }} />

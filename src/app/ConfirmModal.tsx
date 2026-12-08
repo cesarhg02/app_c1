@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
+import { t } from '../i18n';
 
-export function ConfirmModal({ text, onSave, onDiscard, onBack }: { text: string; onSave: () => void; onDiscard: () => void; onBack: () => void }) {
+export function ConfirmModal({ text, onSave, onDiscard, onBack, onLater }: { text: string; onSave?: () => void; onDiscard: () => void; onBack: () => void; onLater?: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const back = useRef(onBack);
   back.current = onBack;
@@ -37,6 +38,6 @@ export function ConfirmModal({ text, onSave, onDiscard, onBack }: { text: string
     };
   }, []);
   return <div className="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div className="panel" ref={box} tabIndex={-1}><h2 id="mTitle">Leave the test?</h2><p id="mTxt" style={{ color: 'var(--mute)' }}>{text}</p><div className="row">
-    <button className="btn primary" id="mSave" onClick={onSave}>Save and quit</button><button className="btn" id="mDrop" onClick={onDiscard}>Discard</button><button className="btn" id="mBack" onClick={onBack}>Keep going</button>
+    {onSave && <button className="btn primary" id="mSave" onClick={onSave}>Save and quit</button>}{onLater && <button className="btn" id="mLater" onClick={onLater}>{t('finishLater')}</button>}<button className="btn" id="mDrop" onClick={onDiscard}>Discard</button><button className="btn" id="mBack" onClick={onBack}>Keep going</button>
   </div></div></div>;
 }

@@ -115,6 +115,13 @@ export function App() {
     return <TestView key={view.test.id} initial={view.test} onFinish={finish} onDiscard={() => go('prep')} />;
   }
 
+  const leave = () => go('hub');
+  const noop = () => {};
+  if (view.name === 'col' && sessions[view.id].run) return <ColView session={sessions[view.id]} tests={tests} onHelp={noop} onLater={leave} />;
+  if (view.name === 'nn' && nn.run) return <NnView session={nn} tests={tests} onHelp={noop} onLater={leave} />;
+  if (view.name === 'pv' && pv.run) return <PvView session={pv} tests={tests} onHelp={noop} onLater={leave} />;
+  if (view.name === 'rs' && rs.run) return <RsView session={rs} tests={tests} onHelp={noop} onLater={leave} />;
+
   const home = { label: 'Home', onClick: () => go('hub') };
   const prepLabel = 'Vocabulary · Dependent prepositions';
   const crumbs =
@@ -148,10 +155,10 @@ export function App() {
         </header>
         <Crumbs items={crumbs} />
         {view.name === 'hub' && <Hub tests={tests} onOpen={open} />}
-        {view.name === 'col' && <ColView session={sessions[view.id]} tests={tests} onHelp={() => setHelp(view.id)} />}
-        {view.name === 'nn' && <NnView session={nn} tests={tests} onHelp={() => setHelp('nn')} />}
-        {view.name === 'pv' && <PvView session={pv} tests={tests} onHelp={() => setHelp('pv')} />}
-        {view.name === 'rs' && <RsView session={rs} tests={tests} onHelp={() => setHelp('rs')} />}
+        {view.name === 'col' && <ColView session={sessions[view.id]} tests={tests} onHelp={() => setHelp(view.id)} onLater={leave} />}
+        {view.name === 'nn' && <NnView session={nn} tests={tests} onHelp={() => setHelp('nn')} onLater={leave} />}
+        {view.name === 'pv' && <PvView session={pv} tests={tests} onHelp={() => setHelp('pv')} onLater={leave} />}
+        {view.name === 'rs' && <RsView session={rs} tests={tests} onHelp={() => setHelp('rs')} onLater={leave} />}
         {view.name === 'prep' && (
           <Home
             mode={mode}
