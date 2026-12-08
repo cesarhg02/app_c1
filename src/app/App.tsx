@@ -19,6 +19,9 @@ import { storage, type Kind, type TestRecord } from '../storage';
 import { PvHelp } from '../modules/pv/help';
 import { PvView } from '../modules/pv/PvView';
 import { usePvSession } from '../modules/pv/usePvSession';
+import { RsHelp } from '../modules/rs/help';
+import { RsView } from '../modules/rs/RsView';
+import { useRsSession } from '../modules/rs/useRsSession';
 import { Crumbs } from './Crumbs';
 import { HelpModal } from './HelpModal';
 import { Hub, type Part } from './Hub';
@@ -31,6 +34,7 @@ type View =
   | { name: 'col'; id: ColId }
   | { name: 'nn' }
   | { name: 'pv' }
+  | { name: 'rs' }
   | { name: 'test'; test: TestState }
   | { name: 'done'; record: TestRecord };
 
@@ -45,7 +49,7 @@ export function App() {
   const [historyKind, setHistoryKind] = useState<Kind | null>(null);
   const [sel, setSel] = useState<Record<Cat, boolean>>({ v: true, n: true, a: true });
   const [size, setSize] = useState(0);
-  const [help, setHelp] = useState<'prep' | 'nn' | 'pv' | ColId | null>(null);
+  const [help, setHelp] = useState<'prep' | 'nn' | 'pv' | 'rs' | ColId | null>(null);
 
   const saveRecord = (record: TestRecord) => {
     void storage.saveTest(record).then(async (ok) => {
@@ -60,6 +64,7 @@ export function App() {
   };
   const nn = useNnSession(saveRecord);
   const pv = usePvSession(saveRecord);
+  const rs = useRsSession(saveRecord);
 
   useEffect(() => {
     void storage.loadTests().then(setTests);
@@ -98,6 +103,10 @@ export function App() {
       pv.clearResult();
       return setView({ name: 'pv' });
     }
+    if (part === 'rs') {
+      rs.clearResult();
+      return setView({ name: 'rs' });
+    }
     sessions[part].clearResult();
     setView({ name: 'col', id: part });
   };
@@ -121,6 +130,8 @@ export function App() {
               ? [home, { label: 'Grammar · No / none / not' }]
               : view.name === 'pv'
                 ? [home, { label: 'Grammar · Passive' }]
+                : view.name === 'rs'
+                  ? [home, { label: 'Grammar · Reported speech' }]
                 : [home, { label: prepLabel }];
 
   return (
@@ -140,6 +151,7 @@ export function App() {
         {view.name === 'col' && <ColView session={sessions[view.id]} tests={tests} onHelp={() => setHelp(view.id)} />}
         {view.name === 'nn' && <NnView session={nn} tests={tests} onHelp={() => setHelp('nn')} />}
         {view.name === 'pv' && <PvView session={pv} tests={tests} onHelp={() => setHelp('pv')} />}
+        {view.name === 'rs' && <RsView session={rs} tests={tests} onHelp={() => setHelp('rs')} />}
         {view.name === 'prep' && (
           <Home
             mode={mode}
@@ -167,8 +179,8 @@ export function App() {
         )}
       </div>
       {help && (
-        <HelpModal title={help === 'prep' ? 'Dependent prepositions' : help === 'nn' ? 'No / none / not' : help === 'pv' ? 'Passive' : COL[help].title} onClose={() => setHelp(null)}>
-          {help === 'prep' ? <PrepHelp /> : help === 'nn' ? <NnHelp /> : help === 'pv' ? <PvHelp /> : <ColHelp mod={COL[help]} />}
+        <HelpModal title={help === 'prep' ? 'Dependent prepositions' : help === 'nn' ? 'No / none / not' : help === 'pv' ? 'Passive' : help === 'rs' ? 'Reported speech' : COL[help].title} onClose={() => setHelp(null)}>
+          {help === 'prep' ? <PrepHelp /> : help === 'nn' ? <NnHelp /> : help === 'pv' ? <PvHelp /> : help === 'rs' ? <RsHelp /> : <ColHelp mod={COL[help]} />}
         </HelpModal>
       )}
     </>

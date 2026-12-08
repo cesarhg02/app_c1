@@ -37,3 +37,5 @@
 | 2026-12-08 | Passive: frases recombinadas y muestra de 550 | Revisada (`high`) | 1 | Ninguno: no ve frases sin sentido. Descartado: devolver *every day* con *pay the workers* y *tomorrow* con *build* (en pasiva quedan raras; solo resta variedad) |
 | 2026-12-08 | Passive: *has been recently replaced* | Revisada (adversarial, `high`) | 1 | Una línea de la prueba de equivalencia con un carácter de control en vez de `\b`: no probaba la variante (corregido) |
 | 2026-12-08 | Reported speech: datos, generador, corrector, puntuación y equivalencia | Revisada (adversarial, `high`) | 1 | Ningún bug. Descartado: la ruta de *Ask Claude* (quitada por decisión de César) y el registro sin respuestas (lo filtra la sesión) |
+| 2026-12-08 | Reported speech: 5 componentes, sesión, conexión en la app y tests | Delegada (`high`) | — | Válida sin cambios |
+| 2026-12-08 | Reported speech: interfaz y conexión en la app | Revisada (`high`) | 1 | Ninguno |
