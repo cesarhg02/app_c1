@@ -22,15 +22,21 @@ import { usePvSession } from '../modules/pv/usePvSession';
 import { RsHelp } from '../modules/rs/help';
 import { RsView } from '../modules/rs/RsView';
 import { useRsSession } from '../modules/rs/useRsSession';
-import { Crumbs } from './Crumbs';
 import { HelpModal } from './HelpModal';
-import { Hub, type Part } from './Hub';
+import { Hub, type Part, type Shortcut } from './Hub';
+import { MODULES } from './modules';
+import { TabBar, type Tab } from './TabBar';
+import { LEVEL, useBackLayer } from './useBackLayer';
+import { lastPractice } from '../history/lastPractice';
+import { SCOPE_LABEL, KIND_LABEL } from '../history/stats';
+import { t } from '../i18n';
 
 type View =
   | { name: 'hub' }
   | { name: 'prep' }
   | { name: 'list' }
   | { name: 'history' }
+  | { name: 'review' }
   | { name: 'col'; id: ColId }
   | { name: 'nn' }
   | { name: 'pv' }
@@ -77,7 +83,7 @@ export function App() {
     window.scrollTo({ top: 0 });
   }, [view.name]);
 
-  const go = (name: 'hub' | 'prep' | 'list' | 'history') => setView({ name } as View);
+  const go = (name: Tab | 'prep' | 'list') => setView({ name } as View);
 
   const changeMode = (m: Mode) => {
     setMode(m);
@@ -111,6 +117,17 @@ export function App() {
     setView({ name: 'col', id: part });
   };
 
+  // El «atrás» del móvil sube un nivel: módulo o pestaña → portada; lista o resultado → módulo.
+  const sentenceSession = view.name === 'col' ? sessions[view.id] : view.name === 'nn' ? nn : view.name === 'pv' ? pv : view.name === 'rs' ? rs : null;
+  const nested = view.name === 'list' || view.name === 'done' || !!sentenceSession?.result;
+  const up = () => {
+    if (view.name === 'list' || view.name === 'done') go('prep');
+    else if (sentenceSession?.result) sentenceSession.clearResult();
+    else go('hub');
+  };
+  useBackLayer(LEVEL.screen, () => go('hub'), view.name !== 'hub');
+  useBackLayer(LEVEL.sub, up, nested);
+
   if (view.name === 'test') {
     return <TestView key={view.test.id} initial={view.test} onFinish={finish} onDiscard={() => go('prep')} />;
   }
@@ -122,39 +139,51 @@ export function App() {
   if (view.name === 'pv' && pv.run) return <PvView session={pv} tests={tests} onHelp={noop} onLater={leave} />;
   if (view.name === 'rs' && rs.run) return <RsView session={rs} tests={tests} onHelp={noop} onLater={leave} />;
 
-  const home = { label: 'Home', onClick: () => go('hub') };
-  const prepLabel = 'Vocabulary · Dependent prepositions';
-  const crumbs =
-    view.name === 'hub'
-      ? []
-      : view.name === 'history'
-        ? [home, { label: 'History' }]
-        : view.name === 'list'
-          ? [home, { label: prepLabel, onClick: () => go('prep') }, { label: 'Word list' }]
-          : view.name === 'col'
-            ? [home, { label: `Vocabulary · ${COL[view.id].title}` }]
-            : view.name === 'nn'
-              ? [home, { label: 'Grammar · No / none / not' }]
-              : view.name === 'pv'
-                ? [home, { label: 'Grammar · Passive' }]
-                : view.name === 'rs'
-                  ? [home, { label: 'Grammar · Reported speech' }]
-                : [home, { label: prepLabel }];
+  // Atajos de la portada: tests a medias y, si no, lo último que se practicó.
+  const show = (part: Part) => setView(part === 'cl' || part === 'gm' ? { name: 'col', id: part } : ({ name: part } as View));
+  const running = ([['cl', sessions.cl], ['gm', sessions.gm], ['nn', nn], ['pv', pv], ['rs', rs]] as const).flatMap(([part, session]): Shortcut[] => {
+    const run = session.run;
+    return run ? [{ key: part, label: 'resume', part, detail: `${run.i + (run.done ? 1 : 0)} ${t('of')} ${run.items.length}`, onClick: () => show(part) }] : [];
+  });
+  const last = lastPractice(tests);
+  const again = (): Shortcut[] => {
+    if (!last || running.some((r) => r.part === last.part)) return [];
+    const count = `${last.count} ${t(last.part === 'prep' ? 'cards' : 'sentences')}`;
+    const how = last.part === 'prep' ? KIND_LABEL[last.mode] : 'mode' in last ? SCOPE_LABEL[`${last.part}${last.mode}`] : null;
+    const start = () => {
+      if (last.part === 'prep') {
+        const chosen = { v: last.cats.includes('v'), n: last.cats.includes('n'), a: last.cats.includes('a') };
+        const use = chosen.v || chosen.n || chosen.a ? chosen : { v: true, n: true, a: true };
+        setSel(use);
+        setSize(last.size);
+        changeMode(last.mode);
+        return begin(pickIds(use, last.size), last.size ? 'sample' : 'full', last.mode);
+      }
+      if (last.part === 'cl' || last.part === 'gm') sessions[last.part].startWith(last.mode, last.count);
+      else if (last.part === 'nn') nn.startWith(last.mode, last.count);
+      else if (last.part === 'pv') pv.startWith(last.types, last.count);
+      else if ('types' in last) rs.startWith(last.types, last.count);
+      show(last.part);
+    };
+    return [{ key: 'continue', label: 'continue', part: last.part, detail: how ? `${how} · ${count}` : count, onClick: start }];
+  };
+
+  const tab: Tab | null = view.name === 'hub' || view.name === 'review' || view.name === 'history' ? view.name : null;
+  const part: Part | null = view.name === 'col' ? view.id : view.name === 'nn' || view.name === 'pv' || view.name === 'rs' ? view.name : tab ? null : 'prep';
+  const title = tab ? (tab === 'hub' ? 'C1 English practice' : t(tab === 'review' ? 'tabReview' : 'tabProgress')) : view.name === 'list' ? 'Word list' : MODULES[part!].title;
 
   return (
     <>
-      <div className="wrap">
+      <div className={tab ? 'wrap tabbed' : 'wrap'}>
         <header>
+          {!tab && <button className="x" type="button" id="back" aria-label={t('back')} onClick={up}>‹</button>}
           <div>
-            <h1 id="appTitle">C1 English practice</h1>
-            <p id="appSub">Grammar and vocabulary</p>
+            {part && <p className="crumb">{MODULES[part].section}{view.name === 'list' ? ` · ${MODULES[part].title}` : ''}</p>}
+            <h1 id="appTitle">{title}</h1>
           </div>
-          <button className="hbtn" id="toHist" aria-pressed={view.name === 'history'} onClick={() => go('history')}>
-            History
-          </button>
         </header>
-        <Crumbs items={crumbs} />
-        {view.name === 'hub' && <Hub tests={tests} onOpen={open} />}
+        {view.name === 'hub' && <Hub tests={tests} shortcuts={[...running, ...again()]} onOpen={open} />}
+        {view.name === 'review' && <section className="view"><p className="empty-s">Coming soon.</p></section>}
         {view.name === 'col' && <ColView session={sessions[view.id]} tests={tests} onHelp={() => setHelp(view.id)} onLater={leave} />}
         {view.name === 'nn' && <NnView session={nn} tests={tests} onHelp={() => setHelp('nn')} onLater={leave} />}
         {view.name === 'pv' && <PvView session={pv} tests={tests} onHelp={() => setHelp('pv')} onLater={leave} />}
@@ -185,6 +214,7 @@ export function App() {
           <History tests={tests} kind={historyKind ?? mode} onKind={setHistoryKind} note={note} />
         )}
       </div>
+      {tab && <TabBar active={tab} onTab={go} />}
       {help && (
         <HelpModal title={help === 'prep' ? 'Dependent prepositions' : help === 'nn' ? 'No / none / not' : help === 'pv' ? 'Passive' : help === 'rs' ? 'Reported speech' : COL[help].title} onClose={() => setHelp(null)}>
           {help === 'prep' ? <PrepHelp /> : help === 'nn' ? <NnHelp /> : help === 'pv' ? <PvHelp /> : help === 'rs' ? <RsHelp /> : <ColHelp mod={COL[help]} />}

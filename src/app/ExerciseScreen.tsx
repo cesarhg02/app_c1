@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ConfirmModal } from './ConfirmModal';
 import { useVisualViewport } from './useVisualViewport';
+import { LEVEL, useBackLayer } from './useBackLayer';
 import { t } from '../i18n';
 
 interface Props {
@@ -31,6 +32,8 @@ export function ExerciseScreen({ color, ok, ko, answered, total, index, done, co
   const [modal, setModal] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   useVisualViewport();
+  const close = () => (answered || hasDraft ? setModal(true) : onStop());
+  useBackLayer(LEVEL.exercise, close);
 
   useEffect(() => {
     document.body.classList.add('testing');
@@ -52,7 +55,7 @@ export function ExerciseScreen({ color, ok, ko, answered, total, index, done, co
       <section className="ex" style={{ '--rs': color } as CSSProperties}>
         <div className="in">
           <div className="top">
-            <button className="x" type="button" aria-label={t('close')} onClick={() => (answered || hasDraft ? setModal(true) : onStop())}>✕</button>
+            <button className="x" type="button" aria-label={t('close')} onClick={close}>✕</button>
             <div className="bar" aria-hidden="true"><i className="h" style={{ width: `${(ok / total) * 100}%` }} /><i className="m" style={{ width: `${(ko / total) * 100}%` }} /></div>
             <span className="count">{answered}/{total}</span>
           </div>

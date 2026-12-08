@@ -1,32 +1,73 @@
-import { statsFor } from '../history/stats';
+// Portada (pestaña Practise): lo que está a medias, lo último que se hizo y los seis módulos.
+import type { CSSProperties } from 'react';
+import { collocationStates, cardStates, mastered, recentAverage, share } from '../history/progress';
+import { t, type TextKey } from '../i18n';
 import { COL } from '../modules/collocations/config';
+import { CARDS } from '../modules/prepositions/cards';
 import type { Kind, TestRecord } from '../storage/types';
+import { MODULES, type Part } from './modules';
 
-/** Módulos que ya se pueden abrir. */
-export type Part = 'prep' | 'cl' | 'gm' | 'nn' | 'pv' | 'rs';
+export type { Part } from './modules';
 
-const KINDS: Record<Part, Kind[]> = { prep: ['select', 'write'], cl: ['cl'], gm: ['gm'], nn: ['nn'], pv: ['pv'], rs: ['rs'] };
+/** Tarjeta grande de «Resume» o «Continue». */
+export interface Shortcut {
+  key: string;
+  label: TextKey;
+  part: Part;
+  detail: string;
+  onClick: () => void;
+}
 
-export function Hub({ tests, onOpen }: { tests: readonly TestRecord[]; onOpen: (part: Part) => void }) {
-  const sections = [
-    { name: 'Grammar', c: 'var(--cl)', intro: 'Structures that come up again and again at C1. Sentences are generated at random every time.', items: [
-      ['Reported speech', 'Turn direct speech into reported speech: tense back-shift, pronouns, time and place words.', 'rs'],
-      ['Passive', 'Rewrite active sentences in the passive, including reporting verbs and causatives.', 'pv'],
-      ['No / none / not', 'Fill the gap or spot the mistake: no + noun, not + verb or adjective, none (of).', 'nn'],
-    ] },
-    { name: 'Vocabulary', c: 'var(--v)', intro: 'Collocations and fixed phrases that C1 candidates often get wrong.', items: [
-      ['Dependent prepositions', 'Flip cards with verbs, nouns and adjectives that take a fixed preposition.', 'prep'],
-      ['Make / get / do', COL.cl.hubText(COL.cl.collocations.length), 'cl'],
-      ['Give / make', COL.gm.hubText(COL.gm.collocations.length), 'gm'],
-    ] },
+function vocabularyShare(tests: readonly TestRecord[], part: Part): number | null {
+  if (part === 'prep') return share(mastered(cardStates(tests), CARDS.map((c) => c.id)), CARDS.length);
+  if (part !== 'cl' && part !== 'gm') return null;
+  const labels = COL[part].collocations.map((c) => c.lab);
+  return share(mastered(collocationStates(tests, part), labels), labels.length);
+}
+
+export function Hub({ tests, shortcuts, onOpen }: { tests: readonly TestRecord[]; shortcuts: readonly Shortcut[]; onOpen: (part: Part) => void }) {
+  const groups: { name: TextKey; parts: Part[] }[] = [
+    { name: 'grammar', parts: ['rs', 'pv', 'nn'] },
+    { name: 'vocabulary', parts: ['prep', 'cl', 'gm'] },
   ];
-  return <section id="vHub" className="view"><div id="hubBody">{sections.map((section) => <div className="hubsec" style={{ '--c': section.c } as React.CSSProperties} key={section.name}>
-    <h2><i />{section.name}</h2><p className="secintro">{section.intro}</p><div className="parts">{section.items.map(([title, desc, kind], i) => {
-      const part = kind in KINDS ? (kind as Part) : null;
-      const stats = part ? statsFor(tests, KINDS[part]) : null;
-      return <button className="part" style={{ '--c': section.c } as React.CSSProperties} key={title} onClick={part ? () => onOpen(part) : undefined} disabled={!part}>
-        <span className="pn">{i + 1}</span><span><b>{title}</b><span className="d">{desc}</span></span>
-        {part ? stats ? <span className="st"><strong>{stats.last}%</strong>last of {stats.n} test{stats.n > 1 ? 's' : ''}</span> : <span className="st">Not started</span> : <span className="soon">Soon</span>}
-      </button>;
-    })}</div></div>)}</div></section>;
+  return (
+    <section id="vHub" className="view">
+      {shortcuts.map((s) => (
+        <button key={s.key} type="button" className="shortcut" style={{ '--c': MODULES[s.part].color } as CSSProperties} onClick={s.onClick}>
+          <span className="k">{t(s.label)}</span>
+          <b>{MODULES[s.part].title}</b>
+          <span className="go">{s.detail} <span aria-hidden="true">→</span></span>
+        </button>
+      ))}
+      {groups.map((group) => (
+        <div key={group.name}>
+          <h2 className="group">{t(group.name)}</h2>
+          <div className="parts">
+            {group.parts.map((part) => {
+              const kinds: Kind[] = MODULES[part].kinds;
+              const done = tests.some((test) => kinds.includes(test.kind) && test.done > 0);
+              const average = recentAverage(tests, kinds);
+              const learnt = vocabularyShare(tests, part);
+              const meter = learnt ?? average ?? 0;
+              return (
+                <button key={part} type="button" className="part" style={{ '--c': MODULES[part].color } as CSSProperties} onClick={() => onOpen(part)}>
+                  <b>{MODULES[part].title}</b>
+                  <span className="meter" aria-hidden="true"><i style={{ width: `${meter}%` }} /></span>
+                  <span className="st">
+                    {!done ? t('notStarted') : (
+                      <>
+                        {learnt !== null && <span>{learnt}% {t('mastered')}</span>}
+                        {average !== null && <span>{t('average')} {average}%</span>}
+                        {learnt === null && average === null && <span>{t('noFinished')}</span>}
+                      </>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
 }

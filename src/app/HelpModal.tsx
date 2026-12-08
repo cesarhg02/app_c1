@@ -1,6 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { LEVEL, useBackLayer } from './useBackLayer';
 export function HelpModal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
   const ok = useRef<HTMLButtonElement>(null);
+  useBackLayer(LEVEL.modal, onClose);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const timer = window.setTimeout(() => ok.current?.focus({ preventScroll: true }), 30);

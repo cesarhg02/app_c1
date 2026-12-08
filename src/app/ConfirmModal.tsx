@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { t } from '../i18n';
+import { LEVEL, useBackLayer } from './useBackLayer';
 
 export function ConfirmModal({ text, onSave, onDiscard, onBack, onLater }: { text: string; onSave?: () => void; onDiscard: () => void; onBack: () => void; onLater?: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const back = useRef(onBack);
   back.current = onBack;
+  useBackLayer(LEVEL.modal, onBack);
   // Se comporta como ventana: recibe el foco, no lo deja salir y Escape es «Keep going».
   // El foco va al panel, no a un botón, para que un Enter que se estaba tecleando no decida nada.
   useEffect(() => {

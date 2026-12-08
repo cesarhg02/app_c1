@@ -52,6 +52,13 @@ export function useRsSession(onSave: (record: TestRecord) => void) {
     },
     /** Abandona el test en curso sin guardar nada. */
     discard: () => setRun(null),
+    startWith(wanted: readonly string[], count: number) {
+      const known = (Object.keys(types) as RsType[]).filter((k) => wanted.includes(k));
+      const use = known.length ? known : (Object.keys(types) as RsType[]);
+      setTypes((t) => Object.fromEntries(Object.keys(t).map((k) => [k, use.includes(k as RsType)])) as Record<RsType, boolean>);
+      setSize(count);
+      begin(rsGen(count, use), 'rsset');
+    },
     retry() { if (result) begin(shuffle(reviewItems(result.fails)), 'rsreview'); },
     clearResult: () => setResult(null),
   };

@@ -72,6 +72,11 @@ export function useNnSession(onSave: (record: TestRecord) => void) {
     },
     /** Abandona el test en curso sin guardar nada. */
     discard: () => setRun(null),
+    startWith(m: NnMode, count: number) {
+      setMode(m);
+      setSize(count);
+      begin(nnGen(count, m), `nn${m}`, m);
+    },
     retry() {
       if (result) begin(shuffle(reviewItems(result.fails)), 'nnreview', result.mode);
     },

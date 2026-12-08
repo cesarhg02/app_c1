@@ -7,6 +7,8 @@ import { OPTS } from '../../data/prepositions';
 import { CAT, cardById, slotsOf, type Card } from './cards';
 import { FullPhrase, SoftText } from './CardText';
 import { currentCard, isOver, normalizeAnswer, PASS, testReducer, type TestState } from './testReducer';
+import { t } from '../../i18n';
+import { LEVEL, useBackLayer } from '../../app/useBackLayer';
 
 /** Duración de una animación, respetando «reducir movimiento». */
 const motion = (ms: number) => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : ms);
@@ -233,6 +235,7 @@ export function TestView({ initial, onFinish, onDiscard }: Props) {
     if (!state.i) onDiscard();
     else setModal(true);
   };
+  useBackLayer(LEVEL.exercise, quit);
 
   const n = state.queue.length;
   const left = n - state.i;
@@ -278,7 +281,7 @@ export function TestView({ initial, onFinish, onDiscard }: Props) {
         />
         <div className="in">
           <div className="top">
-            <button className="x" id="quit" type="button" aria-label="Quit" onClick={quit}>
+            <button className="x" id="quit" type="button" aria-label={t('close')} onClick={quit}>
               ✕
             </button>
             <div className="bar">

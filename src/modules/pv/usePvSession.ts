@@ -67,6 +67,13 @@ export function usePvSession(onSave: (record: TestRecord) => void) {
     },
     /** Abandona el test en curso sin guardar nada. */
     discard: () => setRun(null),
+    startWith(wanted: readonly string[], count: number) {
+      const known = (Object.keys(types) as PvType[]).filter((k) => wanted.includes(k));
+      const use = known.length ? known : (Object.keys(types) as PvType[]);
+      setTypes((t) => Object.fromEntries(Object.keys(t).map((k) => [k, use.includes(k as PvType)])) as Record<PvType, boolean>);
+      setSize(count);
+      begin(pvGen(count, use), 'pvset');
+    },
     retry() {
       if (result) begin(shuffle(reviewItems(result.fails)), 'pvreview');
     },
