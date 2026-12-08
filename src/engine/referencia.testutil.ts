@@ -107,6 +107,27 @@ const CORRECTIONS: [string, string, string, number][] = [
   ['pv.js', "'hair','h'", "'hair','hm'", 1],
   ['pv.js', "'flat','h'", "'flat','hm'", 1],
   ['pv.js', "'grass','h'", "'grass','hm'", 1],
+  // Reported speech, mejoras de corrección aprobadas por César: cifras y grafía americana,
+  [
+    'rs.js',
+    ".replace(/\\s+/g,' ').trim().replace(/^that /,'')}",
+    ".replace(/\\b(two|three|four|eight|nine)\\b/g,w=>({two:'2',three:'3',four:'4',eight:'8',nine:'9'})[w]).replace(/\\borganiz(?=e|ing\\b)/g,'organis').replace(/\\bapologiz(?=e|ing\\b)/g,'apologis').replace(/\\bpractic(?=(?:e|es|ed|ing)\\b)/g,'practis').replace(/\\bcancel(?=(?:ed|ing)\\b)/g,'cancell').replace(/\\bneighbor/g,'neighbour').replace(/\\bcenter\\b/g,'centre').replace(/\\bmom\\b/g,'mum').replace(/\\s+/g,' ').trim()}",
+    1,
+  ],
+  // "that" solo en afirmaciones y "'d to" no es "had to",
+  ['rs.js', "let u=norm(raw);\n const vs=/'d\\b/.test(u)?[u.replace(/'d\\b/g,' had')", "const nt=s=>it.ty==='s'?s.replace(/^that /,''):s;let u=nt(norm(raw));\n const vs=/'d\\b/.test(u)?[u.replace(/'d\\b(?! to\\b)/g,' had')", 1],
+  ['rs.js', 'x=norm(x.slice(fn.length+1))', 'x=nt(norm(x.slice(fn.length+1)))', 1],
+  // "a day later",
+  ['rs.js', "['the next day','the following day','the day after']]", "['the next day','the following day','the day after','a day later']]", 1],
+  // "would have to", "how it worked", "recently / lately" en medio y el tiempo delante.
+  ['rs.js', 'let direct,frame,fh,segs,alts=null;', 'let direct,frame,fh,segs,alts=null,lists=null;', 1],
+  [
+    'rs.js',
+    'rules.unshift(`${T.n} → ${T.to}`);',
+    "{const head=segs.slice(0,-3),[vb,cm,ts]=segs.slice(-3),vs=sg(tm&&(tk==='must'||tk==='haveto')?[...vb.a,'would have to '+v.b]:vb.a),c=cm.a[0],cs=sg(c.includes('how it works')?[c,c.replace('how it works','how it worked')]:[c]);lists=[[...head,vs,cs,ts]];if(tm&&(tm[0]==='recently'||tm[0]==='lately'))lists.push([...head,sg(vs.a.flatMap(x=>[x.replace(' ',' '+tm[0]+' '),x.replace(' been ',' been '+tm[0]+' ')])),cs]);if(tm&&ty==='s')lists.push([sg(ts.a.filter(t=>t!=='then')),...head,vs,cs])}\n  rules.unshift(`${T.n} → ${T.to}`);",
+    1,
+  ],
+  ['rs.js', 'acc:alts?expand(segs,alts):expand(segs),rules', 'acc:lists?expand(...lists):alts?expand(segs,alts):expand(segs),rules', 1],
 ];
 
 export function readOriginal(file: string): string {

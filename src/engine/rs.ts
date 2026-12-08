@@ -46,8 +46,22 @@ interface Seg {
 }
 const sg = (a: string | string[], ch = false): Seg => ({ a: Array.isArray(a) ? a : [a], ch });
 
+// Mejoras de corrección aprobadas por César (no están en el original):
+// los números que salen en las frases valen en letra o en cifra,
+const DIGITS: Record<string, string> = { two: '2', three: '3', four: '4', eight: '8', nine: '9' };
+// y la grafía americana de las palabras que salen vale como la británica.
+const american = (s: string): string =>
+  s
+    .replace(/\borganiz(?=e|ing\b)/g, 'organis')
+    .replace(/\bapologiz(?=e|ing\b)/g, 'apologis')
+    .replace(/\bpractic(?=(?:e|es|ed|ing)\b)/g, 'practis')
+    .replace(/\bcancel(?=(?:ed|ing)\b)/g, 'cancell')
+    .replace(/\bneighbor/g, 'neighbour')
+    .replace(/\bcenter\b/g, 'centre')
+    .replace(/\bmom\b/g, 'mum');
+
 export function norm(s: string): string {
-  return String(s)
+  const out = String(s)
     .toLowerCase()
     .replace(/[’‘`´]/g, "'")
     .replace(/[.,!?;:"“”()]/g, ' ')
@@ -59,9 +73,8 @@ export function norm(s: string): string {
     .replace(/'re\b/g, ' are')
     .replace(/'ve\b/g, ' have')
     .replace(/'ll\b/g, ' will')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/^that /, '');
+    .replace(/\b(two|three|four|eight|nine)\b/g, (w) => DIGITS[w]);
+  return american(out).replace(/\s+/g, ' ').trim();
 }
 
 function expand(...lists: Seg[][]): string[] {
@@ -315,6 +328,29 @@ function fillC(tpl: string, mode: 'd' | 'r', su: Subject, sp: Speaker, chg?: Cha
   return { t, runs };
 }
 
+/**
+ * Respuestas de una afirmación o pregunta. segs termina en [verbo, complemento, tiempo].
+ * Añade a las del original las variantes aprobadas por César.
+ */
+function variants(segs: Seg[], ty: RsType, tk: Tense, v: Verb, tm: RsTime | null): Seg[][] {
+  const head = segs.slice(0, -3);
+  const [verb, comp, time] = segs.slice(-3);
+  // Obligación en el futuro: también "would have to".
+  const verbs = sg(tm && (tk === 'must' || tk === 'haveto') ? [...verb.a, `would have to ${v.b}`] : verb.a);
+  // El verbo de la subordinada también puede retroceder.
+  const c = comp.a[0];
+  const comps = sg(c.includes('how it works') ? [c, c.replace('how it works', 'how it worked')] : [c]);
+  const lists = [[...head, verbs, comps, time]];
+  // "recently" y "lately" pueden ir tras el primer auxiliar o tras "been".
+  if (tm && (tm[0] === 'recently' || tm[0] === 'lately')) {
+    const mid = verbs.a.flatMap((x) => [x.replace(' ', ` ${tm[0]} `), x.replace(' been ', ` been ${tm[0]} `)]);
+    lists.push([...head, sg(mid), comps]);
+  }
+  // En las afirmaciones, la expresión de tiempo puede ir delante ("then" no: significaría "después").
+  if (tm && ty === 's') lists.push([sg(time.a.filter((t) => t !== 'then')), ...head, verbs, comps]);
+  return lists;
+}
+
 /* ---------- generador ---------- */
 
 const TIMEQ = ['when', 'how long', 'how often'];
@@ -349,7 +385,8 @@ export function createRsGen(rng: Rng = () => Math.random()) {
     let direct: string;
     let frame: string;
     let segs: Seg[];
-    let alts: Seg[] | null = null;
+    /** Listas de trozos con las que se forman las respuestas aceptadas */
+    let lists: Seg[][];
 
     const timeSeg = (tm: RsTime | null): Seg => (tm ? sg(tm[1] || [tm[0]], !!tm[1]) : sg(''));
 
@@ -368,12 +405,13 @@ export function createRsGen(rng: Rng = () => Math.random()) {
         frame = `${sp.n} asked me`;
         rules.push('Request → asked me + to-infinitive');
         segs = [sg('to', true), sg(v.b), comp, tSeg];
-        alts = [sg(['if', 'whether']), sg('I'), sg(`could ${v.b}`), sg(cR.t), tSeg];
+        lists = [segs, [sg(['if', 'whether']), sg('I'), sg(`could ${v.b}`), sg(cR.t), tSeg]];
       } else {
         direct = kind === 'neg' ? `“Don't ${body}.”` : `“${cap(body)}.”`;
         frame = `${sp.n} told me`;
         rules.push(kind === 'neg' ? 'Negative imperative → told me not to' : 'Imperative → told me to');
         segs = [sg(kind === 'neg' ? 'not to' : 'to', true), sg(v.b), comp, tSeg];
+        lists = [segs];
       }
       if (tm?.[1]) rules.push(`${tm[0]} → ${tm[1][0]}`);
     } else {
@@ -433,6 +471,7 @@ export function createRsGen(rng: Rng = () => Math.random()) {
       } else {
         frame = chance(0.5) ? `${sp.n} said` : `${sp.n} told me`;
       }
+      lists = variants(segs, ty, tk, v, tm);
       rules.unshift(`${tense.n} → ${tense.to}`);
       if (tm?.[1]) rules.push(`${tm[0]} → ${tm[1][0]}`);
     }
@@ -441,7 +480,8 @@ export function createRsGen(rng: Rng = () => Math.random()) {
     if (chg.some((c) => c[2] === 'here')) rules.push('here → there');
     if (chg.some((c) => c[2] === 'this')) rules.push('this → that');
     const also = segs.filter((s) => s.a.length > 1).map((s) => s.a.join(' / '));
-    if (alts) also.push(jn(...alts.map((s) => s.a[0])));
+    // En las peticiones, la segunda lista es "if I could…".
+    if (ty === 'c' && lists[1]) also.push(jn(...lists[1].map((s) => s.a[0])));
     return {
       ty,
       who: sp.n,
@@ -449,7 +489,7 @@ export function createRsGen(rng: Rng = () => Math.random()) {
       frame,
       model: jn(...segs.map((s) => s.a[0])),
       parts: parts(segs),
-      acc: alts ? expand(segs, alts) : expand(segs),
+      acc: expand(...lists),
       rules,
       also: also.join(' · '),
       chg: chg.map((c) => `${c[0]} → ${c[1]}`),
@@ -478,12 +518,14 @@ export const rsGen = createRsGen();
 
 export function rsMatch(it: RsItem, raw: string): boolean {
   const frame = norm(it.frame);
-  const u = norm(raw);
-  // 'd puede ser had o would: se prueban las dos.
-  const readings = /'d\b/.test(u) ? [u.replace(/'d\b/g, ' had'), u.replace(/'d\b/g, ' would')] : [u];
+  // El "that" inicial solo es opcional en las afirmaciones ("that if…" o "that to…" están mal).
+  const noThat = (s: string): string => (it.ty === 's' ? s.replace(/^that /, '') : s);
+  const u = noThat(norm(raw));
+  // 'd puede ser had o would: se prueban las dos. Delante de "to" no es had ("he'd to" está anticuado).
+  const readings = /'d\b/.test(u) ? [u.replace(/'d\b(?! to\b)/g, ' had'), u.replace(/'d\b/g, ' would')] : [u];
   return readings.some((reading) => {
     let x = reading.replace(/\s+/g, ' ').trim();
-    if (x.startsWith(`${frame} `)) x = norm(x.slice(frame.length + 1));
+    if (x.startsWith(`${frame} `)) x = noThat(norm(x.slice(frame.length + 1)));
     return it.acc.includes(x);
   });
 }

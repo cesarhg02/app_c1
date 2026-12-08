@@ -120,3 +120,33 @@ original; en la PWA):
 - Limpiar el piso, cortar el césped o el pelo *once a year*: ahora *every week / every month*.
 - *our / my parents' suit, CV, watch*: esas tres cosas salen solo con un dueño.
 
+
+## Reported speech: para consultar con un profesor (corrección)
+
+Hoy cuentan como **fallo**. César decidió el 2026-12-08 dejarlas así hasta consultarlo.
+
+Propuestas como correctas con el mismo significado, y no aceptadas de momento:
+
+- **A3** *had learnt* (modelo *had learned*) y *had gotten a promotion* (modelo *had got*).
+- **A7** *would be able to* por *could* (“I can take the train this weekend”).
+- **A10** *or not*: *if I hated that weather or not*, *whether or not I hated…*
+
+Discutibles (dependen de algo que la frase no dice, o cambian un poco el sentido):
+
+- **B1** No retroceder el tiempo porque sigue siendo verdad: *they know the answer*, *she is
+  arriving*, *he has felt ill*, *his sister will…*, *he can take…*, *she takes the train every day*.
+- **B2** Dejar la expresión de tiempo sin cambiar (*will … tomorrow / next week*).
+- **B3** *may* sin cambiar (en vez de *might*).
+- **B4** *ought to* por *should*. **B5** *would* por *was / were going to*.
+- **B6** Peticiones: *to decorate the living room please*, *to please decorate…*, *if I would…*
+- **B7** Órdenes: *to not learn to drive*, *(that) I should wait for the bus*.
+- **B8** *at that point*, *right then*, *on that day*, *that same day*, *the preceding day*,
+  *two days after*, *in two days time* (sin apóstrofo).
+- **B9** *the* en lugar de *that* cuando el original dice *this* (*she would hate the weather*).
+- **B10** Reescribir el principio con otro verbo (*George said that…* si pone *George told me*).
+
+Variantes que no entraban en lo aprobado y también se pueden preguntar:
+
+- *at 8* o *at 8:00* sin *o'clock* (*at 8 o'clock* sí vale).
+- El adverbio delante del auxiliar (*Hugo recently had been reading*; *had recently been* sí vale).
+- *then* al principio (*then he was recommending…*): delante parece que significa “después”.
