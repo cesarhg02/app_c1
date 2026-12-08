@@ -22,11 +22,20 @@ contradice este apartado, manda este.
   con los cambios marcados). Marcar es solo presentación: no cambia qué se da por correcto.
 - **Navegación:** barra inferior con tres pestañas, Practise · Review · Progress. Ajustes en un
   icono arriba. Los ejercicios, a pantalla completa y sin barra.
-- **Progreso por módulo:** las dos cifras, porcentaje del contenido dominado y media de los 3
-  últimos tests terminados.
+- **Progreso por módulo:** en vocabulario, porcentaje del contenido dominado y media de los 3
+  últimos tests terminados. En gramática, solo la media.
+- **«Dominado» (solo vocabulario):** cada tarjeta de dependent prepositions y cada collocation
+  de make / get / do y give / make queda dominada al acertarla 3 veces seguidas. Si después se
+  falla, vuelve a no dominada. Se calcula con el historial, sin cambiar lo que se guarda. Como
+  en collocations no se guarda el orden dentro de un test, un test con algún fallo de esa
+  collocation deja su racha a cero. Los aciertos de los dos modos de cada módulo suman juntos
+  (supuesto de Claude, pendiente de que César lo corrija si no es así).
 - **Repaso en passive y reported speech:** más adelante.
-- **Idioma de la interfaz:** el usuario elige entre inglés y español. El contenido de los
-  ejercicios sigue en inglés.
+- **Idioma:** el usuario elige entre inglés y español. Se traduce todo menos los ejercicios:
+  botones, menús, avisos, ayuda y explicaciones de reglas. Frases, respuestas, collocations,
+  lista de palabras y ejemplos en inglés se quedan como están. Las traducciones de ayuda y
+  reglas las aprueba César antes de incluirlas. Traducir es solo presentación: los nombres de
+  regla que se guardan en el historial siguen en inglés.
 - **Distribución:** de momento, web instalable. En el lanzamiento, Google Play y App Store: no
   tomes decisiones que lo dificulten. Empaquetarla (p. ej. Capacitor) se pide entonces.
 - **Cobro:** gratis mientras César la prueba. El lanzamiento queda lejos: no diseñes nada de
@@ -34,11 +43,8 @@ contradice este apartado, manda este.
 - **Para más adelante:** racha diaria (le gusta la idea).
 
 ### Sin decidir (pregunta antes de programarlo)
-- Qué es «dominado». Propuesta: un elemento (tarjeta, collocation o regla) que no se ha fallado
-  en los 2 últimos tests en los que apareció. En passive y reported speech no hay una lista fija
-  de reglas sobre la que calcular el porcentaje.
-- Si se traducen también la ayuda y las explicaciones de reglas. Son contenido: cualquier
-  traducción la aprueba César antes.
+- Cuándo sale un fallo de Review. Propuesta: en vocabulario, al quedar dominado (3 aciertos
+  seguidos); en no / none / not, tras 2 tests seguidos en los que la regla aparece y no se falla.
 
 ### Orden de trabajo
 1. Colores, letra y botones comunes, con los contrastes arreglados.

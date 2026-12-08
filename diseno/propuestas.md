@@ -377,7 +377,7 @@ Mandan sobre lo propuesto más arriba. Lo vigente está en `CLAUDE.md`.
 1. **Estilo:** A «Card table» con la corrección de B. La racha diaria, para más adelante.
 2. **Navegación:** Practise · Review · Progress.
 3. **Lanzamiento:** ahora web instalable; al lanzar, Google Play y App Store.
-4. **Progreso por módulo:** porcentaje del contenido dominado y media de los 3 últimos tests terminados.
+4. **Progreso por módulo:** media de los 3 últimos tests terminados y, solo en vocabulario, porcentaje dominado (3 aciertos seguidos; un fallo lo devuelve a no dominado).
 5. **Repaso en Passive y Reported speech:** más adelante.
 6. **Cobro:** gratis mientras se prueba; no se piensa en pagos todavía.
-7. **Idioma de la interfaz:** a elegir entre inglés y español.
+7. **Idioma:** a elegir entre inglés y español; se traduce todo menos los ejercicios.
