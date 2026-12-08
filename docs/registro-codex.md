@@ -35,4 +35,4 @@
 | 2026-12-08 | Passive: interfaz y conexión en la app | Revisada (`high`) | 1 | Ninguno |
 | 2026-12-08 | Passive: tres mejoras de corrección aprobadas por César | Revisada (adversarial, `high`) | 1 | Ninguno |
 | 2026-12-08 | Passive: frases recombinadas y muestra de 550 | Revisada (`high`) | 1 | Ninguno: no ve frases sin sentido. Descartado: devolver *every day* con *pay the workers* y *tomorrow* con *build* (en pasiva quedan raras; solo resta variedad) |
-| 2026-12-08 | Passive: *has been recently replaced* | Revisada (adversarial, `high`) | 1 | Una línea de la prueba de equivalencia con un carácter de control en vez de ``: no probaba la variante (corregido) |
+| 2026-12-08 | Passive: *has been recently replaced* | Revisada (adversarial, `high`) | 1 | Una línea de la prueba de equivalencia con un carácter de control en vez de `\b`: no probaba la variante (corregido) |
