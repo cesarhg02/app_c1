@@ -1,43 +1,41 @@
-/* CSS del artefacto (referencia/index.html), sin cambios. */
-/* VOICE: focused study desk, calm but alive; nothing childish
-   IDEA: a real deck of revision cards dealt one by one onto two piles
-   PICTURE: the live card itself, large, with the two piles beside it
-   COLOUR and TYPE: orange verbs, blue nouns, yellow adjectives; green/red only for results; Familjen Grotesk + Instrument Sans
-   LAYOUT: tabs for practice, history and word list; the test fills the visible screen so the card stays whole above a phone keyboard */
-:root{color-scheme:light dark;--bg:light-dark(#f3f2ef,#121418);--surf:light-dark(#fff,#1c1f25);--ink:light-dark(#15171c,#eceae6);--mute:light-dark(#6b6e76,#9a9ca3);--line:light-dark(#dddbd5,#2c3038);
---v:#ea6a12;--n:#2557c9;--a:#e9b400;--miss:#d92d2d;--hit:#1e9a52;--rs:light-dark(#6d42cf,#9a78ee);--pv:light-dark(#0b7f81,#3fb8ba);--cl:light-dark(#b8326f,#e670a6);--nn:light-dark(#4f5bd5,#8f99f5);--gm:light-dark(#0f6fa8,#55b3e8);--vh:100dvh;--vt:0px}
+/* Dirección A «Card table» (ver diseno/propuestas.md): cartas, un color por módulo,
+   verde y rojo solo para resultados. Naranja verbos, azul sustantivos, amarillo adjetivos.
+   Los colores de relleno son iguales en claro y oscuro y admiten texto blanco;
+   cuando se usan como color de texto se aclaran en oscuro (--rs-t). */
+:root{color-scheme:light dark;--bg:light-dark(#f2f0eb,#111318);--surf:light-dark(#fff,#1d2027);--ink:light-dark(#16181d,#efedea);--mute:light-dark(#575b64,#adb0b8);--line:light-dark(#d6d3cb,#3a3f4a);--edge:light-dark(#87837a,#747b89);
+--v:#b04a06;--n:#2557c9;--a:#e9b400;--miss:light-dark(#b3261e,#ff8f85);--hit:light-dark(#12703b,#62d492);--rs:#5b36b5;--pv:#08696b;--cl:#a12a60;--nn:#3a45b0;--gm:#0b5d8f;--vh:100dvh;--vt:0px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:100%/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
 body.testing{overflow:hidden}
 h1,h2,.big{font-family:"Familjen Grotesk",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 h1{font-size:clamp(28px,6vw,40px)}h2{font-size:22px}
 .wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 48px}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
 header p{margin:6px 0 0;color:var(--mute)}
-.tabs,.seg{display:flex;gap:4px;background:var(--surf);border:1px solid var(--line);border-radius:999px;padding:4px;flex-wrap:wrap}
-.tabs button,.seg button{border:0;background:none;color:var(--mute);font:600 15px "Instrument Sans";padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.tabs,.seg{display:flex;gap:4px;background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:4px;flex-wrap:wrap}
+.tabs button,.seg button{border:0;background:none;color:var(--mute);font:600 15px "Instrument Sans";padding:8px 14px;border-radius:13px;cursor:pointer;min-height:44px}
 .tabs button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg{display:inline-flex;margin:10px 0 16px}
 button{font:inherit;color:inherit}
-.btn{border:1px solid var(--line);background:var(--surf);border-radius:14px;min-height:48px;padding:0 20px;font-weight:600;cursor:pointer;transition:transform .15s,background .2s}
+.btn{border:1px solid var(--edge);background:var(--surf);border-radius:14px;min-height:48px;padding:0 20px;font-weight:600;cursor:pointer;transition:transform .15s,background .2s}
 .btn:active{transform:scale(.97)}
-:is(.btn,.chip,.tabs button,.seg button,.mode,.opt,input):focus-visible{outline:3px solid var(--n);outline-offset:2px}
+:is(button,summary,input):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn:disabled{opacity:.5;cursor:default}
 .panel{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:20px}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 18px}
-.mode{border:2px solid var(--line);border-radius:16px;background:none;text-align:left;padding:14px;cursor:pointer;transition:border-color .2s,transform .2s}
+.mode{border:2px solid var(--edge);border-radius:16px;background:none;text-align:left;padding:14px;cursor:pointer;transition:border-color .2s,transform .2s}
 .mode b{display:block;font:700 19px "Familjen Grotesk"}.mode span{font-size:14px;color:var(--mute)}
 .mode[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .mode:active{transform:scale(.98)}
 .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 18px}
 .chip{border:2px solid var(--c);border-radius:16px;padding:14px 12px;background:transparent;text-align:left;cursor:pointer;transition:background .25s,color .25s,transform .2s}
-.chip b{display:block;font:700 18px "Familjen Grotesk"}.chip span{font-size:14px;opacity:.8}
+.chip b{display:block;font:700 18px "Familjen Grotesk"}.chip b::before{content:"○";content:"○" / "";display:inline-block;width:1.3em}.chip[aria-pressed=true] b::before{content:"✓";content:"✓" / ""}.chip span{font-size:14px}
 .chip[aria-pressed=true]{background:var(--c);color:var(--fg)}
 .chip:active{transform:scale(.97)}
 .sizes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
-.sizes button{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.sizes button{border:1px solid var(--edge);background:var(--surf);border-radius:999px;padding:8px 16px;min-height:48px;min-width:56px;cursor:pointer}
 .sizes button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .sizes button:disabled{opacity:.4}
 .lbl{font-size:14px;color:var(--mute);margin:0}
@@ -49,7 +47,7 @@ button{font:inherit;color:inherit}
 /* test: fills the visible viewport */
 #vTest{position:fixed;left:0;right:0;top:var(--vt);height:var(--vh);background:var(--bg);z-index:5;padding:10px max(4vw,14px) 12px}
 #vTest .in{max-width:760px;height:100%;margin:0 auto;display:flex;flex-direction:column}
-.top{display:flex;align-items:center;gap:12px}
+.top{display:flex;align-items:center;gap:12px}.top .btn{padding:0 16px}
 .bar{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
 .bar i{display:block;height:100%;transition:width .5s cubic-bezier(.2,1.3,.4,1)}
 .bar .h{background:var(--hit)}.bar .m{background:var(--miss)}
@@ -62,7 +60,7 @@ button{font:inherit;color:inherit}
 .inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.35,.45,1)}
 .card.flip .inner{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;padding:16px 18px;box-shadow:0 18px 40px -18px rgb(0 0 0/.45),0 2px 6px rgb(0 0 0/.12);overflow:hidden}
-.front{background:var(--c);color:var(--fg,#fff);background-image:radial-gradient(120% 80% at 100% 0,rgb(255 255 255/.18),transparent 60%)}
+.front{background:var(--c);color:var(--fg,#fff);background-image:radial-gradient(120% 80% at 100% 0,rgb(255 255 255/.07),transparent 60%)}
 .back{background:var(--surf);color:var(--ink);transform:rotateY(180deg);border:2px solid var(--line)}
 .back.ok{background:color-mix(in srgb,var(--hit) 16%,var(--surf));border-color:color-mix(in srgb,var(--hit) 55%,transparent)}
 .back.ko{background:color-mix(in srgb,var(--miss) 14%,var(--surf));border-color:color-mix(in srgb,var(--miss) 55%,transparent)}
@@ -70,7 +68,7 @@ button{font:inherit;color:inherit}
 .back .kind{color:var(--mute)}
 .mid{flex:1;min-height:0;display:grid;place-content:center;text-align:center;gap:10px}
 .phrase{font:700 clamp(22px,7vw,32px)/1.18 "Familjen Grotesk"}
-.phrase i,.full i,.wl i{font-style:normal;opacity:.6;font-weight:500}
+.phrase i,.full i,.wl i{font-style:normal;opacity:.9;font-weight:500}.full i,.wl i{opacity:1;color:var(--mute)}
 .gap{display:inline-block;min-width:2.2em;height:.12em;background:currentColor;vertical-align:-.05em;margin:0 .15em;border-radius:2px;opacity:.85}
 .gap.on{animation:blink 1s ease-in-out infinite}
 .gap.typing{height:auto;background:none;border-bottom:.08em solid currentColor;border-radius:0;padding:0 .15em;vertical-align:baseline;opacity:1;animation:none;min-width:1.2em}
@@ -79,7 +77,7 @@ button{font:inherit;color:inherit}
 .prep{font:700 clamp(34px,11vw,56px)/1 "Familjen Grotesk"}
 .full{font-size:18px}.full b{color:var(--ink)}
 .hint{font-size:14px;opacity:.85}
-.tap{font-size:13px;text-align:center;opacity:.8}
+.tap{font-size:13px;text-align:center}
 .verdict{font:700 clamp(24px,7vw,30px)/1 "Familjen Grotesk";letter-spacing:.02em}
 .verdict small{display:block;font:500 15px "Instrument Sans";letter-spacing:0;color:var(--ink);margin-top:6px}
 .verdict.ok{color:var(--hit)}.verdict.ko{color:var(--miss)}
@@ -96,41 +94,42 @@ button{font:inherit;color:inherit}
 .bump{animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes bump{30%{transform:scale(1.18)}}
 .opts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:12px}
-.opt{border:1px solid var(--line);background:var(--surf);border-radius:12px;min-height:46px;font:600 16px "Instrument Sans";cursor:pointer;transition:transform .15s,background .2s,border-color .2s,opacity .3s}
+.opt{border:1px solid var(--edge);background:var(--surf);border-radius:12px;min-height:48px;font:600 16px "Instrument Sans";cursor:pointer;transition:transform .15s,background .2s,border-color .2s,opacity .3s}
 .opt:hover:not(:disabled){border-color:var(--ink)}
 .opt:active:not(:disabled){transform:scale(.94)}
 .opt:disabled{cursor:default;opacity:.45}
-.opt.good{background:var(--hit);color:#fff;border-color:var(--hit);opacity:1}
-.opt.bad{background:var(--miss);color:#fff;border-color:var(--miss);opacity:1;animation:shake .4s}
+.opt.good{background:var(--hit);color:var(--surf);border-color:var(--hit);opacity:1}
+.opt.bad{background:var(--miss);color:var(--surf);border-color:var(--miss);opacity:1;animation:shake .4s}
 .opt.should{border:2px solid var(--hit);opacity:1}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .wbox{display:flex;gap:8px;margin-top:6px}
 .ghostin{position:absolute;top:0;left:0;width:100%;height:40px;opacity:0;font-size:16px;border:0;padding:0;pointer-events:none;caret-color:transparent}
-.fbox{flex:1;display:flex;align-items:center;font:600 18px "Instrument Sans";min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:var(--surf);color:var(--ink);cursor:text;transition:border-color .2s;overflow:hidden;white-space:nowrap}
+.fbox{flex:1;display:flex;align-items:center;font:600 18px "Instrument Sans";min-height:48px;border:2px solid var(--edge);border-radius:12px;padding:0 14px;background:var(--surf);color:var(--ink);cursor:text;transition:border-color .2s;overflow:hidden;white-space:nowrap}
 .fbox.focus{border-color:var(--n)}
 .fbox .ph{color:var(--mute);font:500 15px "Instrument Sans"}
 .caret{display:none;width:2px;height:22px;background:var(--ink);margin-left:2px;animation:blink 1s steps(1) infinite}
 .fbox.focus .caret{display:inline-block}
 .fbox.good{border-color:var(--hit)}.fbox.bad{border-color:var(--miss);animation:shake .4s}
-.wbox button{min-height:48px;border:1px solid var(--line);background:none;border-radius:12px;padding:0 12px;font-size:14px;color:var(--mute);cursor:pointer;white-space:nowrap}
-/* reported speech */
+.wbox button{min-height:48px;border:1px solid var(--edge);background:var(--surf);border-radius:12px;padding:0 12px;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap}
+/* reported speech y resto de módulos de frases */
+.view,#helpModal{--rs-t:light-dark(var(--rs),color-mix(in srgb,var(--rs) 40%,#fff))}
 .rs-top{margin-bottom:14px}
 .rscard{border-top:6px solid var(--rs)}
 .rscard .kind{color:var(--mute);margin-bottom:8px}
 .rsd{font:700 clamp(22px,5.5vw,30px)/1.25 "Familjen Grotesk";margin:4px 0 18px;text-wrap:balance}
-.rsd .who{display:block;font:600 14px "Instrument Sans";color:var(--rs);margin-bottom:6px}
+.rsd .who{display:block;font:600 14px "Instrument Sans";color:var(--rs-t);margin-bottom:6px}
 .frame{font:600 17px/1.4 "Instrument Sans";margin:0 0 8px}.frame i{font-style:normal;color:var(--mute);font-weight:500}
-.rsin{width:100%;font:500 18px "Instrument Sans";min-height:52px;border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);color:var(--ink);transition:border-color .2s}
-.rsin:focus{border-color:var(--rs);outline:none}.rsin.good{border-color:var(--hit)}.rsin.bad{border-color:var(--miss);animation:shake .4s}.rsin:disabled{opacity:1;color:var(--ink)}
+.rsin{width:100%;font:500 18px "Instrument Sans";min-height:52px;border:2px solid var(--edge);border-radius:12px;padding:10px 14px;background:var(--bg);color:var(--ink);transition:border-color .2s}
+.rsin:focus{border-color:var(--rs-t);box-shadow:0 0 0 2px var(--rs-t);outline:none}.rsin.good{border-color:var(--hit)}.rsin.bad{border-color:var(--miss);animation:shake .4s}.rsin:disabled{opacity:1;color:var(--ink)}
 .fb{margin-top:16px;border-radius:14px;padding:14px 16px;animation:rise .35s}
 .fb.ok{background:color-mix(in srgb,var(--hit) 12%,transparent)}.fb.ko{background:color-mix(in srgb,var(--miss) 10%,transparent)}
 .fb .verdict{font-size:22px}.yours{margin:6px 0 0}.yours s,.rsf s{color:var(--miss)}
-.model{font:600 18px/1.45 "Instrument Sans";margin:4px 0 6px}.model b{color:var(--rs)}
+.model{font:600 18px/1.45 "Instrument Sans";margin:4px 0 6px}.model b{color:var(--rs-t)}
 .chg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chg span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--surf);border:1px solid var(--line)}
 .claude{margin-top:12px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--surf);border-left:4px solid var(--rs)}
 .rsf{flex-basis:100%;padding:10px 0;border-top:1px solid var(--line)}.rsf b{color:var(--ink)}
 .clpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}.clpick .opt{min-height:56px;font-size:18px}
-.rsd .gap{min-width:3em}.fill.clfill{color:var(--rs)}
+.rsd .gap{min-width:3em}.fill.clfill{color:var(--rs-t)}
 .clpick.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .uw{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.18em}
 .nnrules{display:grid;gap:8px;margin-top:10px}.nnrule{background:var(--surf);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:12px 14px}.nnrule b{font:700 17px "Familjen Grotesk"}.nnrule p{margin:4px 0 6px;font-size:15px}.nnrule span{font-size:14px;color:var(--mute);font-style:italic}
@@ -148,7 +147,7 @@ button{font:inherit;color:inherit}
 .dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .empty-s{color:var(--mute);padding:20px 0}
 .note{font-size:13px;color:var(--mute);margin-top:12px}
-.search{width:100%;font:16px "Instrument Sans";min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--surf);color:var(--ink);margin-bottom:8px}
+.search{width:100%;font:16px "Instrument Sans";min-height:48px;border:1px solid var(--edge);border-radius:12px;padding:0 14px;background:var(--surf);color:var(--ink);margin-bottom:8px}
 .grp{margin-top:22px}.grp h2{display:flex;align-items:center;gap:10px}.grp h2 i{width:14px;height:14px;border-radius:4px;background:var(--c)}
 .grp h2 span{font:500 15px "Instrument Sans";color:var(--mute)}
 .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:10px}
@@ -159,11 +158,11 @@ button{font:inherit;color:inherit}
 @keyframes pop{from{transform:scale(.9);opacity:0}}
 /* hub: grammar and vocabulary topics */
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:-6px 0 16px;font-size:15px}
-.crumbs button{border:0;background:none;color:var(--mute);font:500 15px "Instrument Sans",system-ui,sans-serif;padding:6px 6px;border-radius:8px;cursor:pointer;min-height:36px}
+.crumbs button{border:0;background:none;color:var(--mute);font:500 15px "Instrument Sans",system-ui,sans-serif;padding:6px 6px;border-radius:8px;cursor:pointer;min-height:44px}
 .crumbs button:hover{color:var(--ink);background:var(--surf)}
-.crumbs span.sep{color:var(--line);padding:0 2px}
+.crumbs span.sep{color:var(--mute);padding:0 2px}
 .crumbs b{font-weight:700;padding:6px}
-.hbtn{border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:8px 16px;min-height:40px;font-weight:600;cursor:pointer}
+.hbtn{border:1px solid var(--edge);background:var(--surf);border-radius:999px;padding:8px 16px;min-height:48px;font-weight:600;cursor:pointer}
 .hbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .secgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sec{border:1px solid var(--line);background:var(--surf);border-radius:20px;padding:18px;text-align:left;cursor:pointer;position:relative;overflow:hidden;transition:transform .2s,border-color .2s;display:flex;flex-direction:column;gap:6px;min-height:150px}
@@ -202,12 +201,13 @@ button{font:inherit;color:inherit}
 #helpModal .hm b{font:700 16px "Familjen Grotesk",system-ui,sans-serif;display:block;margin-bottom:4px}
 #helpModal .hm p{margin:0}
 #helpModal kbd{font:600 13px "Instrument Sans",system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--surf)}
-#helpClose{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surf);font-size:20px;line-height:1;cursor:pointer}
+#helpClose{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surf);font-size:20px;line-height:1;cursor:pointer}
 #helpModal .panel{position:relative}
 [hidden]{display:none!important}
 .view{animation:rise .45s cubic-bezier(.2,1.2,.4,1)}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
-@media(max-width:560px){.opts{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.opt{min-height:42px}}
+@media(max-width:560px){.opts{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}
+@media(max-width:560px) and (max-height:700px){.opts{gap:6px}.opt{min-height:44px}}
 @media(max-width:480px){.chips{grid-template-columns:1fr}.chip{display:flex;justify-content:space-between;align-items:center}.modes{grid-template-columns:1fr}}
 @media(max-height:560px){.kind,.tap{display:none}.hint{font-size:13px}}
 /* Write Mode on phones: compact block pinned to the top so card, input and piles all sit above the keyboard */

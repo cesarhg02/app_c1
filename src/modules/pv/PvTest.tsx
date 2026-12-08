@@ -36,7 +36,7 @@ export function PvTest({ state, draft, onDraft, onCheck, onPass, onNext, onStop 
   const total = state.items.length;
   const check = () => onCheck();
   return <section className="view" style={{ '--rs': 'var(--pv)' } as CSSProperties}>
-    <div className="top rs-top"><button className="btn" style={{ minHeight: 40, padding: '0 14px' }} onClick={onStop}>Stop</button><div className="bar"><i className="h" style={{ width: `${state.ok / total * 100}%` }} /><i className="m" style={{ width: `${state.ko / total * 100}%` }} /></div><span className="count">{answered(state)}/{total}</span></div>
+    <div className="top rs-top"><button className="btn" onClick={onStop}>Stop</button><div className="bar"><i className="h" style={{ width: `${state.ok / total * 100}%` }} /><i className="m" style={{ width: `${state.ko / total * 100}%` }} /></div><span className="count">{answered(state)}/{total}</span></div>
     <div className="panel rscard" ref={card}>
       <div className="kind"><span>{TYPES[item.ty][0]}</span><span>{state.i + 1}</span></div>
       <div className="rsd"><span className="who">{item.lab}</span>{item.d}</div>

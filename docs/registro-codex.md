@@ -42,3 +42,4 @@
 | 2026-12-08 | Reported speech: corrección aprobada por César (A1, A2, A4, A5, A6, A8, A9 y C) | Revisada (adversarial, `high`) | 1 | Ningún bug; dos huecos de test (*lately*, *mom*), cerrados |
 | 2026-12-08 | Reported speech: combinaciones sin sentido (244 opciones de complemento leídas) | Revisada (`high`) | 1 | Ningún bug. Una omisión: *When did … believe in ghosts?* (corregida) |
 | 2026-12-08 | Rediseño: segunda opinión sobre diagnóstico y navegación (`diseno/propuestas.md`, `codex exec`, `high`) | Revisada | 1 | No hay código. Señaló que la regla de repaso no estaba bien definida, el solape Review/Progress y 4 matices del diagnóstico; descartadas 2 objeciones erróneas |
+| 2026-12-08 | Rediseño paso 1: paleta, contraste, botones y accesibilidad común | Revisada (`high`) | 1 | Ninguno. No vio que la ventana de salir podía robar el foco a la casilla en Write Mode (detectado y corregido por Claude) |

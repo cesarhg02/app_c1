@@ -8,6 +8,9 @@ import { CAT, cardById, slotsOf, type Card } from './cards';
 import { FullPhrase, SoftText } from './CardText';
 import { currentCard, isOver, normalizeAnswer, PASS, testReducer, type TestState } from './testReducer';
 
+/** Duración de una animación, respetando «reducir movimiento». */
+const motion = (ms: number) => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : ms);
+
 interface Props {
   initial: TestState;
   onFinish: (final: TestState, complete: boolean) => void;
@@ -65,7 +68,7 @@ export function TestView({ initial, onFinish, onDiscard }: Props) {
         { transform: 'translate(-4px,4px) rotate(-1.2deg) scale(1.01)', opacity: 1, offset: 0.7 },
         { transform: 'none', opacity: 1 },
       ],
-      { duration: 480, easing: 'cubic-bezier(.2,.9,.3,1)' },
+      { duration: motion(480), easing: 'cubic-bezier(.2,.9,.3,1)' },
     );
     return () => anim?.cancel();
   }, [view.i]);
@@ -79,7 +82,7 @@ export function TestView({ initial, onFinish, onDiscard }: Props) {
         setFlipped(true);
         cardEl.current?.animate(
           [{ transform: 'scale(1)' }, { transform: 'scale(1.05) translateY(-8px)' }, { transform: 'scale(1)' }],
-          { duration: 560, easing: 'ease-out' },
+          { duration: motion(560), easing: 'ease-out' },
         );
       },
       state.ok ? 120 : 220,
@@ -124,7 +127,7 @@ export function TestView({ initial, onFinish, onDiscard }: Props) {
         { transform: `translate(${tx * 0.45}px,${ty * 0.3 - 40}px) rotate(${r * 0.6}deg) scale(.7)`, offset: 0.45 },
         { transform: `translate(${tx}px,${ty}px) rotate(${r}deg) scale(${scale})`, opacity: 0.2 },
       ],
-      { duration: 520, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' },
+      { duration: motion(520), easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' },
     );
     anim.onfinish = () => {
       pile.classList.remove('bump');
@@ -275,7 +278,7 @@ export function TestView({ initial, onFinish, onDiscard }: Props) {
         />
         <div className="in">
           <div className="top">
-            <button className="btn" id="quit" style={{ minHeight: 40, padding: '0 14px' }} onClick={quit}>
+            <button className="btn" id="quit" onClick={quit}>
               Quit
             </button>
             <div className="bar">
@@ -306,7 +309,7 @@ export function TestView({ initial, onFinish, onDiscard }: Props) {
           <div className="controls">
             <Pile ref={pileM} kind="missp" label="Wrong" ids={view.miss} count={state.miss.length} />
             <div>
-              <div className="ask">
+              <div className="ask" role="status">
                 {view.done ? (
                   <span className="rk" style={{ color: view.ok ? 'var(--hit)' : 'var(--miss)' }}>
                     {view.ok ? 'CORRECT' : 'INCORRECT'}
@@ -331,7 +334,7 @@ export function TestView({ initial, onFinish, onDiscard }: Props) {
                     <span>{value || (!focused && <span className="ph">Tap here to type</span>)}</span>
                     <i className="caret" />
                   </div>
-                  <button id="pass" type="button" onPointerUp={pass}>
+                  <button id="pass" type="button" onPointerUp={pass} onClick={(e) => e.detail === 0 && pass()}>
                     Don't know
                   </button>
                 </div>
