@@ -23,7 +23,9 @@ cambiado: las revisa César.
 
 ## Generador de collocations (no salen en la app)
 
-El banco de frases deja fuera las frases afectadas; el generador portado las sigue produciendo.
+No hay que decidir nada. La app usa el banco de frases revisadas, que deja fuera las afectadas;
+solo las produce el generador portado, que la app ya no usa al jugar. Se anotan por si algún día
+se generan frases nuevas.
 
 - `give someone a ring`: "My brother and I gave me a ring" y "Why don't you give you a ring?".
 - `give someone a call`: `[when {s~be} free|later|tomorrow]` se combina con pasado → "he gave me a
@@ -51,17 +53,16 @@ El banco de frases deja fuera las frases afectadas; el generador portado las sig
 - `"__, thanks."` y `"__, I think."`: la respuesta lleva mayúscula al abrir la intervención;
   en mitad de una frase sigue en minúscula.
 
-Sin tocar; salen en la app:
+**Corregido el 2026-12-08** (César pidió quitar o recombinar lo que no tuviera sentido):
 
-- `{S} warned us not to…`: con sujeto en primera persona sale "I warned us" o "My friends and
-  I warned us".
-- `The [hotel|restaurant] was __ better than the one we stayed in`: no se "stays in" un restaurante.
-- `__ one [answered the phone|came to the meeting|replied…] when I [called|wrote]`: combina
-  "answered the phone when I wrote" o "came to the meeting when I called".
-- `once {s~have} made up {P} mind` y `lose {P} job`: en plural sale "their mind", "our job".
-- `[You'd|We'd|{N}'d] better`: con nombre sale "Lucía'd better", muy poco habitual por escrito.
-- Las frases con diálogo salen con comillas dobles, porque la tarjeta entrecomilla una frase que
-  ya lleva comillas.
+- "I warned us": ahora avisa otra persona (`{N} warned us`).
+- "the one we stayed in": solo con *hotel*, sin *restaurant*.
+- "answered the phone when I wrote": cada acción va con su momento.
+- "their mind", "our job": esas dos frases salen solo con sujeto en singular.
+- "Lucía'd better": solo *You'd* y *We'd*.
+- "we needed petrol… none in the till": cada cosa con su lugar.
+- "the new car… what the agent said": el coche va con *the salesman*; piso y oficina, con *the agent*.
+- Los diálogos ya no salen con comillas dobles.
 
 ## Corregido el 2026-12-07 (con el visto bueno de César)
 

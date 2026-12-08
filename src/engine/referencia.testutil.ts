@@ -29,6 +29,22 @@ const CORRECTIONS: [string, string, string, number][] = [
   ],
   // '"none, I think."': mayúscula también cuando el hueco abre una intervención entre comillas.
   ['nn.js', '/^["“]?__/.test(s)', '/^["“]?__|[?.!]["”] ["“]__/.test(s)', 1],
+  // "I warned us…": quien avisa es otra persona
+  ['nn.js', "{S} warned us __ to", "{N} warned us __ to", 1],
+  // no se "stays in" un restaurante
+  ['nn.js', "The [hotel|restaurant] was __ better", "The hotel was __ better", 1],
+  // "answered the phone when I wrote"
+  ['nn.js', "__ one [answered the phone|came to the meeting|replied to my message] when I [called|wrote].", "__ one [answered the phone when I called|came to the meeting|replied to my message when I wrote].", 1],
+  // "their mind": solo sujetos en singular
+  ['nn.js', "made up {P} mind.\n", "made up {P} mind.¦¦¦sg\n", 1],
+  // "our job": solo sujetos en singular
+  ['nn.js', "{P} car was stolen too.\n", "{P} car was stolen too.¦¦¦sg\n", 1],
+  // "Lucía'd better"
+  ['nn.js', "[You'd|We'd|{N}'d] better", "[You'd|We'd] better", 1],
+  // "petrol… in the till"
+  ['nn.js', "We needed [milk|petrol|change], but there was __ [at home|in the station|in the till].", "We needed [milk, but there was __ at home|petrol, but there was __ in the station|change, but there was __ in the till].", 1],
+  // "the new car… what the agent said"
+  ['nn.js', "The new [flat|office|car] is __ bigger than the old one, despite what [the agent|the salesman] said.", "The new [flat is __ bigger than the old one, despite what the agent|office is __ bigger than the old one, despite what the agent|car is __ bigger than the old one, despite what the salesman] said.", 1],
 ];
 
 export function readOriginal(file: string): string {

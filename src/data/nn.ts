@@ -34,7 +34,7 @@ export const ALSO: Record<string, readonly NnWord[]> = {
 /* respuesta ¦ regla ¦ frase (__ = hueco) ¦ palabra errónea para "Spot the mistake" ¦
    x = fuera de "Spot the mistake" (el cambio seguiría siendo correcto) ¦ sg = sujeto singular */
 export const NN_RAW = `
-no¦nn¦There's __ point in [arguing with|trying to persuade|talking to] {So} once {s~have} made up {P} mind.
+no¦nn¦There's __ point in [arguing with|trying to persuade|talking to] {So} once {s~have} made up {P} mind.¦¦¦sg
 no¦nn¦{S} {~have} __ great aptitude for [fixing things|languages|maths|public speaking|remembering names].¦none
 no¦nn¦{S} showed __ sign of being [nervous|tired|worried|upset] [before the interview|during the exam|at the meeting].
 no¦nn¦{S} had __ choice but to [cancel the trip|call the police|start again|sell the car|accept the offer].
@@ -52,7 +52,7 @@ no¦nn¦The sign [outside the hospital|at the entrance|on the door] said "__ [pa
 no¦nn¦{S} {~was} __ fool: {s} knew exactly what was going on.¦¦¦sg
 no¦nn¦There's __ such thing as [a free lunch|a perfect job|a stupid question|a perfect plan].
 no¦nn¦{S~have} had __ time to [look at your report|reply to the email|call {N}|do the shopping] [yet|this week].
-no¦nn¦__ one [answered the phone|came to the meeting|replied to my message] when I [called|wrote].¦¦x
+no¦nn¦__ one [answered the phone when I called|came to the meeting|replied to my message when I wrote].¦¦x
 no¦nn¦__ [students|candidates] passed the [test|first round]; it was far too [hard|difficult].¦none
 no¦nn¦It's __ problem, I can [do it tomorrow|pick you up|help you with that].
 no¦nn¦I'm afraid there's __ easy [answer to that question|way to say this|solution].
@@ -64,11 +64,11 @@ no¦nn¦We've had __ [complaints|problems|replies] so far.
 no¦nn¦{S} {~have} __ friends in [this town|the new office|the class] yet.¦not
 no¦nc¦{S} __ longer [{~work} for the company|{~live} in Madrid|{~play} in the band|{~eat} meat].
 no¦nc¦__ sooner had {S} [arrived|sat down|left the house] than it started to [rain|snow].
-no¦nc¦The new [flat|office|car] is __ bigger than the old one, despite what [the agent|the salesman] said.¦¦x
+no¦nc¦The new [flat is __ bigger than the old one, despite what the agent|office is __ bigger than the old one, despite what the agent|car is __ bigger than the old one, despite what the salesman] said.¦¦x
 no¦nc¦{S} {~be} __ less talented than {P} [older sister|brother|cousin].¦¦x¦sg
 no¦nc¦{S} can __ longer afford to [live in the city centre|eat out every week|run a car].
 no¦nc¦__ sooner had the [film|meeting|concert] started than the [lights went out|fire alarm went off].
-no¦nc¦The [hotel|restaurant] was __ better than the one we stayed in last year.¦¦x
+no¦nc¦The hotel was __ better than the one we stayed in last year.¦¦x
 no¦nc¦{S~be} __ longer [interested in the project|angry with you|in charge of the team].
 not¦nv¦{S~be} a great [listener|colleague|friend], but {s} {~tend} __ to [show {P} feelings|say what {s} {~think}|ask for help].¦¦¦sg
 not¦nv¦{S} decided __ to [tell {X} about the accident|go to the party|take the job|buy the flat].
@@ -76,7 +76,7 @@ not¦nv¦__ knowing anyone at the [party|conference|wedding], {S} left early.
 not¦nv¦Please try __ to be late [tomorrow|for the meeting|again].
 not¦nv¦{N} asked me __ to [mention it to anyone|tell {Np} parents|call after ten].
 not¦nv¦I'd rather __ [talk about it|go out tonight|discuss this now], if you don't mind.
-not¦nv¦[You'd|We'd|{N}'d] better __ [forget the tickets|be late again|tell anyone].
+not¦nv¦[You'd|We'd] better __ [forget the tickets|be late again|tell anyone].
 not¦nv¦Whether you like it or __, the meeting is at [eight|nine|half past seven].¦¦x
 not¦nv¦"Will it [rain|snow] tomorrow?" "I hope __."
 not¦nv¦"Is {N} coming to the [dinner|party|meeting]?" "I'm afraid __."
@@ -86,7 +86,7 @@ not¦nv¦{S} promised __ to tell anyone about [the surprise party|the plan|what 
 not¦nv¦{S} told {X} __ to [touch anything|worry about it|wait up].
 not¦nv¦{S} {~seem} __ to [understand the question|care about the result|remember me].
 not¦nv¦"Do you think {N} will come?" "Probably __."
-not¦nv¦{S} warned us __ to [drink the tap water|walk home alone|park there].
+not¦nv¦{N} warned us __ to [drink the tap water|walk home alone|park there].
 not¦nv¦{S} {~be} used to __ having a car.¦no
 not¦na¦The [exam|interview|journey] was __ as [difficult|long|bad] as [I had expected|everyone said].
 not¦na¦It's __ easy to admit you were wrong.
@@ -104,7 +104,7 @@ not¦nq¦There were __ many people at the [concert|party|meeting].
 not¦nq¦__ all the candidates passed the first round.
 not¦nq¦__ every student can afford to study abroad.
 not¦nq¦There's __ enough room for everyone in the [car|flat|lift].
-not¦nq¦__ only did {S} lose {P} job, but {P} car was stolen too.
+not¦nq¦__ only did {S} lose {P} job, but {P} car was stolen too.¦¦¦sg
 not¦nq¦__ until {S} got home did {s} realise {s~had} lost {P} [keys|wallet|phone].
 not¦nq¦__ once did {S} [say thank you|offer to help|apologise].
 not¦nq¦__ many people know that [the café closes at six|the museum is free on Sundays].
@@ -126,4 +126,4 @@ none¦no¦__ of the [shops|restaurants|museums] were open on Sunday.
 none¦no¦{S} tried on five pairs of shoes, but __ of them fitted.¦not
 none¦no¦__ of the [money|food|furniture] was left.
 none¦no¦"Any questions?" "__, thanks."¦not
-none¦no¦We needed [milk|petrol|change], but there was __ [at home|in the station|in the till].`;
+none¦no¦We needed [milk, but there was __ at home|petrol, but there was __ in the station|change, but there was __ in the till].`;

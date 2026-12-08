@@ -42,6 +42,8 @@ export function NnTest({ state, onCheck, onNext, onStop }: {
   const solution = state.correct && state.ans && state.ans !== 'ok' ? state.ans : item.a;
   const rule = RULES[item.r];
   const [before, after] = splitGap(item);
+  // Un diálogo ya trae sus comillas.
+  const dialogue = item.s.startsWith('"');
   const shownSentence = state.done
     ? <>{before}<span className="fill clfill">{fit(item, solution)}</span>{after}</>
     : state.mode === 'pick'
@@ -51,7 +53,7 @@ export function NnTest({ state, onCheck, onNext, onStop }: {
     <div className="top rs-top"><button className="btn" style={{ minHeight: 40, padding: '0 14px' }} onClick={onStop}>Stop</button><div className="bar"><i className="h" style={{ width: `${state.ok / total * 100}%` }} /><i className="m" style={{ width: `${state.ko / total * 100}%` }} /></div><span className="count">{answered(state)}/{total}</span></div>
     <div className="panel rscard" ref={card}>
       <div className="kind"><span>{state.mode === 'pick' ? 'No, none or not?' : 'Correct, or change the underlined word?'}</span><span>{state.i + 1}</span></div>
-      <div className="rsd">“{shownSentence}”</div>
+      <div className="rsd">{dialogue ? shownSentence : <>“{shownSentence}”</>}</div>
       <div className="clpick">{opts.map((answer) => {
         const isSelected = state.ans === answer;
         const text = state.mode === 'spot' && answer !== 'ok' ? `→ ${answer}` : answerLabel(answer);
