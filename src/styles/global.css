@@ -246,3 +246,6 @@ button{font:inherit;color:inherit}
 .summary div{flex:1;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:12px}
 .summary b{display:block;font:700 26px "Familjen Grotesk",system-ui,sans-serif}
 .summary span{font-size:13px;color:var(--mute)}
+.gear{margin-left:auto;display:grid;place-items:center}
+.gear svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#vSettings h2{margin:0}#vSettings .row .btn{flex:1}

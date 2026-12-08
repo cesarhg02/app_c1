@@ -22,6 +22,55 @@ const rec = (id: string, at: number, extra: Partial<TestRecord> = {}): TestRecor
 
 const setup = (memory = new Memory()) => ({ memory, storage: createLocalStorage(() => memory) });
 
+describe('copia de seguridad', () => {
+  const filled = async () => {
+    const { storage, memory } = setup();
+    await storage.saveTest(rec('t1', 1));
+    await storage.saveTest(rec('t3', 3));
+    await storage.setPref('prep-mode', 'write');
+    return { storage, memory, copy: await storage.exportData() };
+  };
+
+  it('restaura en un dispositivo vacío tests y preferencias', async () => {
+    const { copy, storage: from } = await filled();
+    const { storage } = setup();
+    expect(await storage.importData(copy)).toEqual({ ok: true, added: 2 });
+    expect(await storage.loadTests()).toEqual(await from.loadTests());
+    expect(await storage.getPref('prep-mode')).toBe('write');
+  });
+
+  it('suma sin duplicar y sin pisar lo que ya hay', async () => {
+    const { copy } = await filled();
+    const { storage } = setup();
+    await storage.saveTest(rec('t1', 1, { ok: 2 }));
+    await storage.saveTest(rec('t2', 2));
+    await storage.setPref('prep-mode', 'select');
+    expect(await storage.importData(copy)).toEqual({ ok: true, added: 1 });
+    expect((await storage.loadTests()).map((t) => [t.id, t.ok])).toEqual([['t1', 2], ['t2', 1], ['t3', 1]]);
+    expect(await storage.getPref('prep-mode')).toBe('select');
+  });
+
+  it('una copia dañada, ajena o más nueva no toca nada', async () => {
+    const { copy, memory, storage } = await filled();
+    const before = new Map(memory.data);
+    const damaged = JSON.parse(copy);
+    damaged.tests.push({ id: 'sin fecha' });
+    for (const bad of ['', 'hola', copy.slice(0, -5), '{"v":1,"tests":[]}', JSON.stringify(damaged)]) {
+      expect(await storage.importData(bad)).toEqual({ ok: false, reason: 'invalid' });
+    }
+    expect(await storage.importData(JSON.stringify({ ...JSON.parse(copy), v: 2 }))).toEqual({ ok: false, reason: 'newer' });
+    expect(memory.data).toEqual(before);
+  });
+
+  it('si no se puede escribir lo dice y no deja nada a medias', async () => {
+    const { copy } = await filled();
+    const { storage, memory } = setup();
+    memory.failWrites = true;
+    expect(await storage.importData(copy)).toEqual({ ok: false, reason: 'write' });
+    expect(await storage.loadTests()).toEqual([]);
+  });
+});
+
 describe('storage', () => {
   it('empieza vacío', async () => {
     expect(await setup().storage.loadTests()).toEqual([]);

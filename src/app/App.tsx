@@ -31,6 +31,8 @@ import { lastPractice } from '../history/lastPractice';
 import { reviewQueue, type ReviewPart } from '../history/review';
 import { shuffle } from '../modules/prepositions/testReducer';
 import { Review, ROUND } from './Review';
+import { Settings } from './Settings';
+import { applyTheme, asTheme, type Theme } from './theme';
 import { SCOPE_LABEL, KIND_LABEL } from '../history/stats';
 import { t } from '../i18n';
 
@@ -40,6 +42,7 @@ type View =
   | { name: 'list' }
   | { name: 'history' }
   | { name: 'review' }
+  | { name: 'settings' }
   | { name: 'col'; id: ColId }
   | { name: 'nn' }
   | { name: 'pv' }
@@ -58,6 +61,7 @@ export function App() {
   const [historyKind, setHistoryKind] = useState<Kind | null>(null);
   const [sel, setSel] = useState<Record<Cat, boolean>>({ v: true, n: true, a: true });
   const [size, setSize] = useState(0);
+  const [theme, setTheme] = useState<Theme>('system');
   const [help, setHelp] = useState<'prep' | 'nn' | 'pv' | 'rs' | ColId | null>(null);
 
   const saveRecord = (record: TestRecord) => {
@@ -75,8 +79,16 @@ export function App() {
   const pv = usePvSession(saveRecord);
   const rs = useRsSession(saveRecord);
 
+  const loadTheme = () => {
+    void storage.getPref('theme').then((value) => {
+      setTheme(asTheme(value));
+      applyTheme(asTheme(value));
+    });
+  };
+
   useEffect(() => {
     void storage.loadTests().then(setTests);
+    loadTheme();
     void storage.getPref('prep-mode').then((m) => {
       if (m === 'write') setMode('write');
     });
@@ -86,7 +98,7 @@ export function App() {
     window.scrollTo({ top: 0 });
   }, [view.name]);
 
-  const go = (name: Tab | 'prep' | 'list') => setView({ name } as View);
+  const go = (name: Tab | 'prep' | 'list' | 'settings') => setView({ name } as View);
 
   const changeMode = (m: Mode) => {
     setMode(m);
@@ -180,8 +192,13 @@ export function App() {
   };
 
   const tab: Tab | null = view.name === 'hub' || view.name === 'review' || view.name === 'history' ? view.name : null;
-  const part: Part | null = view.name === 'col' ? view.id : view.name === 'nn' || view.name === 'pv' || view.name === 'rs' ? view.name : tab ? null : 'prep';
-  const title = tab ? (tab === 'hub' ? 'C1 English practice' : t(tab === 'review' ? 'tabReview' : 'tabProgress')) : view.name === 'list' ? 'Word list' : MODULES[part!].title;
+  const part: Part | null = view.name === 'col' ? view.id : view.name === 'nn' || view.name === 'pv' || view.name === 'rs' ? view.name : tab || view.name === 'settings' ? null : 'prep';
+  const changeTheme = (value: Theme) => {
+    setTheme(value);
+    applyTheme(value);
+    void storage.setPref('theme', value);
+  };
+  const title = tab ? (tab === 'hub' ? 'C1 English practice' : t(tab === 'review' ? 'tabReview' : 'tabProgress')) : view.name === 'list' ? 'Word list' : view.name === 'settings' ? t('settings') : MODULES[part!].title;
 
   return (
     <>
@@ -192,6 +209,11 @@ export function App() {
             {part && <p className="crumb">{MODULES[part].section}{view.name === 'list' ? ` · ${MODULES[part].title}` : ''}</p>}
             <h1 id="appTitle">{title}</h1>
           </div>
+          {tab && (
+            <button className="x gear" type="button" id="toSettings" aria-label={t('settings')} onClick={() => go('settings')}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6" /></svg>
+            </button>
+          )}
         </header>
         {view.name === 'hub' && <Hub tests={tests} shortcuts={[...running, ...again()]} pending={queue.reduce((n, q) => n + q.items.length, 0)} onOpen={open} onReview={() => go('review')} />}
         {view.name === 'review' && <Review queue={queue} busy={running.map((r) => r.part)} onReview={startReview} onResume={show} />}
@@ -221,6 +243,10 @@ export function App() {
           />
         )}
         {view.name === 'list' && <WordList />}
+        {view.name === 'settings' && <Settings theme={theme} onTheme={changeTheme} onRestored={() => {
+          void storage.loadTests().then(setTests);
+          loadTheme();
+        }} />}
         {view.name === 'history' && (
           <History tests={tests} kind={historyKind ?? tests[tests.length - 1]?.kind ?? mode} onKind={setHistoryKind} note={note} />
         )}

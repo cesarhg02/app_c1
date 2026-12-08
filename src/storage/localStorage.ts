@@ -18,7 +18,21 @@ export interface Storage {
   saveTest(test: TestRecord): Promise<boolean>;
   getPref(name: string): Promise<string | null>;
   setPref(name: string, value: string): Promise<void>;
+  /** Copia de seguridad: texto con todos los tests y las preferencias. */
+  exportData(): Promise<string>;
+  /**
+   * Suma a lo guardado lo que traiga una copia: los tests que falten (por id) y las preferencias
+   * que no estén puestas. Si la copia no es válida o no se puede escribir, no cambia nada.
+   */
+  importData(text: string): Promise<ImportResult>;
 }
+
+export type ImportResult = { ok: true; added: number } | { ok: false; reason: 'invalid' | 'newer' | 'write' };
+
+/** Marca que identifica un archivo como copia de esta app. */
+const BACKUP_APP = 'c1-practice';
+/** Preferencias que viajan en la copia. */
+const PREF_NAMES = ['prep-mode', 'cl-mode', 'gm-mode', 'nn-mode', 'theme', 'lang'] as const;
 
 const KINDS: readonly Kind[] = ['select', 'write', 'rs', 'pv', 'cl', 'gm', 'nn'];
 
@@ -121,12 +135,65 @@ export function createLocalStorage(backend: () => KeyValue): Storage {
       .sort((a, b) => atOf(a) - atOf(b));
   }
 
-  return {
+  const api: Storage = {
     async loadTests() {
       const stored = read();
       return merge(stored.state === 'ok' ? stored.tests : [])
         .map(normalize)
         .filter((t): t is TestRecord => t !== null);
+    },
+
+    async exportData() {
+      const stored = read();
+      // Los registros van tal como están guardados, sin recortar campos.
+      const tests = merge(stored.state === 'ok' ? stored.tests : []);
+      const saved: Record<string, string> = {};
+      for (const name of PREF_NAMES) {
+        const value = await api.getPref(name);
+        if (value !== null) saved[name] = value;
+      }
+      return JSON.stringify({ app: BACKUP_APP, v: VERSION, tests, prefs: saved });
+    },
+
+    async importData(text) {
+      let data: unknown;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        return { ok: false, reason: 'invalid' };
+      }
+      if (!isObject(data) || data.app !== BACKUP_APP || typeof data.v !== 'number') return { ok: false, reason: 'invalid' };
+      if (data.v > VERSION) return { ok: false, reason: 'newer' };
+      // Un solo registro dañado descarta la copia entera: mejor no tocar nada que restaurar a medias.
+      if (data.v !== VERSION || !Array.isArray(data.tests) || data.tests.some((t) => normalize(t) === null)) {
+        return { ok: false, reason: 'invalid' };
+      }
+
+      const stored = read();
+      if (stored.state === 'locked') return { ok: false, reason: 'write' };
+      const current = merge(stored.state === 'ok' ? stored.tests : []);
+      const known = new Set(current.map(idOf));
+      const added: unknown[] = [];
+      for (const test of data.tests as unknown[]) {
+        if (known.has(idOf(test))) continue;
+        known.add(idOf(test));
+        added.push(test);
+      }
+      try {
+        if (stored.state === 'corrupt') backend().setItem(BACKUP_KEY, stored.raw);
+        const tests = current.concat(added).sort((a, b) => atOf(a) - atOf(b));
+        backend().setItem(TESTS_KEY, JSON.stringify({ v: VERSION, tests }));
+      } catch {
+        return { ok: false, reason: 'write' };
+      }
+      unsaved.clear();
+      if (isObject(data.prefs)) {
+        for (const name of PREF_NAMES) {
+          const value = data.prefs[name];
+          if (typeof value === 'string' && (await api.getPref(name)) === null) await api.setPref(name, value);
+        }
+      }
+      return { ok: true, added: added.length };
     },
 
     async saveTest(test) {
@@ -164,4 +231,5 @@ export function createLocalStorage(backend: () => KeyValue): Storage {
       }
     },
   };
+  return api;
 }
