@@ -41,10 +41,8 @@ contradice este apartado, manda este.
 - **Cobro:** gratis mientras César la prueba. El lanzamiento queda lejos: no diseñes nada de
   pagos.
 - **Para más adelante:** racha diaria (le gusta la idea).
-
-### Sin decidir (pregunta antes de programarlo)
-- Cuándo sale un fallo de Review. Propuesta: en vocabulario, al quedar dominado (3 aciertos
-  seguidos); en no / none / not, tras 2 tests seguidos en los que la regla aparece y no se falla.
+- **Cuándo sale un fallo de Review:** en vocabulario, al quedar dominado (3 aciertos seguidos);
+  en no / none / not, tras 2 tests seguidos en los que la regla aparece y no se falla.
 
 ### Orden de trabajo
 1. Colores, letra y botones comunes, con los contrastes arreglados.
