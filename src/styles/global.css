@@ -120,11 +120,11 @@ button{font:inherit;color:inherit}
 .ex{position:fixed;left:0;right:0;top:var(--vt);height:var(--vh);background:var(--bg);z-index:5}
 .ex .in{max-width:760px;height:100%;margin:0 auto;display:flex;flex-direction:column}
 .ex .top{padding:8px 14px}
-.exbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 12px}
+.exbody{flex:0 1 auto;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 12px}
 /* Hueco bajo los botones del final de la pantalla, para que el pulgar llegue cómodo */
 :root{--lift:calc(28px + env(safe-area-inset-bottom))}
 .exfoot{display:flex;flex-wrap:wrap;gap:10px;padding:8px 16px var(--lift)}
-.exfoot .btn{min-height:52px}.exfoot .primary{flex:1}
+.exfoot .btn{min-height:60px;font-size:18px;border-radius:16px}.exfoot .primary{flex:1}
 .exfoot .clpick{flex-basis:100%;margin:0}
 .exbody .frame{margin:14px 0 8px}
 .exbody .rsin{display:block;resize:none;background:var(--surf)}
@@ -134,13 +134,13 @@ button{font:inherit;color:inherit}
 /* La altura que cuenta es la del hueco libre: en iPhone el teclado no cambia el alto de la página,
    así que se mide el propio marco y no la ventana. */
 .ex .in{container-type:size}
-.exbody>div{display:flex;flex-direction:column;min-height:100%}
+.exbody>div{display:flex;flex-direction:column;flex:0 1 auto;min-height:0}
 .exbody>div>*{flex:none}
-.exbody>div>textarea.rsin{flex:1 1 56px;min-height:56px;max-height:132px}
+.exbody>div>textarea.rsin{flex:0 1 128px;min-height:56px}
 .exbody .clpick{margin:14px 0 0}
 .exbody .fb{margin-top:12px}
 .exfoot:empty{display:none}
-@container (max-height:560px){.ex .top{padding:4px 14px}.ex .top .x{width:44px;height:44px}.exbody{padding-bottom:4px}.exbody .panel{padding:10px 14px}.exbody .kind{display:none}.exbody .rsd{font-size:18px;margin:0}.exbody .rsd .who{font-size:13px;margin-bottom:2px}.exbody .frame{margin:8px 0 6px;font-size:15px}.exfoot{padding:6px 16px}.exfoot .btn{min-height:48px}}
+@container (max-height:560px){.ex .top{padding:4px 14px}.ex .top .x{width:44px;height:44px}.exbody{padding-bottom:4px}.exbody .panel{padding:10px 14px}.exbody .kind{display:none}.exbody .rsd{font-size:18px;margin:0}.exbody .rsd .who{font-size:13px;margin-bottom:2px}.exbody .frame{margin:8px 0 6px;font-size:15px}.exfoot{padding:6px 16px}.exfoot .btn{min-height:48px;font-size:16px}}
 .rscard{border-top:6px solid var(--rs)}
 .rscard .kind{color:var(--mute);margin-bottom:8px}
 .rsd{font:700 clamp(22px,5.5vw,30px)/1.25 "Familjen Grotesk";margin:4px 0 18px;text-wrap:balance}
@@ -240,8 +240,8 @@ button{font:inherit;color:inherit}
 .part .meter i{display:block;height:100%;background:var(--c)}
 .part .st{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
 @media(min-width:640px){.parts{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.wrap.tabbed{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
-.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--surf);border-top:1px solid var(--line);padding:6px 8px var(--lift);z-index:4}
+.wrap.tabbed{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--surf);border-top:1px solid var(--line);padding:8px 8px calc(40px + env(safe-area-inset-bottom));z-index:4}
 .tabs button{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;border:0;border-radius:14px;background:none;color:var(--mute);font-size:13px;font-weight:600;cursor:pointer}
 .tabs button[aria-current]{color:var(--ink);background:var(--bg)}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -261,11 +261,10 @@ button{font:inherit;color:inherit}
 .gear svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #vSettings h2{margin:0}#vSettings .row .btn{flex:1}
 /* barra de botones fija: resultados y pantallas de módulo */
-.actionbar{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--line);padding:8px 16px var(--lift);z-index:4}
-.actionbar>div{display:flex;gap:10px;max-width:728px;margin:0 auto}
-.actionbar .btn{flex:1;padding:0 12px}
+.actionbar{position:sticky;bottom:0;display:flex;gap:10px;background:var(--bg);padding:12px 0 var(--lift);z-index:4}
+.actionbar .btn{flex:1;min-height:60px;padding:0 12px;font-size:17px;border-radius:16px}
 .actionbar .btn.primary{flex:1.6}
-body.barred .wrap{padding-bottom:calc(106px + env(safe-area-inset-bottom))}
+body.barred .wrap{padding-bottom:0}
 /* resultado compacto */
 #vDone .panel{padding:16px}
 #vDone .score{font-size:56px}

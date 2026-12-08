@@ -19,9 +19,9 @@ export function RsHome({ types, size, tests, onType, onSize, onStart, onHelp }: 
       <div className="chips">{(Object.entries(TYPES) as [RsType, [string, string]][]).map(([type, [name, description]]) => <button className="chip" style={{ '--c': 'var(--rs)', '--fg': '#fff' } as CSSProperties} aria-pressed={types[type]} key={type} onClick={() => onType(type)}><b>{name}</b><span>{description}</span></button>)}</div>
       <p className="lbl">How many sentences</p>
       <div className="sizes">{[10, 20, 30].map((n) => <button key={n} aria-pressed={size === n} onClick={() => onSize(n)}>{n}</button>)}</div>
-      <BottomBar><button className="btn primary" disabled={!selected} onClick={onStart}>{selected ? `Start · ${size} new sentences` : 'Pick at least one type'}</button></BottomBar>
       <details className="about"><summary>{t('about')}</summary><p className="note">Each sentence is built at random from {VB.length} verb phrases (most with several possible objects), 13 tenses and modals, time and place expressions, {SUBJ.length} subjects and {SPK.length} speakers, so you get a fresh mix every time instead of a list to memorise. Type only what comes after the reporting verb; in the report, "me" is you.</p></details>
     </div>
+    <BottomBar><button className="btn primary" disabled={!selected} onClick={onStart}>{selected ? `Start · ${size} new sentences` : 'Pick at least one type'}</button></BottomBar>
     {weak.length > 0 && <div className="section"><h2>Rules you miss most</h2><div className="weak">{weak.map((item) => <span className="tag" style={{ '--c': 'var(--rs)' } as CSSProperties} key={item.lab}>{item.lab}<em>{item.failed}/{item.seen}</em></span>)}</div></div>}
   </section>;
 }
