@@ -1,6 +1,7 @@
 // Convierte las listas de texto del artefacto en tarjetas.
 // Formato de cada línea: "texto [prep] texto [prep/prep]~pista"
 import { RAW } from '../../data/prepositions';
+import { L } from '../../i18n';
 
 export type Cat = 'v' | 'n' | 'a';
 
@@ -21,9 +22,9 @@ export interface Card {
 export const CATS: readonly Cat[] = ['v', 'n', 'a'];
 
 export const CAT: Record<Cat, { name: string; c: string; fg: string }> = {
-  v: { name: 'Verbs', c: 'var(--v)', fg: '#fff' },
-  n: { name: 'Nouns', c: 'var(--n)', fg: '#fff' },
-  a: { name: 'Adjectives', c: 'var(--a)', fg: '#1d1a10' },
+  v: { get name() { return L("Verbs", "Verbos"); }, c: 'var(--v)', fg: '#fff' },
+  n: { get name() { return L("Nouns", "Sustantivos"); }, c: 'var(--n)', fg: '#fff' },
+  a: { get name() { return L("Adjectives", "Adjetivos"); }, c: 'var(--a)', fg: '#1d1a10' },
 };
 
 export function parseCard(k: Cat, line: string): Card {

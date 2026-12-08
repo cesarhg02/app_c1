@@ -1,8 +1,22 @@
-// Textos de interfaz nuevos del rediseño, en los dos idiomas.
-// De momento la app se muestra en inglés; la elección de idioma llega con los ajustes, y entonces
-// se traen aquí también los textos anteriores. Los ejercicios no se traducen.
+// Idioma de la interfaz. Los textos van aquí (t) o junto a donde se usan, en las dos versiones (L).
+// Los ejercicios no se traducen: frases, respuestas, collocations y ejemplos siguen en inglés.
 
 export type Lang = 'en' | 'es';
+export const LANGS: readonly Lang[] = ['en', 'es'];
+
+export const asLang = (value: string | null): Lang => (value === 'es' ? 'es' : 'en');
+
+let current: Lang = 'en';
+export const getLang = (): Lang => current;
+
+/** Cambiarlo no repinta nada por sí solo: quien lo llama actualiza el estado de la app. */
+export function setLang(lang: Lang): void {
+  current = lang;
+  if (typeof document !== 'undefined') document.documentElement.lang = lang;
+}
+
+/** El texto en el idioma elegido. */
+export const L = <T>(en: T, es: T): T => (current === 'es' ? es : en);
 
 const TEXTS = {
   close: { en: 'Close', es: 'Cerrar' },
@@ -30,7 +44,7 @@ const TEXTS = {
   resumeFirst: { en: 'Finish the test in progress first', es: 'Termina antes el test a medias' },
   seeList: { en: 'See the list', es: 'Ver la lista' },
   reviewRule: { en: 'Vocabulary leaves this list after 3 correct answers in a row. A rule leaves after 2 tests in a row without missing it.', es: 'El vocabulario sale de la lista tras 3 aciertos seguidos. Una regla sale tras 2 tests seguidos sin fallarla.' },
-  reviewLater: { en: 'Passive and reported speech review will come later.', es: 'El repaso de passive y reported speech llegará más adelante.' },
+  reviewLater: { en: 'Passive and reported speech review will come later.', es: 'El repaso de Pasiva y Estilo indirecto llegará más adelante.' },
   toReview: { en: 'to review', es: 'por repasar' },
   exercise: { en: 'Exercise', es: 'Ejercicio' },
   lastThree: { en: 'Average of your last 3 finished tests (reviews not counted)', es: 'Media de tus 3 últimos tests terminados (sin repasos)' },
@@ -41,6 +55,7 @@ const TEXTS = {
   showAll: { en: 'Show all', es: 'Ver todos' },
   showLess: { en: 'Show fewer', es: 'Ver menos' },
   theme: { en: 'Theme', es: 'Tema' },
+  language: { en: 'Language', es: 'Idioma' },
   themeSystem: { en: 'Like the phone', es: 'Como el móvil' },
   themeLight: { en: 'Light', es: 'Claro' },
   themeDark: { en: 'Dark', es: 'Oscuro' },
@@ -67,4 +82,4 @@ const TEXTS = {
 
 export type TextKey = keyof typeof TEXTS;
 
-export const t = (key: TextKey, lang: Lang = 'en'): string => TEXTS[key][lang];
+export const t = (key: TextKey, lang: Lang = current): string => TEXTS[key][lang];

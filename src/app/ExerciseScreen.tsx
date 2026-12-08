@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { ConfirmModal } from './ConfirmModal';
 import { useVisualViewport } from './useVisualViewport';
 import { LEVEL, useBackLayer } from './useBackLayer';
-import { t } from '../i18n';
+import { t, L } from '../i18n';
 
 interface Props {
   /** Color del módulo */
@@ -82,7 +82,7 @@ export function ExerciseScreen({ color, ok, ko, answered, total, index, done, co
       </section>
       {modal && (
         <ConfirmModal
-          text={`You've done ${answered} of ${total} sentences.`}
+          text={L(`You've done ${answered} of ${total} sentences.`, `Llevas ${answered} de ${total} frases.`)}
           onSave={answered ? onStop : undefined}
           onDiscard={onDiscard}
           onLater={onLater}

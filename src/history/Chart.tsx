@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { fmtDate, fmtDay, pct } from './stats';
 import type { TestRecord } from '../storage/types';
+import { L } from '../i18n';
 
 export function Chart({ points, kindLabel }: { points: readonly TestRecord[]; kindLabel: string }) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -18,13 +19,13 @@ export function Chart({ points, kindLabel }: { points: readonly TestRecord[]; ki
 
   const { width: W, height: H } = size;
   const hasPoints = points.length > 0;
-  const L = W < 520 ? 28 : 36;
+  const left = W < 520 ? 28 : 36;
   const R = 14;
   const top = 14;
   const B = 26;
-  const iw = W - L - R;
+  const iw = W - left - R;
   const ih = H - top - B;
-  const x = (i: number) => L + (points.length === 1 ? iw / 2 : (i / (points.length - 1)) * iw);
+  const x = (i: number) => left + (points.length === 1 ? iw / 2 : (i / (points.length - 1)) * iw);
   const y = (value: number) => top + ih - (value / 100) * ih;
   const coords = points.map((point, i) => ({ x: x(i), y: y(pct(point)), point }));
   const linePath = coords.map((point, i) => `${i ? 'L' : 'M'}${point.x},${point.y}`).join(' ');
@@ -35,18 +36,18 @@ export function Chart({ points, kindLabel }: { points: readonly TestRecord[]; ki
 
   return (
     <>
-      <svg ref={svgRef} id="chart" role="img" aria-label="Score over time">
+      <svg ref={svgRef} id="chart" role="img" aria-label={L("Score over time", "Evolución de la nota")}>
         {W > 0 && H > 0 && !hasPoints && (
           <text x={W / 2} y={H / 2} textAnchor="middle" fill="var(--mute)" fontSize="14">
-            The chart appears after your first {kindLabel} test
+            {L(`The chart appears after your first ${kindLabel} test`, 'La gráfica sale con tu primer test')}
           </text>
         )}
         {W > 0 && H > 0 && hasPoints && (
           <>
             {[0, 50, 100].map((value) => (
               <g key={value}>
-                <line x1={L} x2={W - R} y1={y(value)} y2={y(value)} stroke="var(--line)" />
-                <text x={L - 8} y={y(value) + 4} textAnchor="end" fontSize="12" fill="var(--mute)">{value}</text>
+                <line x1={left} x2={W - R} y1={y(value)} y2={y(value)} stroke="var(--line)" />
+                <text x={left - 8} y={y(value) + 4} textAnchor="end" fontSize="12" fill="var(--mute)">{value}</text>
               </g>
             ))}
             <path d={areaPath} fill="var(--ink)" opacity=".06" />

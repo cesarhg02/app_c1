@@ -2,7 +2,7 @@
 // fallos (el resto, a petición) y los botones siempre abajo.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { fmtTime, pct } from '../history/stats';
-import { t } from '../i18n';
+import { t, L } from '../i18n';
 import type { TestRecord } from '../storage/types';
 import { BottomBar } from './BottomBar';
 
@@ -38,13 +38,13 @@ export function ResultScreen({ label, record, color, mistakes, onRetry, onHome }
         <p className="lbl" id="doneLbl">{label}</p>
         <div className="score" id="dScore">{shown}%</div>
         <div className="stats" id="dStats">
-          <div><b style={{ color: 'var(--hit)' }}>{record.ok}</b><span>Right</span></div>
-          <div><b style={{ color: 'var(--miss)' }}>{record.ko}</b><span>Wrong</span></div>
-          <div><b>{fmtTime(record.ms)}</b><span>Time</span></div>
+          <div><b style={{ color: 'var(--hit)' }}>{record.ok}</b><span>{L("Right", "Aciertos")}</span></div>
+          <div><b style={{ color: 'var(--miss)' }}>{record.ko}</b><span>{L("Wrong", "Fallos")}</span></div>
+          <div><b>{fmtTime(record.ms)}</b><span>{L("Time", "Tiempo")}</span></div>
         </div>
         {mistakes.length > 0 && (
           <div id="dFailBox">
-            <p className="lbl">To review</p>
+            <p className="lbl">{L("To review", "Para repasar")}</p>
             <div id="dFail">{all ? mistakes : mistakes.slice(0, FIRST)}</div>
             {mistakes.length > FIRST && (
               <button type="button" className="btn more" id="dMore" aria-expanded={all} onClick={() => setAll(!all)}>
@@ -55,8 +55,8 @@ export function ResultScreen({ label, record, color, mistakes, onRetry, onHome }
         )}
       </div>
       <BottomBar>
-        <button type="button" className={mistakes.length ? 'btn' : 'btn primary'} id="home" onClick={onHome}>Back to start</button>
-        {mistakes.length > 0 && <button type="button" className="btn primary" id="retry" onClick={onRetry}>Review missed ({mistakes.length})</button>}
+        <button type="button" className={mistakes.length ? 'btn' : 'btn primary'} id="home" onClick={onHome}>{L("Back to start", "Al inicio")}</button>
+        {mistakes.length > 0 && <button type="button" className="btn primary" id="retry" onClick={onRetry}>{L("Review missed", "Repasar fallos")} ({mistakes.length})</button>}
       </BottomBar>
     </section>
   );

@@ -35,7 +35,7 @@ import { Settings } from './Settings';
 import { useSavedSelection } from './useSavedSelection';
 import { applyTheme, asTheme, type Theme } from './theme';
 import { SCOPE_LABEL, KIND_LABEL } from '../history/stats';
-import { t } from '../i18n';
+import { t, L, asLang, setLang, type Lang } from '../i18n';
 
 type View =
   | { name: 'hub' }
@@ -51,13 +51,12 @@ type View =
   | { name: 'test'; test: TestState }
   | { name: 'done'; record: TestRecord };
 
-const SAVED = 'History saved in this browser only.';
-const NOT_SAVED = 'Could not save on this device; recent results are kept only while the app stays open.';
 
 export function App() {
   const [view, setView] = useState<View>({ name: 'hub' });
   const [tests, setTests] = useState<TestRecord[]>([]);
-  const [note, setNote] = useState(SAVED);
+  const [saved, setSaved] = useState(true);
+  const [lang, setLangState] = useState<Lang>('en');
   const [mode, setMode] = useState<Mode>('select');
   const [historyKind, setHistoryKind] = useState<Kind | null>(null);
   const [sel, setSel] = useState<Record<Cat, boolean>>({ v: true, n: true, a: true });
@@ -70,7 +69,7 @@ export function App() {
 
   const saveRecord = (record: TestRecord) => {
     void storage.saveTest(record).then(async (ok) => {
-      setNote(ok ? SAVED : NOT_SAVED);
+      setSaved(ok);
       setTests(await storage.loadTests());
     });
   };
@@ -90,9 +89,18 @@ export function App() {
     });
   };
 
+  const showLang = (value: Lang) => {
+    setLang(value);
+    setLangState(value);
+  };
+  const loadLang = () => {
+    void storage.getPref('lang').then((value) => showLang(asLang(value)));
+  };
+
   useEffect(() => {
     void storage.loadTests().then(setTests);
     loadTheme();
+    loadLang();
     void storage.getPref('prep-mode').then((m) => {
       if (m === 'write') setMode('write');
     });
@@ -216,7 +224,7 @@ export function App() {
     applyTheme(value);
     void storage.setPref('theme', value);
   };
-  const title = tab ? (tab === 'hub' ? 'C1 English practice' : t(tab === 'review' ? 'tabReview' : 'tabProgress')) : view.name === 'list' ? 'Word list' : view.name === 'settings' ? t('settings') : MODULES[part!].title;
+  const title = tab ? (tab === 'hub' ? L("C1 English practice", "Inglés C1") : t(tab === 'review' ? 'tabReview' : 'tabProgress')) : view.name === 'list' ? L("Word list", "Lista de palabras") : view.name === 'settings' ? t('settings') : MODULES[part!].title;
 
   return (
     <>
@@ -264,17 +272,21 @@ export function App() {
           />
         )}
         {view.name === 'list' && <WordList />}
-        {view.name === 'settings' && <Settings theme={theme} onTheme={changeTheme} onRestored={() => {
+        {view.name === 'settings' && <Settings theme={theme} onTheme={changeTheme} lang={lang} onLang={(value) => {
+          showLang(value);
+          void storage.setPref('lang', value);
+        }} onRestored={() => {
           void storage.loadTests().then(setTests);
           loadTheme();
+          loadLang();
         }} />}
         {view.name === 'history' && (
-          <History tests={tests} kind={historyKind ?? tests[tests.length - 1]?.kind ?? mode} onKind={setHistoryKind} note={note} />
+          <History tests={tests} kind={historyKind ?? tests[tests.length - 1]?.kind ?? mode} onKind={setHistoryKind} note={saved ? L("History saved in this browser only.", "El historial se guarda solo en este navegador.") : L("Could not save on this device; recent results are kept only while the app stays open.", "No se ha podido guardar en este dispositivo; los últimos resultados se conservan solo mientras la app siga abierta.")} />
         )}
       </div>
       {tab && <TabBar active={tab} onTab={go} />}
       {help && (
-        <HelpModal title={help === 'prep' ? 'Dependent prepositions' : help === 'nn' ? 'No / none / not' : help === 'pv' ? 'Passive' : help === 'rs' ? 'Reported speech' : COL[help].title} onClose={() => setHelp(null)}>
+        <HelpModal title={MODULES[help].title} onClose={() => setHelp(null)}>
           {help === 'prep' ? <PrepHelp /> : help === 'nn' ? <NnHelp /> : help === 'pv' ? <PvHelp /> : help === 'rs' ? <RsHelp /> : <ColHelp mod={COL[help]} />}
         </HelpModal>
       )}

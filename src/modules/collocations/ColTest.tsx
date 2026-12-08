@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { ExerciseScreen } from '../../app/ExerciseScreen';
 import { answered, type ColState } from './colReducer';
 import type { ColModule } from './config';
-import { t } from '../../i18n';
+import { t, L } from '../../i18n';
 
 export function ColTest({ mod, state, draft, onDraft, onCheck, onNext, onStop, onDiscard, onLater }: {
   mod: ColModule; state: ColState; draft: string; onDraft: (value: string) => void; onCheck: (answer: string | null) => void; onNext: () => void; onStop: () => void; onDiscard: () => void; onLater: () => void;
@@ -56,23 +56,23 @@ export function ColTest({ mod, state, draft, onDraft, onCheck, onNext, onStop, o
     flushSync(onNext);
     input.current?.focus({ preventScroll: true });
   };
-  const nextButton = <button ref={next} className="btn primary" onClick={goNext}>{state.i + 1 < total ? 'Next' : 'See result'}</button>;
+  const nextButton = <button ref={next} className="btn primary" onClick={goNext}>{state.i + 1 < total ? L("Next", "Siguiente") : L("See result", "Ver resultado")}</button>;
   const choices = <div className={`clpick${mod.verbs.length === 2 ? ' two' : ''}`}>{mod.verbs.map((verb) => <button className={`opt${state.done && item.verbs.includes(verb) ? ' should' : ''}${state.done && state.ans === verb ? correct ? ' good' : ' bad' : ''}`} key={verb} disabled={state.done} onClick={() => onCheck(verb)}>{verb}</button>)}</div>;
   return <ExerciseScreen color={mod.color} ok={state.ok} ko={state.ko} answered={answered(state)} total={total} index={state.i} done={state.done} correct={correct} hasDraft={state.mode === 'type' && !state.done && !!draft.trim()} onStop={onStop} onDiscard={onDiscard} onLater={onLater}
     autoNext={state.mode === 'pick' ? onNext : undefined}
     footer={state.mode === 'pick'
       ? state.done && !correct && nextButton
-      : state.done ? nextButton : <><button className="btn" onClick={() => onCheck(null)}>Don't know</button><button className="btn primary" onClick={checkText}>Check</button></>}>
+      : state.done ? nextButton : <><button className="btn" onClick={() => onCheck(null)}>{L("Don't know", "No lo sé")}</button><button className="btn primary" onClick={checkText}>{L("Check", "Comprobar")}</button></>}>
     <div ref={card}>
       <div className="panel rscard">
-        <div className="kind"><span>{state.mode === 'pick' ? 'Which verb goes in the gap?' : `Write the correct form of ${mod.verbList}`}</span></div>
-        <div className="rsd">“{sentence()}”</div>
+        <div className="kind"><span>{state.mode === 'pick' ? L('Which verb goes in the gap?', '¿Qué verbo va en el hueco?') : L(`Write the correct form of ${mod.verbList}`, `Escribe la forma correcta de ${mod.verbList}`)}</span></div>
+        <div className="rsd" lang="en">“{sentence()}”</div>
       </div>
-      {state.mode === 'type' && !state.done && <input ref={input} className="rsin" type="text" enterKeyHint="done" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} aria-label="The verb in the gap" placeholder="Type only the verb in the gap" value={draft} onChange={(event) => onDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); checkText(); } }} />}
+      {state.mode === 'type' && !state.done && <input ref={input} className="rsin" type="text" enterKeyHint="done" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} lang="en" aria-label={L("The verb in the gap", "El verbo del hueco")} placeholder={L("Type only the verb in the gap", "Escribe solo el verbo del hueco")} value={draft} onChange={(event) => onDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); checkText(); } }} />}
       {state.done && <div className={`fb ${correct ? 'ok' : 'ko'}`}>
-        <div className={`verdict ${correct ? 'ok' : 'ko'}`}>{correct ? 'CORRECT' : 'INCORRECT'}</div>
+        <div className={`verdict ${correct ? 'ok' : 'ko'}`}>{correct ? L("CORRECT", "CORRECTO") : L("INCORRECT", "INCORRECTO")}</div>
         {!correct && !state.ans && <p className="yours">{t('noAnswer')}</p>}
-        <div className="chg"><span style={{ borderLeft: `4px solid ${mod.vc[item.verbs[0]]}` }}>{item.lab}</span><span>Form here: {item.model}</span>{otherForms.length > 0 && <span>Also correct: {otherForms.join(', ')}</span>}</div>
+        <div className="chg"><span style={{ borderLeft: `4px solid ${mod.vc[item.verbs[0]]}` }}>{item.lab}</span><span>{L("Form here", "Aquí")}: {item.model}</span>{otherForms.length > 0 && <span>{L("Also correct", "También vale")}: {otherForms.join(', ')}</span>}</div>
       </div>}
       {state.mode === 'pick' && choices}
     </div>

@@ -1,4 +1,5 @@
 // Cálculos sobre el historial, igual que en el artefacto.
+import { L } from '../i18n';
 import type { Kind, TestRecord } from '../storage/types';
 
 export const pct = (t: Pick<TestRecord, 'ok' | 'done'>): number => (t.done ? Math.round((t.ok / t.done) * 100) : 0);
@@ -73,36 +74,36 @@ export function fmtTime(ms: number): string {
 }
 
 export const fmtDay = (ms: number): string =>
-  new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  new Date(ms).toLocaleDateString(L('en-GB', 'es-ES'), { day: 'numeric', month: 'short' });
 
 export const fmtDate = (ms: number): string =>
-  `${fmtDay(ms)} · ${new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+  `${fmtDay(ms)} · ${new Date(ms).toLocaleTimeString(L('en-GB', 'es-ES'), { hour: '2-digit', minute: '2-digit' })}`;
 
 export const KIND_LABEL: Record<Kind, string> = {
-  select: 'Select Mode',
-  write: 'Write Mode',
-  rs: 'Reported speech',
-  pv: 'Passive',
-  cl: 'Make / get / do',
-  gm: 'Give / make',
-  nn: 'No / none / not',
+  get select() { return L("Select Mode", "Modo elegir"); },
+  get write() { return L("Write Mode", "Modo escribir"); },
+  get rs() { return L("Reported speech", "Estilo indirecto"); },
+  get pv() { return L("Passive", "Pasiva"); },
+  get cl() { return L("Make / get / do", "Make / get / do"); },
+  get gm() { return L("Give / make", "Give / make"); },
+  get nn() { return L("No / none / not", "No / none / not"); },
 };
 
 export const SCOPE_LABEL: Record<string, string> = {
-  full: 'Full deck',
-  sample: 'Sample',
-  review: 'Missed-cards review',
-  rsset: 'Generated sentences',
-  rsreview: 'Missed-sentences review',
-  pvset: 'Generated sentences',
-  pvreview: 'Missed-sentences review',
-  clpick: 'Which verb?',
-  cltype: 'Write the form',
-  clreview: 'Missed-sentences review',
-  gmpick: 'Which verb?',
-  gmtype: 'Write the form',
-  gmreview: 'Missed-sentences review',
-  nnpick: 'Fill the gap',
-  nnspot: 'Spot the mistake',
-  nnreview: 'Missed-sentences review',
+  get full() { return L("Full deck", "Mazo completo"); },
+  get sample() { return L("Sample", "Muestra"); },
+  get review() { return L("Missed-cards review", "Repaso de fallos"); },
+  get rsset() { return L("Generated sentences", "Frases generadas"); },
+  get rsreview() { return L("Missed-sentences review", "Repaso de frases falladas"); },
+  get pvset() { return L("Generated sentences", "Frases generadas"); },
+  get pvreview() { return L("Missed-sentences review", "Repaso de frases falladas"); },
+  get clpick() { return L("Which verb?", "¿Qué verbo?"); },
+  get cltype() { return L("Write the form", "Escribe la forma"); },
+  get clreview() { return L("Missed-sentences review", "Repaso de frases falladas"); },
+  get gmpick() { return L("Which verb?", "¿Qué verbo?"); },
+  get gmtype() { return L("Write the form", "Escribe la forma"); },
+  get gmreview() { return L("Missed-sentences review", "Repaso de frases falladas"); },
+  get nnpick() { return L("Fill the gap", "Rellena el hueco"); },
+  get nnspot() { return L("Spot the mistake", "Encuentra el error"); },
+  get nnreview() { return L("Missed-sentences review", "Repaso de frases falladas"); },
 };

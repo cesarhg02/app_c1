@@ -3,7 +3,8 @@ import { ExerciseScreen } from '../../app/ExerciseScreen';
 import { RULES } from '../../data/nn';
 import { fit, splitGap } from '../../engine/nn';
 import { answered, answerLabel, options, rightAnswers, type NnAnswer, type NnState } from './nnReducer';
-import { t } from '../../i18n';
+import { t, L } from '../../i18n';
+import { ruleName, ruleText } from '../../i18n/content';
 
 export function NnTest({ state, onCheck, onNext, onStop, onDiscard, onLater }: {
   state: NnState; onCheck: (answer: NnAnswer) => void; onNext: () => void; onStop: () => void; onDiscard: () => void; onLater: () => void;
@@ -37,6 +38,8 @@ export function NnTest({ state, onCheck, onNext, onStop, onDiscard, onLater }: {
     return () => document.removeEventListener('keydown', keydown);
   }, [item, onCheck, onNext, state.done, state.mode]);
   if (!item) return null;
+  // Lo que se guarda sigue siendo answerLabel; aquí solo se traduce lo que se ve.
+  const shownAnswer = (answer: NnAnswer) => (answer === 'ok' ? L('Correct', 'Está bien') : answerLabel(answer));
   const total = state.items.length;
   const opts = options(state.mode, item);
   const wanted = rightAnswers(state.mode, item);
@@ -53,21 +56,21 @@ export function NnTest({ state, onCheck, onNext, onStop, onDiscard, onLater }: {
       : <>{before}<span className="uw">{fit(item, item.shown || item.a)}</span>{after}</>;
   return <ExerciseScreen color="var(--nn)" ok={state.ok} ko={state.ko} answered={answered(state)} total={total} index={state.i} done={state.done} correct={state.correct} onStop={onStop} onDiscard={onDiscard} onLater={onLater}
     autoNext={onNext}
-    footer={state.done && !state.correct && <button ref={next} className="btn primary" onClick={onNext}>{state.i + 1 < total ? 'Next' : 'See result'}</button>}>
+    footer={state.done && !state.correct && <button ref={next} className="btn primary" onClick={onNext}>{state.i + 1 < total ? L("Next", "Siguiente") : L("See result", "Ver resultado")}</button>}>
     <div ref={card}>
       <div className="panel rscard">
-        <div className="kind"><span>{state.mode === 'pick' ? 'No, none or not?' : 'Correct, or change the underlined word?'}</span></div>
-        <div className="rsd">{dialogue ? shownSentence : <>“{shownSentence}”</>}</div>
+        <div className="kind"><span>{state.mode === 'pick' ? L("No, none or not?", "¿No, none o not?") : L("Correct, or change the underlined word?", "¿Está bien o hay que cambiar la palabra subrayada?")}</span></div>
+        <div className="rsd" lang="en">{dialogue ? shownSentence : <>“{shownSentence}”</>}</div>
       </div>
       {state.done && <div className={`fb ${state.correct ? 'ok' : 'ko'}`}>
-        <div className={`verdict ${state.correct ? 'ok' : 'ko'}`}>{state.correct ? 'CORRECT' : 'INCORRECT'}</div>
-        {!state.correct && state.mode === 'spot' && <p className="yours">{t('youChose')} <s>{state.ans && answerLabel(state.ans)}</s></p>}
-        {!state.correct && state.mode === 'spot' && <p className="yours">{item.ok ? 'The sentence was already correct.' : <>“{fit(item, item.shown || item.a)}” was wrong: it should be “{fit(item, solution)}”.</>}</p>}
-        {!state.correct && <div className="claude" style={{ borderLeftColor: rule.c }}><b>{rule.t}.</b> {rule.d}</div>}
+        <div className={`verdict ${state.correct ? 'ok' : 'ko'}`}>{state.correct ? L("CORRECT", "CORRECTO") : L("INCORRECT", "INCORRECTO")}</div>
+        {!state.correct && state.mode === 'spot' && <p className="yours">{t('youChose')} <s>{state.ans && shownAnswer(state.ans)}</s></p>}
+        {!state.correct && state.mode === 'spot' && <p className="yours">{item.ok ? L("The sentence was already correct.", "La frase ya estaba bien.") : <>“{fit(item, item.shown || item.a)}” {L("was wrong: it should be", "estaba mal: tiene que ser")} “{fit(item, solution)}”.</>}</p>}
+        {!state.correct && <div className="claude" style={{ borderLeftColor: rule.c }}><b>{ruleName(rule.t)}.</b> {ruleText(item.r)}</div>}
       </div>}
       <div className="clpick">{opts.map((answer) => {
         const isSelected = state.ans === answer;
-        const text = state.mode === 'spot' && answer !== 'ok' ? `→ ${answer}` : answerLabel(answer);
+        const text = state.mode === 'spot' && answer !== 'ok' ? `→ ${answer}` : shownAnswer(answer);
         const selectedClass = state.done && isSelected ? state.correct ? ' good' : ' bad' : '';
         return <button className={`opt${state.done && wanted.includes(answer) ? ' should' : ''}${selectedClass}`} key={answer} disabled={state.done} onClick={() => onCheck(answer)}>{text}</button>;
       })}</div>

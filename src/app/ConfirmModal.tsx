@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { t } from '../i18n';
+import { t, L } from '../i18n';
 import { LEVEL, useBackLayer } from './useBackLayer';
 
 export function ConfirmModal({ text, onSave, onDiscard, onBack, onLater }: { text: string; onSave?: () => void; onDiscard: () => void; onBack: () => void; onLater?: () => void }) {
@@ -39,7 +39,7 @@ export function ConfirmModal({ text, onSave, onDiscard, onBack, onLater }: { tex
       if (document.activeElement === document.body) previous?.focus({ preventScroll: true });
     };
   }, []);
-  return <div className="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div className="panel" ref={box} tabIndex={-1}><h2 id="mTitle">Leave the test?</h2><p id="mTxt" style={{ color: 'var(--mute)' }}>{text}</p><div className="row">
-    {onSave && <button className="btn primary" id="mSave" onClick={onSave}>Save and quit</button>}{onLater && <button className="btn" id="mLater" onClick={onLater}>{t('finishLater')}</button>}<button className="btn" id="mDrop" onClick={onDiscard}>Discard</button><button className="btn" id="mBack" onClick={onBack}>Keep going</button>
+  return <div className="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div className="panel" ref={box} tabIndex={-1}><h2 id="mTitle">{L("Leave the test?", "¿Salir del test?")}</h2><p id="mTxt" style={{ color: 'var(--mute)' }}>{text}</p><div className="row">
+    {onSave && <button className="btn primary" id="mSave" onClick={onSave}>{L("Save and quit", "Guardar y salir")}</button>}{onLater && <button className="btn" id="mLater" onClick={onLater}>{t('finishLater')}</button>}<button className="btn" id="mDrop" onClick={onDiscard}>{L("Discard", "Descartar")}</button><button className="btn" id="mBack" onClick={onBack}>{L("Keep going", "Seguir")}</button>
   </div></div></div>;
 }

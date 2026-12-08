@@ -2,6 +2,7 @@
 import { ALSO, W3, type NnWord } from '../../data/nn';
 import { plain, type NnItem, type NnMode } from '../../engine/nn';
 import type { TestRecord } from '../../storage/types';
+import { L } from '../../i18n';
 
 export type NnScope = 'nnpick' | 'nnspot' | 'nnreview';
 /** 'ok' = "Correct" (solo en Spot the mistake) */
@@ -12,7 +13,7 @@ export type NnMissed = NnItem & {
   you: string;
 };
 
-export const MODE_NAME: Record<NnMode, string> = { pick: 'Fill the gap', spot: 'Spot the mistake' };
+export const MODE_NAME: Record<NnMode, string> = { get pick() { return L("Fill the gap", "Rellena el hueco"); }, get spot() { return L("Spot the mistake", "Encuentra el error"); } };
 
 export interface NnState {
   id: string;

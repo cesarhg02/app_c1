@@ -7,7 +7,7 @@ import { OPTS } from '../../data/prepositions';
 import { CAT, cardById, slotsOf, type Card } from './cards';
 import { FullPhrase, SoftText } from './CardText';
 import { currentCard, isOver, normalizeAnswer, PASS, testReducer, type TestState } from './testReducer';
-import { t } from '../../i18n';
+import { t, L } from '../../i18n';
 import { LEVEL, useBackLayer } from '../../app/useBackLayer';
 
 /** Duración de una animación, respetando «reducir movimiento». */
@@ -265,7 +265,7 @@ export function TestView({ initial, onFinish, onDiscard, onLater }: Props) {
           autoCorrect="off"
           autoCapitalize="off"
           spellCheck={false}
-          aria-label="Type the preposition"
+          aria-label={L("Type the preposition", "Escribe la preposición")}
           value={value}
           onChange={(e) => {
             if (view.done || leaving) return setValue('');
@@ -312,21 +312,21 @@ export function TestView({ initial, onFinish, onDiscard, onLater }: Props) {
             </div>
           </div>
           <div className="controls">
-            <Pile ref={pileM} kind="missp" label="Wrong" ids={view.miss} count={state.miss.length} />
+            <Pile ref={pileM} kind="missp" label={L("Wrong", "Mal")} ids={view.miss} count={state.miss.length} />
             <div>
               <div className="ask" role="status">
                 {view.done ? (
                   <span className="rk" style={{ color: view.ok ? 'var(--hit)' : 'var(--miss)' }}>
-                    {view.ok ? 'CORRECT' : 'INCORRECT'}
+                    {view.ok ? L("CORRECT", "CORRECTO") : L("INCORRECT", "INCORRECTO")}
                   </span>
                 ) : slots.length > 1 ? (
                   <>
-                    Gap <b>{view.g + 1}</b> of {slots.length}
+                    {L("Gap", "Hueco")} <b>{view.g + 1}</b> {L("of", "de")} {slots.length}
                   </>
                 ) : write ? (
-                  'Type it and press Enter'
+                  L("Type it and press Enter", "Escríbela y pulsa Intro")
                 ) : (
-                  'Which preposition?'
+                  L("Which preposition?", "¿Qué preposición?")
                 )}
               </div>
               {write && (
@@ -336,16 +336,16 @@ export function TestView({ initial, onFinish, onDiscard, onLater }: Props) {
                     id="fbox"
                     onPointerUp={focusInput}
                   >
-                    <span>{value || (!focused && <span className="ph">Tap here to type</span>)}</span>
+                    <span>{value || (!focused && <span className="ph">{L("Tap here to type", "Toca para escribir")}</span>)}</span>
                     <i className="caret" />
                   </div>
                   <button id="pass" type="button" onPointerUp={pass} onClick={(e) => e.detail === 0 && pass()}>
-                    Don't know
+                    {L("Don't know", "No lo sé")}
                   </button>
                 </div>
               )}
             </div>
-            <Pile ref={pileH} kind="hitp" label="Right" ids={view.hit} count={state.hit.length} />
+            <Pile ref={pileH} kind="hitp" label={L("Right", "Bien")} ids={view.hit} count={state.hit.length} />
           </div>
           {!write && (
             <div className="opts">
@@ -360,7 +360,7 @@ export function TestView({ initial, onFinish, onDiscard, onLater }: Props) {
       </section>
       {modal && (
         <ConfirmModal
-          text={`You've done ${state.i} of ${n} cards.`}
+          text={L(`You've done ${state.i} of ${n} cards.`, `Llevas ${state.i} de ${n} tarjetas.`)}
           // Sin ninguna tarjeta pasada no hay nada que guardar como test.
           onSave={state.i ? () => onFinish(state, false) : undefined}
           onLater={() => onLater(state)}
@@ -410,7 +410,7 @@ function CardFace({ ref, card, view, flipped, typing, onTap }: CardFaceProps) {
         <div className="face front">
           {kind}
           <div className="mid">
-            <div className="phrase">
+            <div className="phrase" lang="en">
               {card.segments.map((part, i) => {
                 if (!('slot' in part)) return <SoftText key={i} text={part.text} />;
                 const g = slot++;
@@ -435,30 +435,30 @@ function CardFace({ ref, card, view, flipped, typing, onTap }: CardFaceProps) {
             </div>
             {card.hint && <div className="hint">{card.hint}</div>}
           </div>
-          <div className="tap">{view.kind === 'select' ? 'Pick the preposition below' : 'Type the preposition'}</div>
+          <div className="tap">{view.kind === 'select' ? L("Pick the preposition below", "Elige la preposición abajo") : L("Type the preposition", "Escribe la preposición")}</div>
         </div>
         <div className={`face back ${result}`}>
           {kind}
           <div className="mid">
             <div className={`verdict ${result}`}>
-              {result === 'ok' && 'CORRECT'}
+              {result === 'ok' && L("CORRECT", "CORRECTO")}
               {result === 'ko' && (
                 <>
-                  INCORRECT
+                  {L("INCORRECT", "INCORRECTO")}
                   <small>
                     {written ? (
                       <>
-                        You {view.kind === 'select' ? 'picked' : 'wrote'} <s>{written}</s>
+                        {view.kind === 'select' ? L("You picked", "Elegiste") : L("You wrote", "Escribiste")} <s>{written}</s>
                       </>
                     ) : (
-                      'No answer given'
+                      t('noAnswer')
                     )}
                   </small>
                 </>
               )}
             </div>
             <div className="prep">{card.prep}</div>
-            <div className="full">
+            <div className="full" lang="en">
               <FullPhrase card={card} />
             </div>
             {card.hint && (
@@ -468,7 +468,7 @@ function CardFace({ ref, card, view, flipped, typing, onTap }: CardFaceProps) {
             )}
           </div>
           <div className="tap" style={{ color: 'var(--mute)' }}>
-            Tap to continue
+            {L("Tap to continue", "Toca para seguir")}
           </div>
         </div>
       </div>

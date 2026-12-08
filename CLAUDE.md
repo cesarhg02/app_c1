@@ -33,8 +33,9 @@ contradice este apartado, manda este.
 - **Repaso en passive y reported speech:** más adelante.
 - **Idioma:** el usuario elige entre inglés y español. Se traduce todo menos los ejercicios:
   botones, menús, avisos, ayuda y explicaciones de reglas. Frases, respuestas, collocations,
-  lista de palabras y ejemplos en inglés se quedan como están. Las traducciones de ayuda y
-  reglas las aprueba César antes de incluirlas. Traducir es solo presentación: los nombres de
+  lista de palabras y ejemplos en inglés se quedan como están. El 8-12-2026 César
+  decidió que las traducciones no necesitan su aprobación previa: se traduce por el sentido, no
+  literalmente. Traducir es solo presentación: los nombres de
   regla que se guardan en el historial siguen en inglés.
 - **Distribución:** de momento, web instalable. En el lanzamiento, Google Play y App Store: no
   tomes decisiones que lo dificulten. Empaquetarla (p. ej. Capacitor) se pide entonces.

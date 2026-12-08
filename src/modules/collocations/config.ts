@@ -5,6 +5,7 @@ import { GM_BANK } from '../../data/bank/gm';
 import { CL_RAW, GM_RAW } from '../../data/collocations';
 import { parse, type Collocation, type Sentence, type VerbForms } from '../../engine/col';
 import { createGen, pickFor, readBank } from './bank';
+import { L } from '../../i18n';
 
 export type ColId = 'cl' | 'gm';
 
@@ -37,19 +38,26 @@ export interface ColModule {
   pick: (labels: readonly string[], n: number) => Sentence[];
 }
 
-type Definition = Omit<ColModule, 'verbs' | 'collocations' | 'gen' | 'pick'> & { raw: string; bank: string };
+type Spanish = Pick<ColModule, 'verbList' | 'bothNote' | 'helpForms'>;
+type Definition = Omit<ColModule, 'verbs' | 'collocations' | 'gen' | 'pick'> & { raw: string; bank: string; es: Spanish };
 
-function build({ raw, bank, ...def }: Definition): ColModule {
+function build({ raw, bank, es, ...def }: Definition): ColModule {
   const byLabel = new Map<string, Collocation>();
   for (const c of parse(raw)) if (!byLabel.has(c.lab)) byLabel.set(c.lab, c);
   const sentences = readBank(bank, raw, def.vf);
-  return {
+  const mod: ColModule = {
     ...def,
     verbs: Object.keys(def.vf),
     collocations: [...byLabel.values()],
     gen: createGen(sentences),
     pick: (labels, n) => pickFor(sentences, labels, n),
   };
+  // Los textos con versión en español se leen según el idioma del momento.
+  for (const key of ['verbList', 'bothNote', 'helpForms'] as const) {
+    const english = def[key];
+    Object.defineProperty(mod, key, { enumerable: true, get: () => L(english, es[key]) });
+  }
+  return mod;
 }
 
 export const COL: Record<ColId, ColModule> = {
@@ -73,6 +81,11 @@ export const COL: Record<ColId, ColModule> = {
     bothNote: ' A few take more than one verb (get / do some exercise): any correct one counts.',
     helpBoth: 'get / do some exercise',
     helpForms: 'make, makes, made, making; get, got (gotten is accepted too); do, does, did, done',
+    es: {
+      verbList: 'make, get o do',
+      bothNote: ' Algunas admiten más de un verbo (get / do some exercise): vale cualquiera que sea correcto.',
+      helpForms: 'make, makes, made, making; get, got (también vale gotten); do, does, did, done',
+    },
   }),
   gm: build({
     id: 'gm',
@@ -94,5 +107,10 @@ export const COL: Record<ColId, ColModule> = {
     bothNote: ' A few take both verbs (give / make a speech): either one counts.',
     helpBoth: 'give / make a speech, give / make a presentation',
     helpForms: 'give, gives, gave, given, giving; make, made, making',
+    es: {
+      verbList: 'give o make',
+      bothNote: ' Algunas admiten los dos verbos (give / make a speech): vale cualquiera.',
+      helpForms: 'give, gives, gave, given, giving; make, made, making',
+    },
   }),
 };
