@@ -33,7 +33,7 @@ const TEXTS = {
   reviewLater: { en: 'Passive and reported speech review will come later.', es: 'El repaso de passive y reported speech llegará más adelante.' },
   toReview: { en: 'to review', es: 'por repasar' },
   exercise: { en: 'Exercise', es: 'Ejercicio' },
-  lastThree: { en: 'Average of your last 3 finished tests', es: 'Media de tus 3 últimos tests terminados' },
+  lastThree: { en: 'Average of your last 3 finished tests (reviews not counted)', es: 'Media de tus 3 últimos tests terminados (sin repasos)' },
   masteredOf: { en: 'Mastered', es: 'Dominado' },
   scores: { en: 'Scores', es: 'Notas' },
   settings: { en: 'Settings', es: 'Ajustes' },

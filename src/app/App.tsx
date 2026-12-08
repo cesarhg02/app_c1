@@ -32,6 +32,7 @@ import { reviewQueue, type ReviewPart } from '../history/review';
 import { shuffle } from '../modules/prepositions/testReducer';
 import { Review, ROUND } from './Review';
 import { Settings } from './Settings';
+import { useSavedSelection } from './useSavedSelection';
 import { applyTheme, asTheme, type Theme } from './theme';
 import { SCOPE_LABEL, KIND_LABEL } from '../history/stats';
 import { t } from '../i18n';
@@ -64,6 +65,7 @@ export function App() {
   const [theme, setTheme] = useState<Theme>('system');
   // Test de tarjetas dejado a medias; como los de frases, se conserva mientras la app siga abierta.
   const [paused, setPaused] = useState<TestState | null>(null);
+  const savedCats = useSavedSelection<Cat>('prep-cats', ['v', 'n', 'a'], setSel);
   const [help, setHelp] = useState<'prep' | 'nn' | 'pv' | 'rs' | ColId | null>(null);
 
   const saveRecord = (record: TestRecord) => {
@@ -182,7 +184,8 @@ export function App() {
     const how = last.part === 'prep' ? KIND_LABEL[last.mode] : 'mode' in last ? SCOPE_LABEL[`${last.part}${last.mode}`] : null;
     const start = () => {
       if (last.part === 'prep') {
-        const chosen = { v: last.cats.includes('v'), n: last.cats.includes('n'), a: last.cats.includes('a') };
+        // Manda lo que estaba marcado; el historial solo dice qué cartas salieron.
+        const chosen = savedCats.last.current ?? { v: last.cats.includes('v'), n: last.cats.includes('n'), a: last.cats.includes('a') };
         const use = chosen.v || chosen.n || chosen.a ? chosen : { v: true, n: true, a: true };
         setSel(use);
         setSize(last.size);
@@ -245,7 +248,10 @@ export function App() {
             onMode={changeMode}
             onToggleCat={(k) => setSel((s) => ({ ...s, [k]: !s[k] }))}
             onSize={setSize}
-            onStart={() => begin(pickIds(sel, size), size ? 'sample' : 'full', mode)}
+            onStart={() => {
+              savedCats.save(sel);
+              begin(pickIds(sel, size), size ? 'sample' : 'full', mode);
+            }}
             onWordList={() => go('list')}
             onHelp={() => setHelp('prep')}
           />

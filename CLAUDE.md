@@ -41,6 +41,10 @@ contradice este apartado, manda este.
 - **Cobro:** gratis mientras César la prueba. El lanzamiento queda lejos: no diseñes nada de
   pagos.
 - **Para más adelante:** racha diaria (le gusta la idea).
+- **Los repasos no cuentan** en la media de los 3 últimos tests.
+- **«Continue»** repite lo que el usuario tenía marcado (categorías, tipos, verbos) la última vez
+  que empezó; se guarda como preferencia, aparte del historial.
+- **«Finish later»** también en las tarjetas de preposiciones.
 - **Cuándo sale un fallo de Review:** en vocabulario, al quedar dominado (3 aciertos seguidos);
   en no / none / not, tras 2 tests seguidos en los que la regla aparece y no se falla.
 

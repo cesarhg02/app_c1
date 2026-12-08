@@ -7,6 +7,7 @@ import { pvGen, type PvItem } from '../../engine/pv';
 import type { TestRecord } from '../../storage';
 import { shuffle } from '../prepositions/testReducer';
 import { isOver, pvReducer, reviewItems, startPv, toPvRecord, type PvMissed, type PvScope, type PvState } from './pvReducer';
+import { useSavedSelection } from '../../app/useSavedSelection';
 
 export interface PvResult {
   record: TestRecord;
@@ -16,6 +17,7 @@ export interface PvResult {
 export function usePvSession(onSave: (record: TestRecord) => void) {
   // En el artefacto, por un descuido, solo arrancaba marcado "Have something done".
   const [types, setTypes] = useState<Record<PvType, boolean>>({ b: true, i: true, c: true });
+  const saved = useSavedSelection<PvType>('pv-types', ['b', 'i', 'c'], setTypes);
   const [size, setSize] = useState(20);
   const [run, setRun] = useState<PvState | null>(null);
   const [result, setResult] = useState<PvResult | null>(null);
@@ -47,7 +49,9 @@ export function usePvSession(onSave: (record: TestRecord) => void) {
     setSize,
     toggleType: (k: PvType) => setTypes((t) => ({ ...t, [k]: !t[k] })),
     start() {
-      if (selected.length) begin(pvGen(size, selected), 'pvset');
+      if (!selected.length) return;
+      saved.save(types);
+      begin(pvGen(size, selected), 'pvset');
     },
     check: () => setRun((s) => s && pvReducer(s, { type: 'check', answer: draft })),
     /** "Don't know" */
@@ -68,7 +72,9 @@ export function usePvSession(onSave: (record: TestRecord) => void) {
     /** Abandona el test en curso sin guardar nada. */
     discard: () => setRun(null),
     startWith(wanted: readonly string[], count: number) {
-      const known = (Object.keys(types) as PvType[]).filter((k) => wanted.includes(k));
+      // Manda lo que estaba marcado; el historial solo dice qué salió.
+      const marked = saved.last.current;
+      const known = (Object.keys(types) as PvType[]).filter((k) => (marked ? marked[k] : wanted.includes(k)));
       const use = known.length ? known : (Object.keys(types) as PvType[]);
       setTypes((t) => Object.fromEntries(Object.keys(t).map((k) => [k, use.includes(k as PvType)])) as Record<PvType, boolean>);
       setSize(count);

@@ -69,6 +69,13 @@ describe('media y porcentaje', () => {
     expect(recentAverage(tests, ['pv'])).toBeNull();
   });
 
+  it('los repasos no cuentan en la media', () => {
+    const tests = [9, 8, 7].map((ok) => test('nn', { ok, scope: 'nnpick' }));
+    tests.push(test('nn', { ok: 1, scope: 'nnreview' }), test('select', { ok: 1, scope: 'review' }));
+    expect(recentAverage(tests, ['nn'])).toBe(80);
+    expect(recentAverage(tests, ['select'])).toBeNull();
+  });
+
   it('no redondea a 0 % ni a 100 % antes de tiempo', () => {
     expect(share(1, 300)).toBe(1);
     expect(share(299, 300)).toBe(99);

@@ -32,7 +32,10 @@ export type ImportResult = { ok: true; added: number } | { ok: false; reason: 'i
 /** Marca que identifica un archivo como copia de esta app. */
 const BACKUP_APP = 'c1-practice';
 /** Preferencias que viajan en la copia. */
-const PREF_NAMES = ['prep-mode', 'cl-mode', 'gm-mode', 'nn-mode', 'theme', 'lang'] as const;
+const PREF_NAMES = [
+  'prep-mode', 'cl-mode', 'gm-mode', 'nn-mode', 'theme', 'lang',
+  'prep-cats', 'rs-types', 'pv-types', 'cl-verbs', 'gm-verbs',
+] as const;
 
 const KINDS: readonly Kind[] = ['select', 'write', 'rs', 'pv', 'cl', 'gm', 'nn'];
 

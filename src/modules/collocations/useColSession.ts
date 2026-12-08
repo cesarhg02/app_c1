@@ -16,6 +16,7 @@ import {
 } from './colReducer';
 import type { ColModule } from './config';
 import { shuffle } from '../prepositions/testReducer';
+import { useSavedSelection } from '../../app/useSavedSelection';
 
 export interface ColResult {
   record: TestRecord;
@@ -27,6 +28,7 @@ export function useColSession(mod: ColModule, onSave: (record: TestRecord) => vo
   const [mode, setMode] = useState<ColMode>('pick');
   const [verbs, setVerbs] = useState<VerbSelection>(() => Object.fromEntries(mod.verbs.map((v) => [v, true])));
   const [size, setSize] = useState(20);
+  const saved = useSavedSelection(`${mod.id}-verbs`, mod.verbs, setVerbs);
   const [run, setRun] = useState<ColState | null>(null);
   const [result, setResult] = useState<ColResult | null>(null);
   // Lo escrito sin corregir; aquí para que «Finish later» no lo pierda.
@@ -66,7 +68,10 @@ export function useColSession(mod: ColModule, onSave: (record: TestRecord) => vo
       void storage.setPref(`${mod.id}-mode`, m);
     },
     toggleVerb: (v: string) => setVerbs((s) => ({ ...s, [v]: !s[v] })),
-    start: () => begin(mod.gen(size, verbs), `${mod.id}${mode}`, mode),
+    start() {
+      saved.save(verbs);
+      begin(mod.gen(size, verbs), `${mod.id}${mode}`, mode);
+    },
     check: (answer: string | null) => setRun((s) => s && colReducer(s, { type: 'check', answer })),
     next() {
       if (!run?.done) return;
@@ -83,11 +88,12 @@ export function useColSession(mod: ColModule, onSave: (record: TestRecord) => vo
     },
     /** Abandona el test en curso sin guardar nada. */
     discard: () => setRun(null),
-    /** «Continue»: repite modo y cantidad con los verbos elegidos ahora. */
+    /** «Continue»: repite modo y cantidad con los verbos marcados la última vez. */
     startWith(m: ColMode, count: number) {
       setMode(m);
       if ([10, 20, 30].includes(count)) setSize(count);
-      const chosen = Object.values(verbs).some(Boolean) ? verbs : Object.fromEntries(mod.verbs.map((v) => [v, true]));
+      const chosen = saved.last.current ?? Object.fromEntries(mod.verbs.map((v) => [v, true]));
+      setVerbs(chosen);
       begin(mod.gen(count, chosen), `${mod.id}${m}`, m);
     },
     review(labels: readonly string[]) {

@@ -4,6 +4,7 @@ import { rsGen, type RsItem } from '../../engine/rs';
 import type { TestRecord } from '../../storage/types';
 import { shuffle } from '../prepositions/testReducer';
 import { answered, isOver, reviewItems, rsReducer, startRs, toRsRecord, type RsMissed, type RsScope, type RsState } from './rsReducer';
+import { useSavedSelection } from '../../app/useSavedSelection';
 
 export interface RsResult {
   record: TestRecord;
@@ -12,6 +13,7 @@ export interface RsResult {
 
 export function useRsSession(onSave: (record: TestRecord) => void) {
   const [types, setTypes] = useState<Record<RsType, boolean>>({ s: true, q: true, c: true });
+  const saved = useSavedSelection<RsType>('rs-types', ['s', 'q', 'c'], setTypes);
   const [size, setSize] = useState(20);
   const [run, setRun] = useState<RsState | null>(null);
   const [result, setResult] = useState<RsResult | null>(null);
@@ -35,7 +37,9 @@ export function useRsSession(onSave: (record: TestRecord) => void) {
   return {
     types, size, run, result, draft, setDraft, setSize,
     toggleType: (k: RsType) => setTypes((t) => ({ ...t, [k]: !t[k] })),
-    start() { if (selected.length) begin(rsGen(size, selected), 'rsset'); },
+    start() { if (!selected.length) return;
+      saved.save(types);
+      begin(rsGen(size, selected), 'rsset'); },
     check: () => setRun((s) => s && rsReducer(s, { type: 'check', answer: draft })),
     pass: () => setRun((s) => s && rsReducer(s, { type: 'check', answer: '', pass: true })),
     next() {
@@ -53,7 +57,9 @@ export function useRsSession(onSave: (record: TestRecord) => void) {
     /** Abandona el test en curso sin guardar nada. */
     discard: () => setRun(null),
     startWith(wanted: readonly string[], count: number) {
-      const known = (Object.keys(types) as RsType[]).filter((k) => wanted.includes(k));
+      // Manda lo que estaba marcado; el historial solo dice qué salió.
+      const marked = saved.last.current;
+      const known = (Object.keys(types) as RsType[]).filter((k) => (marked ? marked[k] : wanted.includes(k)));
       const use = known.length ? known : (Object.keys(types) as RsType[]);
       setTypes((t) => Object.fromEntries(Object.keys(t).map((k) => [k, use.includes(k as RsType)])) as Record<RsType, boolean>);
       setSize(count);

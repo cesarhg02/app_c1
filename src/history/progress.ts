@@ -95,9 +95,12 @@ export function share(part: number, total: number): number {
   return Math.min(99, Math.max(1, Math.round((part / total) * 100)));
 }
 
-/** Media de los 3 últimos tests terminados (menos si aún no hay 3); null si no hay ninguno. */
+/**
+ * Media de los 3 últimos tests terminados (menos si aún no hay 3); null si no hay ninguno.
+ * Los repasos no cuentan: solo traen lo fallado y bajarían la media sin que el nivel empeore.
+ */
 export function recentAverage(tests: readonly TestRecord[], kinds: readonly Kind[]): number | null {
-  const last = tests.filter((t) => kinds.includes(t.kind) && t.complete && t.done).slice(-3);
+  const last = tests.filter((t) => kinds.includes(t.kind) && t.complete && t.done && !t.scope.endsWith('review')).slice(-3);
   if (!last.length) return null;
   return Math.round(last.reduce((sum, t) => sum + pct(t), 0) / last.length);
 }
