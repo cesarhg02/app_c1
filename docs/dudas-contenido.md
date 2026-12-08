@@ -82,13 +82,15 @@ La corrección está en la PWA; `referencia/` no se toca.
 **Corrección: mejoras aprobadas por César el 2026-12-08** (en la PWA; `referencia/` no se toca):
 
 - Los números de las frases valen en letra o en cifra (*2 days ago*, *8 o'clock*, *100 years ago*).
-- *recently* vale también tras el primer auxiliar (*has recently been replaced*).
+- *recently* vale también en medio: *has recently been replaced* y *has been recently replaced*; en
+  *have something done*, *has recently had her car repaired*.
 - Con *the fish*, *the series* y *the whole class* valen el verbo en singular y en plural.
 
 **Siguen contando como fallo** (no aprobado o sin consultar):
 
 - Ortografía americana y sin guion: *organized*, *canceled*, *neighbors'*, *startup* (no aprobado).
-- *has been recently replaced* (solo se aprobó *has recently been replaced*).
+- *has had her car recently repaired*: *recently* entre la cosa y el participio, en *have something
+  done*. Es discutible; si lo das por bueno, se añade.
 - *the company's earning* (la contracción *'s* = *is* se confunde con el posesivo).
 
 **Acepta de más** (igual que el original): un *by…* añadido donde el modelo no lleva agente cuenta

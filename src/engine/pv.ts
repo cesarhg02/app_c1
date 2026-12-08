@@ -82,7 +82,8 @@ const digits = (s: string): string =>
     .replace(/\b(?:a|one) million\b/g, '1 million')
     .replace(/\bnineteenth\b/g, '19th')
     .replace(/\b(two|three|four|six|seven|eight|ten)\b/g, (w) => DIGITS[w]);
-// "recently" puede ir tras el primer auxiliar (has recently been replaced),
+// "recently" puede ir tras el primer auxiliar (has recently been replaced; en la pasiva
+// también tras "been": has been recently replaced),
 const mid = (vp: string): string => vp.replace(' ', ' recently ');
 // y estos sujetos admiten el verbo en singular y en plural.
 const BOTH_NUMBERS = ['the fish', 'the series', 'the whole class'];
@@ -291,7 +292,9 @@ export function createPvGen(rng: Rng = () => Math.random()) {
     const accepted = vps.flatMap((x) => {
       const lists = [[sg(x), sg(o[3] || ''), byAgent, sg(tm || '')]];
       if (!vague && tm) lists.push([sg(x), sg(o[3] || ''), sg(tm), sg(`by ${agent.a}`)]);
-      if (tm === 'recently') lists.push([sg(mid(x)), sg(o[3] || ''), byAgent]);
+      if (tm === 'recently') {
+        for (const y of [mid(x), x.replace(' been ', ' been recently ')]) lists.push([sg(y), sg(o[3] || ''), byAgent]);
+      }
       return lists;
     });
 

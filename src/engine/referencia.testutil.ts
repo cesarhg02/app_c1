@@ -56,7 +56,7 @@ const CORRECTIONS: [string, string, string, number][] = [
   [
     'pv.js',
     'acc:alt?expand(segs,alt):expand(segs),rules',
-    "acc:expand(...[vp,...(['the fish','the series','the whole class'].includes(o[0])?[T.ps(pn==='3s'?'3p':'3s',v,m)]:[])].flatMap(x=>{const l=[[sg(x),sg(o[3]||''),byA,sg(tm||'')]];if(!vague&&tm)l.push([sg(x),sg(o[3]||''),sg(tm),sg('by '+ag.a)]);if(tm==='recently')l.push([sg(x.replace(' ',' recently ')),sg(o[3]||''),byA]);return l})),rules",
+    "acc:expand(...[vp,...(['the fish','the series','the whole class'].includes(o[0])?[T.ps(pn==='3s'?'3p':'3s',v,m)]:[])].flatMap(x=>{const l=[[sg(x),sg(o[3]||''),byA,sg(tm||'')]];if(!vague&&tm)l.push([sg(x),sg(o[3]||''),sg(tm),sg('by '+ag.a)]);if(tm==='recently')for(const y of [x.replace(' ',' recently '),x.replace(' been ',' been recently ')])l.push([sg(y),sg(o[3]||''),byA]);return l})),rules",
     1,
   ],
   [

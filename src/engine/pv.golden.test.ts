@@ -118,6 +118,7 @@ function answers(item: PvItem, other: PvItem): string[] {
     m.replace(/\bare\b/, 'is'),
     m.replace(/\ba hundred\b/, '100').replace(/\ba million\b/, '1 million').replace(/\b19th\b/, 'nineteenth'),
     m.replace(/\bsix\b/g, '6').replace(/\bseven\b/g, '7').replace(/\bten\b/g, '10'),
+    m.replace(/recently/, '').replace(/been/, 'been recently'),
     `${m} by someone`,
     `${m} by people`,
     `${m} by them`,

@@ -91,6 +91,12 @@ describe('mejoras de corrección aprobadas', () => {
     }
   });
 
+  it('en la pasiva acepta recently también tras been', () => {
+    const item = find((x) => x.ty === 'b' && x.model.includes('recently'));
+    ok(item, item.model.replace(' recently', '').replace(' been ', ' been recently '));
+    ko(item, item.model.replace(' recently', '').replace(/^(\w+) been (\w+)/, '$1 been $2 been recently'));
+  });
+
   it.each(['The fish', 'The series', 'The whole class'])('acepta singular y plural con %s', (frame) => {
     const item = find((x) => x.frame === frame && /^(was|were|is|are|has|have) /.test(x.model));
     const other: Record<string, string> = { was: 'were', were: 'was', is: 'are', are: 'is', has: 'have', have: 'has' };
