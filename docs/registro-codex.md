@@ -29,3 +29,5 @@
 | 2026-12-07 | No / none / not: interfaz y conexión en la app | Revisada (`high`) | 1 | Ninguno |
 | 2026-12-07 | No / none / not: tres correcciones de contenido pedidas por César | Revisada (adversarial, `high`) | 1 | Ninguno. Aviso de cobertura sin test de interfaz (comprobado en navegador; un test pediría una dependencia nueva) |
 | 2026-12-08 | No / none / not: frases recombinadas para que tengan sentido | Revisada (`high`) | 1 | Ninguno: no ve frases sin sentido en las muestras |
+| 2026-12-08 | Passive: tests de corrector y reducer | Delegada (`high`) | — | Válida sin cambios |
+| 2026-12-08 | Passive: generador, corrector, puntuación y equivalencia | Revisada (adversarial, `high`) | 1 | Ningún bug. Descartado: `id` y `at` usan un solo `Date.now()` (el original, dos); sin efecto y como en los demás módulos |
