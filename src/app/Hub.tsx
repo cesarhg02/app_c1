@@ -3,9 +3,9 @@ import { COL } from '../modules/collocations/config';
 import type { Kind, TestRecord } from '../storage/types';
 
 /** Módulos que ya se pueden abrir. */
-export type Part = 'prep' | 'cl' | 'gm' | 'nn';
+export type Part = 'prep' | 'cl' | 'gm' | 'nn' | 'pv';
 
-const KINDS: Record<Part, Kind[]> = { prep: ['select', 'write'], cl: ['cl'], gm: ['gm'], nn: ['nn'] };
+const KINDS: Record<Part, Kind[]> = { prep: ['select', 'write'], cl: ['cl'], gm: ['gm'], nn: ['nn'], pv: ['pv'] };
 
 export function Hub({ tests, onOpen }: { tests: readonly TestRecord[]; onOpen: (part: Part) => void }) {
   const sections = [

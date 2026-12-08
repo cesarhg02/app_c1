@@ -31,3 +31,5 @@
 | 2026-12-08 | No / none / not: frases recombinadas para que tengan sentido | Revisada (`high`) | 1 | Ninguno: no ve frases sin sentido en las muestras |
 | 2026-12-08 | Passive: tests de corrector y reducer | Delegada (`high`) | — | Válida sin cambios |
 | 2026-12-08 | Passive: generador, corrector, puntuación y equivalencia | Revisada (adversarial, `high`) | 1 | Ningún bug. Descartado: `id` y `at` usan un solo `Date.now()` (el original, dos); sin efecto y como en los demás módulos |
+| 2026-12-08 | Passive: 5 componentes de interfaz | Delegada (`high`) | — | Válida; faltaba en la ayuda el párrafo del agente que sobra (añadido por Claude) |
+| 2026-12-08 | Passive: interfaz y conexión en la app | Revisada (`high`) | 1 | Ninguno |
