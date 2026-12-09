@@ -126,6 +126,17 @@ button{font:inherit;color:inherit}
 .exfoot{display:flex;flex-wrap:wrap;gap:10px;padding:8px 16px var(--lift)}
 .exfoot .btn{min-height:60px;font-size:18px;border-radius:16px}.exfoot .primary{flex:1}
 .exfoot .clpick{flex-basis:100%;margin:0}
+/* «Check» se transforma en el resultado: «Don't know» se encoge y el mismo botón crece y cambia de color. */
+.exfoot .btn{transition:transform .15s,background .25s,color .25s,border-color .25s}
+.exfoot .pass{max-width:200px;overflow:hidden;white-space:nowrap;transition:max-width .3s,padding .3s,margin .3s,opacity .2s,visibility .3s,transform .15s}
+.exfoot .pass.gone{max-width:0;padding:0;border-width:0;margin-right:-10px;opacity:0;visibility:hidden}
+.exfoot .result{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px}
+.exfoot .result.good{background:var(--hit);border-color:var(--hit);color:var(--surf);animation:pulse-wide .4s ease-out .15s}
+.exfoot .result.bad{background:var(--miss);border-color:var(--miss);color:var(--surf)}
+/* Pulso breve en la respuesta acertada */
+.opt.good,.fbox.good{animation:pulse .4s ease-out}
+@keyframes pulse{40%{transform:scale(1.08)}}
+@keyframes pulse-wide{40%{transform:scale(1.03)}}
 .exbody .frame{margin:14px 0 8px}
 .exbody .rsin{display:block;resize:none;background:var(--surf)}
 .exbody .rsd{margin:4px 0 2px}

@@ -85,3 +85,10 @@ Los textos (`src/app/legalTexts.ts`) los ha escrito Claude y no son asesoramient
 - El correo lleva como versión la de `package.json` (hoy 0.1.0, no se sube sola) y el día de la compilación.
 - El correo se escribe en el idioma de la interfaz; con la app en inglés te llegará en inglés.
 - Si no hay app de correo en el móvil, tocar el enlace no hace nada.
+
+## 2026-12-09 · Sesión autónoma E
+
+### «Check» se transforma en el resultado (punto 35)
+- Solo hay botón «Check» al escribir (pasiva, estilo indirecto y collocations escribiendo). Ahí el mismo botón se pone verde o rojo, dice «✓ Correct» o «✕ Incorrect» y a la derecha «Next →»; tocarlo pasa de frase, como antes.
+- El rótulo grande «CORRECT / INCORRECT» que salía encima de la corrección se ha quitado en esos tres casos, para no decir lo mismo dos veces. La corrección (tu respuesta, la buena, las reglas) sigue igual. Si César lo echa de menos, es volver a poner una línea en cada módulo.
+- En los ejercicios de elegir (¿qué verbo?, no / none / not) y en las tarjetas no hay «Check»: se quedan como estaban, con el pulso en la respuesta acertada.

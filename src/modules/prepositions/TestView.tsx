@@ -2,6 +2,7 @@
 // animaciones, temporizadores y el manejo del teclado del móvil.
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties } from 'react';
 import { ConfirmModal } from '../../app/ConfirmModal';
+import { animate } from '../../app/motion';
 import { fitViewport, useVisualViewport } from '../../app/useVisualViewport';
 import { OPTS } from '../../data/prepositions';
 import { CAT, cardById, slotsOf, type Card } from './cards';
@@ -9,9 +10,6 @@ import { FullPhrase, SoftText } from './CardText';
 import { currentCard, isOver, normalizeAnswer, PASS, testReducer, type TestState } from './testReducer';
 import { t, L } from '../../i18n';
 import { LEVEL, useBackLayer } from '../../app/useBackLayer';
-
-/** Duración de una animación, respetando «reducir movimiento». */
-const motion = (ms: number) => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : ms);
 
 interface Props {
   initial: TestState;
@@ -66,13 +64,14 @@ export function TestView({ initial, onFinish, onDiscard, onLater }: Props) {
 
   // Reparto de cada tarjeta.
   useLayoutEffect(() => {
-    const anim = cardEl.current?.animate(
+    const anim = animate(
+      cardEl.current,
       [
         { transform: 'translate(40px,-60px) rotate(9deg) scale(.92)', opacity: 0 },
         { transform: 'translate(-4px,4px) rotate(-1.2deg) scale(1.01)', opacity: 1, offset: 0.7 },
         { transform: 'none', opacity: 1 },
       ],
-      { duration: motion(480), easing: 'cubic-bezier(.2,.9,.3,1)' },
+      { duration: 480, easing: 'cubic-bezier(.2,.9,.3,1)' },
     );
     return () => anim?.cancel();
   }, [view.i]);
@@ -84,9 +83,10 @@ export function TestView({ initial, onFinish, onDiscard, onLater }: Props) {
       () => {
         setValue('');
         setFlipped(true);
-        cardEl.current?.animate(
+        animate(
+          cardEl.current,
           [{ transform: 'scale(1)' }, { transform: 'scale(1.05) translateY(-8px)' }, { transform: 'scale(1)' }],
-          { duration: motion(560), easing: 'ease-out' },
+          { duration: 560, easing: 'ease-out' },
         );
       },
       state.ok ? 120 : 220,
@@ -125,15 +125,7 @@ export function TestView({ initial, onFinish, onDiscard, onLater }: Props) {
     const ty = b.top + b.height / 2 - (a.top + a.height / 2);
     const scale = b.width / a.width;
     const r = (leaving.ok ? 1 : -1) * (14 + Math.random() * 10);
-    const anim = el.animate(
-      [
-        { transform: 'none' },
-        { transform: `translate(${tx * 0.45}px,${ty * 0.3 - 40}px) rotate(${r * 0.6}deg) scale(.7)`, offset: 0.45 },
-        { transform: `translate(${tx}px,${ty}px) rotate(${r}deg) scale(${scale})`, opacity: 0.2 },
-      ],
-      { duration: motion(520), easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' },
-    );
-    anim.onfinish = () => {
+    const land = () => {
       pile.classList.remove('bump');
       void pile.offsetWidth;
       pile.classList.add('bump');
@@ -142,6 +134,18 @@ export function TestView({ initial, onFinish, onDiscard, onLater }: Props) {
       setValue('');
       setBox('');
     };
+    const anim = animate(
+      el,
+      [
+        { transform: 'none' },
+        { transform: `translate(${tx * 0.45}px,${ty * 0.3 - 40}px) rotate(${r * 0.6}deg) scale(.7)`, offset: 0.45 },
+        { transform: `translate(${tx}px,${ty}px) rotate(${r}deg) scale(${scale})`, opacity: 0.2 },
+      ],
+      { duration: 520, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' },
+    );
+    // Con «reducir movimiento» no hay vuelo: la siguiente se reparte ya.
+    if (!anim) return land();
+    anim.onfinish = land;
     return () => {
       anim.onfinish = null;
       anim.cancel();

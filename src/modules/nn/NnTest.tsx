@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ExerciseScreen } from '../../app/ExerciseScreen';
 import { MODULES } from '../../app/modules';
+import { slideIn } from '../../app/motion';
 import { ReportLink } from '../../app/ReportLink';
 import { nnMistake } from '../../app/reportItems';
 import { RULES } from '../../data/nn';
@@ -17,7 +18,7 @@ export function NnTest({ state, onCheck, onNext, onStop, onDiscard, onLater }: {
   const item = state.items[state.i];
   useEffect(() => {
     if (!item) return;
-    card.current?.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,1.2,.4,1)' });
+    slideIn(card.current);
   }, [state.i]);
   useEffect(() => {
     if (!state.done) return;

@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { TYPES } from '../../data/rs';
 import { flushSync } from 'react-dom';
+import { CheckFooter } from '../../app/CheckFooter';
 import { ExerciseScreen } from '../../app/ExerciseScreen';
 import { markAnswer } from '../../app/markAnswer';
 import { MODULES } from '../../app/modules';
+import { slideIn } from '../../app/motion';
 import { ReportLink } from '../../app/ReportLink';
 import { rsMistake } from '../../app/reportItems';
 import { norm } from '../../engine/rs';
@@ -21,7 +23,7 @@ export function RsTest({ state, draft, onDraft, onCheck, onPass, onNext, onStop,
   const item = state.items[state.i];
   useEffect(() => {
     if (!item) return;
-    card.current?.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,1.2,.4,1)' });
+    slideIn(card.current);
     const timer = window.setTimeout(() => input.current?.focus({ preventScroll: true }), 40);
     return () => window.clearTimeout(timer);
   }, [state.i]);
@@ -51,9 +53,7 @@ export function RsTest({ state, draft, onDraft, onCheck, onPass, onNext, onStop,
   };
   const marked = state.done && !state.correct && state.ans ? markAnswer(state.ans, { frame: item.frame, acc: item.acc, norm, optionalThat: item.ty === 's' }) : null;
   return <ExerciseScreen color="var(--rs)" ok={state.ok} ko={state.ko} answered={answered(state)} total={total} index={state.i} done={state.done} correct={state.correct} hasDraft={!state.done && !!draft.trim()} onStop={onStop} onDiscard={onDiscard} onLater={onLater}
-    footer={state.done
-      ? <button ref={next} className="btn primary" onClick={goNext}>{state.i + 1 < total ? L("Next", "Siguiente") : L("See result", "Ver resultado")}</button>
-      : <><button className="btn" onClick={onPass}>{L("Don't know", "No lo sé")}</button><button className="btn primary" onClick={check}>{L("Check", "Comprobar")}</button></>}>
+    footer={<CheckFooter ref={next} done={state.done} correct={state.correct} last={state.i + 1 >= total} onPass={onPass} onCheck={check} onNext={goNext} />}>
     <div ref={card}>
       <div className="panel rscard">
         <div className="kind"><span>{rsType(item.ty, TYPES[item.ty])[0]}</span></div>
@@ -62,7 +62,6 @@ export function RsTest({ state, draft, onDraft, onCheck, onPass, onNext, onStop,
       <div className="frame" lang="en">{item.frame}{item.ty === 's' && <> <i>(that)</i></>} …</div>
       {!state.done && <textarea ref={input} className="rsin" rows={3} enterKeyHint="done" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} lang="en" aria-label={L("Your reported sentence", "Tu frase")} placeholder={L("Type the rest of the sentence", "Escribe el resto de la frase")} value={draft} onChange={(event) => onDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); check(); } }} />}
       {state.done && <div className={`fb ${state.correct ? 'ok' : 'ko'}`}>
-        <div className={`verdict ${state.correct ? 'ok' : 'ko'}`}>{state.correct ? L("CORRECT", "CORRECTO") : L("INCORRECT", "INCORRECTO")}</div>
         {!state.correct && <>
           <p className="lbl">{t(marked ? 'youWrote' : 'noAnswer')}</p>
           {marked && <p className="yours" lang="en">{marked.map((word, index) => <span key={index}>{index > 0 ? ' ' : ''}{word.wrong ? <s>{word.t}</s> : word.t}</span>)}</p>}

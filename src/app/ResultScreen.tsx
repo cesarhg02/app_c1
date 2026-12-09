@@ -5,6 +5,7 @@ import { fmtTime, pct } from '../history/stats';
 import { t, L } from '../i18n';
 import type { TestRecord } from '../storage/types';
 import { BottomBar } from './BottomBar';
+import { reducedMotion } from './motion';
 
 const FIRST = 2;
 
@@ -18,9 +19,11 @@ export function ResultScreen({ label, record, color, mistakes, onRetry, onHome }
   onHome: () => void;
 }) {
   const score = pct(record);
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useState(() => (reducedMotion() ? score : 0));
   const [all, setAll] = useState(false);
   useEffect(() => {
+    // Con «reducir movimiento» la nota sale ya, sin contar desde cero.
+    if (reducedMotion()) return setShown(score);
     let frame = 0;
     const start = performance.now();
     const tick = (now: number) => {
