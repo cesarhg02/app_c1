@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties } from 'react';
 import { ConfirmModal } from '../../app/ConfirmModal';
 import { animate } from '../../app/motion';
+import { useAnswerVibration } from '../../app/vibration';
 import { fitViewport, useVisualViewport } from '../../app/useVisualViewport';
 import { OPTS } from '../../data/prepositions';
 import { CAT, cardById, slotsOf, type Card } from './cards';
@@ -49,6 +50,7 @@ export function TestView({ initial, onFinish, onDiscard, onLater }: Props) {
   modalOpen.current = modal;
 
   useVisualViewport();
+  useAnswerVibration(state.done, state.ok);
 
   const focusInput = () => input.current?.focus({ preventScroll: true });
 

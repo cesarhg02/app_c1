@@ -1,4 +1,4 @@
-// Ajustes: idioma, tema, copia de seguridad, instalación, textos legales y borrar los datos.
+// Ajustes: idioma, tema, vibración, copia de seguridad, instalación, textos legales y borrar los datos.
 import { useRef, useState } from 'react';
 import { t, type TextKey, LANGS, type Lang } from '../i18n';
 import { storage, type ImportResult } from '../storage';
@@ -7,6 +7,7 @@ import { InstallPanel } from './InstallGuide';
 import type { LegalPage } from './legalTexts';
 import { saveBackup } from './saveBackup';
 import { THEMES, type Theme } from './theme';
+import { VibrationSetting } from './VibrationSetting';
 
 /** Cada idioma se llama a sí mismo. */
 const LANG_NAME: Record<Lang, string> = { en: 'English', es: 'Español' };
@@ -59,6 +60,7 @@ export function Settings({ theme, onTheme, lang, onLang, lastBackup, onBackedUp,
           {THEMES.map((value) => <button key={value} type="button" data-theme-option={value} aria-pressed={theme === value} onClick={() => onTheme(value)}>{t(THEME_LABEL[value])}</button>)}
         </div>
       </div>
+      <VibrationSetting />
       <div className="panel section">
         <h2>{t('backup')}</h2>
         <p className="note">{t('backupWhy')}</p>

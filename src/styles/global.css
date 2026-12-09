@@ -342,6 +342,13 @@ header{margin-bottom:12px}
 .langs button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .langs button[aria-pressed=true]::before{content:"✓ ";content:"✓ " / ""}
 .firstcard .steps{margin:0;gap:16px}
+/* interruptor de Ajustes: toda la fila se toca */
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0;border:0;background:none;text-align:left;font:700 22px "Familjen Grotesk",system-ui,sans-serif;cursor:pointer}
+.switch i{flex:none;position:relative;width:56px;height:32px;border-radius:99px;border:2px solid var(--edge);transition:background .2s,border-color .2s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--edge);transition:transform .2s,background .2s}
+.switch[aria-checked=true] i{background:var(--ink);border-color:var(--ink)}
+.switch[aria-checked=true] i::after{background:var(--bg);transform:translateX(24px)}
+#vibrationWhy{margin:4px 0 0}
 /* borrar datos y textos legales */
 .btn.danger{color:var(--miss);border-color:var(--miss)}
 .legal .note{margin:0}

@@ -26,6 +26,7 @@ import { Review, ROUND } from './Review';
 import { Settings } from './Settings';
 import { useSavedSelection } from './useSavedSelection';
 import { applyTheme, asTheme, type Theme } from './theme';
+import { asVibration, setVibration, VIBRATION_PREF } from './vibration';
 import { SCOPE_LABEL, KIND_LABEL } from '../history/stats';
 import { t, L, asLang, setLang, type Lang } from '../i18n';
 import { useRegisterSW } from 'virtual:pwa-register/react';
@@ -142,6 +143,7 @@ export function App() {
     loadTheme();
     loadLang();
     loadBackupDate();
+    void storage.getPref(VIBRATION_PREF).then((value) => setVibration(asVibration(value)));
     void storage.getPref(INSTALL_PREF).then((value) => setInstallDismissed(parseDismissed(value)));
     void storage.getPref('prep-mode').then((m) => {
       if (m === 'write') setMode('write');

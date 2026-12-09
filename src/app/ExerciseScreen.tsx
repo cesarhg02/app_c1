@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ConfirmModal } from './ConfirmModal';
 import { useVisualViewport } from './useVisualViewport';
+import { useAnswerVibration } from './vibration';
 import { LEVEL, useBackLayer } from './useBackLayer';
 import { t, L } from '../i18n';
 
@@ -37,6 +38,7 @@ export function ExerciseScreen({ color, ok, ko, answered, total, index, done, co
   const [modal, setModal] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   useVisualViewport();
+  useAnswerVibration(done, correct);
   const close = () => (answered || hasDraft ? setModal(true) : onStop());
   useBackLayer(LEVEL.exercise, close);
 

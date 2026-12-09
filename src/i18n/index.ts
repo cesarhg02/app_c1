@@ -67,6 +67,8 @@ const TEXTS = {
   themeSystem: { en: 'Like the phone', es: 'Como el móvil' },
   themeLight: { en: 'Light', es: 'Claro' },
   themeDark: { en: 'Dark', es: 'Oscuro' },
+  vibration: { en: 'Vibration', es: 'Vibración' },
+  vibrationWhy: { en: 'A short buzz when you are right, two when you are wrong.', es: 'Un toque corto al acertar y dos al fallar.' },
   backup: { en: 'Backup copy', es: 'Copia de seguridad' },
   backupWhy: { en: 'Your progress lives only on this device. Save a copy from time to time and keep it somewhere else; restoring it adds what is missing and deletes nothing.', es: 'Tu progreso está solo en este dispositivo. Guarda una copia de vez en cuando en otro sitio; al restaurarla se añade lo que falte y no se borra nada.' },
   saveCopy: { en: 'Save a copy', es: 'Guardar copia' },

@@ -92,3 +92,9 @@ Los textos (`src/app/legalTexts.ts`) los ha escrito Claude y no son asesoramient
 - Solo hay botón «Check» al escribir (pasiva, estilo indirecto y collocations escribiendo). Ahí el mismo botón se pone verde o rojo, dice «✓ Correct» o «✕ Incorrect» y a la derecha «Next →»; tocarlo pasa de frase, como antes.
 - El rótulo grande «CORRECT / INCORRECT» que salía encima de la corrección se ha quitado en esos tres casos, para no decir lo mismo dos veces. La corrección (tu respuesta, la buena, las reglas) sigue igual. Si César lo echa de menos, es volver a poner una línea en cada módulo.
 - En los ejercicios de elegir (¿qué verbo?, no / none / not) y en las tarjetas no hay «Check»: se quedan como estaban, con el pulso en la respuesta acertada.
+
+### Vibración (punto 22)
+- El interruptor solo aparece donde el navegador puede vibrar. **En el iPhone no sale** (Safari no deja vibrar a las webs). En un ordenador con Chrome o Edge puede salir aunque no haya nada que vibre. Si César prefiere verlo siempre, desactivado y con una explicación, es un cambio pequeño.
+- Vibra una vez por respuesta corregida. En las tarjetas de dos huecos, al completar la tarjeta (o al fallar), no en el primer hueco acertado.
+- El ajuste no viaja en la copia de seguridad.
+- Al empaquetar para las tiendas, la vibración del iPhone se puede añadir en `src/app/vibration.ts` con el componente nativo (`@capacitor/haptics`, dependencia nueva).
