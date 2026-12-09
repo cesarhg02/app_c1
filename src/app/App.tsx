@@ -16,6 +16,7 @@ import type { HelpKey } from './ExerciseHelp';
 import { LoadError, Loading } from './Loading';
 import { HelpModal } from './HelpModal';
 import { BRAND } from './brand';
+import { consumeStartTab } from './startTab';
 import { TabBar, type Tab } from './TabBar';
 import { LEVEL, useBackLayer } from './useBackLayer';
 import { lastPractice } from '../history/lastPractice';
@@ -50,10 +51,13 @@ type View =
   | { name: 'done'; record: TestRecord };
 
 
+// Pestaña de los accesos directos del manifest (?tab=review). Se lee una sola vez al cargar el módulo.
+const START_TAB = typeof window === 'undefined' ? null : consumeStartTab(window.location, window.history);
+
 let updateTimer: ReturnType<typeof setInterval> | undefined;
 
 export function App() {
-  const [view, setView] = useState<View>({ name: 'hub' });
+  const [view, setView] = useState<View>({ name: START_TAB ?? 'hub' } as View);
   const [tests, setTests] = useState<TestRecord[]>([]);
   const [saved, setSaved] = useState(true);
   const [lang, setLangState] = useState<Lang>('en');

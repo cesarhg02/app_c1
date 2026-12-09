@@ -18,4 +18,11 @@ describe('nombre de la app', () => {
     expect(html).toContain('<title>%BRAND_NAME%</title>');
     expect(html).not.toContain(BRAND.name);
   });
+
+  it('el color del manifest es el fondo del tema claro, el mismo de la CSS y de la meta theme-color', () => {
+    const css = readFileSync('src/styles/global.css', 'utf8');
+    expect(css).toContain(`--bg:light-dark(${BRAND.themeColor},`);
+    const html = readFileSync('index.html', 'utf8');
+    expect(html).toContain(`<meta name="theme-color" content="${BRAND.themeColor}" media="(prefers-color-scheme: light)" />`);
+  });
 });

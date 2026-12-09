@@ -8,4 +8,6 @@ export const BRAND = {
   shortName: 'C1 practice',
   /** Frase para el manifest y para buscadores / WhatsApp. */
   description: 'Grammar and vocabulary',
+  /** Color de la barra y de la pantalla de arranque al instalar: el fondo del tema claro (--bg en global.css). */
+  themeColor: '#f2f0eb',
 } as const;
