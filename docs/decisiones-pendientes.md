@@ -29,3 +29,19 @@ El archivo `.github/dependabot.yml` solo cubre las actualizaciones semanales. Fa
 - Reglas elegidas: 14 días **o** 20 tests desde la última copia, y solo si hay al menos un test nuevo desde entonces (si no hay nada nuevo, no hay nada que proteger). Sin ninguna copia, los días se cuentan desde el primer test.
 - El aviso sale solo en Progress; en Ajustes se ve la fecha de la última copia. No hay botón para silenciarlo: desaparece al guardar la copia.
 - Un test iniciado antes de guardar la copia y terminado después no cuenta como nuevo (el historial solo guarda la hora de inicio). Efecto: a lo sumo, un recordatorio algo más tarde.
+
+## 2026-12-09 · Sesión autónoma B
+
+### Página 404: el enlace a la portada (punto 31)
+- **Qué se ha hecho:** el botón de `public/404.html` apunta a `./`, relativo a donde se sirva la página.
+- **Límite:** desde una dirección muy anidada (`/a/b/c`) `./` lleva a `/a/b/`, no a la raíz de la app. Para una dirección de un solo nivel (`/app/no-existe`) funciona. Con dominio propio en la raíz se puede poner `/` y desde cualquier profundidad llevará a la portada; hasta entonces no se conoce la base.
+- **Qué no se ha hecho:** adivinar la base con JavaScript.
+
+### Nombre en la cabecera de la portada, en español
+- La cabecera de la portada en español decía «Inglés C1» y ahora, igual que en inglés, muestra el nombre de marca de `brand.ts` («C1 English practice»), para que cambiar de nombre sea de verdad una sola línea. Si César prefiere un nombre distinto en cada idioma, hay que añadir un campo a `brand.ts`.
+
+### Colores del manifest
+- `theme_color` y `background_color` son los del tema claro (`#f2f0eb`), como pide el plan. El icono es oscuro (`#121418`); en Android el arranque con la app instalada se verá con fondo claro y, ya cargada, la barra sigue al tema del móvil (las metas de `index.html` no han cambiado).
+
+### Descripción larga para buscadores
+- Texto nuevo de interfaz en `brand.ts` (`summary`): «Practice for the Cambridge C1 English exam: dependent prepositions, collocations, passive voice, reported speech and more. Works offline.» Está en inglés, sin prometer nada de precio. César puede cambiarlo.

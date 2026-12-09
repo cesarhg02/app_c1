@@ -31,3 +31,35 @@ No se ha podido probar en un navegador real: todo lo siguiente está comprobado 
 - Decidir si se divide también el motor y los bancos de frases (unos 100 kB más): requiere separar datos de portada y de ejercicio y pruebas nuevas.
 - Revisar y confirmar las decisiones conservadoras de `docs/decisiones-pendientes.md` (aviso que espera a ejercicios a medias, reglas del recordatorio).
 - Fusionar la rama a `master` (lo que dispara el despliegue) queda en manos de César.
+
+## B · 2026-12-09 (rama `lanzamiento/autonomo`, sin push ni cambios en `master`)
+
+### Qué se ha hecho
+1. **Nombre en un solo sitio.** `src/app/brand.ts` guarda nombre, nombre corto, descripción, descripción larga (`summary`) y color del tema. Lo leen el manifest y las etiquetas de `index.html` (vía `vite.config.ts`) y la cabecera de la portada. Sigue siendo «C1 English practice»; el día que haya nombre se cambia ahí y se vuelve a ejecutar `node scripts/make-og-image.mjs`. Un cambio visible: en español, la cabecera de la portada decía «Inglés C1» y ahora dice el nombre de marca (un nombre propio no se traduce).
+2. **Punto 5 · manifest.** `id`, `categories: ["education"]`, `orientation: portrait`, `theme_color` y `background_color` iguales al fondo del tema claro (`#f2f0eb`, como pedía el plan), y dos accesos directos (**Practise** y **Review**) al mantener pulsado el icono. La app no tenía URL por pestaña, así que se añadió el parámetro `?tab=practise|review|progress` (`src/app/startTab.ts`): se lee una sola vez al cargar y se quita de la barra de direcciones. Con tests.
+3. **Punto 31 · `public/404.html`.** Mismo aspecto básico (colores claro/oscuro de `global.css`), en inglés y español, con botón a la portada (`./`). Sin recursos por ruta: se sirve desde cualquier dirección. El service worker no la guarda (`globIgnores`); las direcciones desconocidas caen en `index.html` como antes.
+4. **Punto 32 · compartir y buscadores.** `description`, `og:type`, `og:title`, `og:description`, `og:image` (`./og-image.png`, relativa, con tamaño y texto alternativo) y `twitter:card=summary_large_image`. La imagen de **1200 × 630** (tarjetas del icono + nombre + descripción, con texto de verdad) la genera `scripts/make-og-image.mjs` sin dependencias, con una fuente de trazos propia (mayúsculas, números y `. , -`). Si el nombre lleva una letra que no tiene, falla con un mensaje claro. No entra en el precache.
+
+### Commits (rama `lanzamiento/autonomo`)
+- `c53573b` Nombre de la app en un solo sitio
+- `494d323` Punto 5: manifest completo y accesos directos
+- `2b92053` Punto 31: página 404
+- `a85f3cb` Punto 32: meta, Open Graph, twitter:card e imagen
+
+Tests: 33 archivos, 258 pruebas en verde (`npx vitest run --dir src`); `npm run build` correcto (precache sigue en 33 entradas). Revisión de Codex (`high`) en las tareas 2, 3 y 4 en `docs/registro-codex.md`: ningún bug en la lógica; 1 corregido en el script de la imagen.
+
+**Aviso sobre cómo ejecutar los tests:** `npx vitest run` a secas (y `vitest run src`) recoge también los tests de `.claude/worktrees/*` (unos 10 archivos duplicados de las copias de trabajo). Tarda más de 10 minutos y las pruebas «golden» de pv/rs/col superan su límite de tiempo por la carga: no es un fallo real. Usa `npx vitest run --dir src` (unos 100 s).
+
+### Lo que César debe probar
+Nada de esto se ha podido probar en un móvil real:
+1. **Accesos directos (Android, Chrome).** Reinstala la app (o espera a que se actualice) y mantén pulsado el icono: deben salir «Practise» y «Review», y abrir su pestaña. En iPhone no hay accesos directos del manifest.
+2. **Parámetro de arranque.** Abre `…/?tab=review` en el navegador: debe abrir Review y la barra de direcciones debe quedar sin el parámetro. Con un valor raro (`?tab=xyz`) abre Practise como siempre. Prueba que «atrás» sigue funcionando igual.
+3. **404.** Abre una dirección que no exista (`…/no-existe`): debe verse la página con el botón a la portada.
+4. **Compartir.** Pega el enlace en WhatsApp. Ojo: con `og:image` relativa, WhatsApp, Facebook y X **no** mostrarán la imagen hasta que haya dominio (piden una dirección absoluta). Es lo esperado hoy.
+5. **Imagen.** Mira `public/og-image.png`: texto legible, tarjetas bien colocadas.
+
+### Pendiente
+- **Capturas del manifest (`screenshots`).** Necesitan capturas reales del móvil o una dependencia para sacarlas (p. ej. un navegador automatizado), y las dos cosas están fuera de esta sesión. Sin ellas, Chrome muestra el cuadro de instalación sencillo en vez del enriquecido.
+- **Con dominio:** poner `og:image` (y `og:url`) con URL absoluta; crear `sitemap.xml` y `robots.txt` con la dirección real; dar de alta el sitio en Google Search Console (punto 32 del plan).
+- **Con nombre definitivo:** cambiar `src/app/brand.ts`, ejecutar `node scripts/make-og-image.mjs`, y revisar `lang`, el icono y las capturas.
+- Fusionar la rama a `master` (lo que dispara el despliegue) queda en manos de César.
