@@ -359,6 +359,11 @@ header{margin-bottom:12px}
 .streak{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;margin:0 2px 10px;font-size:14px;color:var(--mute)}
 .streak b{color:var(--ink)}
 .streakbox{margin-bottom:18px}.streakbox .summary{margin-bottom:6px}.streakbox .note{margin:0 2px}
+.cheer{display:flex;align-items:center;gap:18px;margin-bottom:10px;padding:10px 18px;background:var(--surf);border:2px solid var(--a);border-radius:16px;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.cheer .fan{scale:1.4}
+.cheer .fan i{animation:fan .6s cubic-bezier(.3,1.6,.5,1) .25s backwards}
+@keyframes fan{from{left:8px;transform:none}}
+.cheer p{margin:0}.cheer b{display:block;font:700 19px "Familjen Grotesk",system-ui,sans-serif}.cheer span{font-size:14px;color:var(--mute)}
 /* borrar datos y textos legales */
 .btn.danger{color:var(--miss);border-color:var(--miss)}
 .legal .note{margin:0}

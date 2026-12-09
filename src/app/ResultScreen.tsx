@@ -6,6 +6,7 @@ import { t, L } from '../i18n';
 import type { TestRecord } from '../storage/types';
 import { BottomBar } from './BottomBar';
 import { reducedMotion } from './motion';
+import { StreakCheer } from './StreakCheer';
 
 const FIRST = 2;
 
@@ -37,6 +38,7 @@ export function ResultScreen({ label, record, color, mistakes, onRetry, onHome }
 
   return (
     <section id="vDone" className="view" style={color ? ({ '--rs': color } as CSSProperties) : undefined}>
+      <StreakCheer record={record} />
       <div className="panel">
         <p className="lbl" id="doneLbl">{label}</p>
         <div className="score" id="dScore">{shown}%</div>

@@ -40,6 +40,7 @@ import { INSTALL_PREF, parseDismissed } from './install';
 import { InstallCard } from './InstallGuide';
 import { FirstUse } from './FirstUseScreens';
 import type { LegalPage } from './legalTexts';
+import { TestsContext } from './testsContext';
 import { markFirstUseDone, needsFirstUse } from './firstUse';
 
 type View =
@@ -301,7 +302,7 @@ export function App() {
   const title = tab ? (tab === 'hub' ? BRAND.name : t(tab === 'review' ? 'tabReview' : 'tabProgress')) : view.name === 'list' ? L("Word list", "Lista de palabras") : view.name === 'settings' ? t('settings') : legal ? t(legal) : MODULES[part!].title;
 
   return (
-    <>
+    <TestsContext value={tests}>
       <div className={tab ? 'wrap tabbed' : 'wrap'}>
         <header>
           {!tab && <button className="x" type="button" id="back" aria-label={t('back')} onClick={up}>‹</button>}
@@ -368,6 +369,6 @@ export function App() {
           <LoadError><Suspense fallback={<Loading />}><ExerciseHelp help={help} /></Suspense></LoadError>
         </HelpModal>
       )}
-    </>
+    </TestsContext>
   );
 }
