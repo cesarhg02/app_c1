@@ -35,6 +35,8 @@ import { BackupReminder } from './BackupReminder';
 import { backupDue, parseBackupDate } from './backupRule';
 import { LAST_BACKUP_PREF } from './saveBackup';
 import { PERSIST_PREF, requestPersistence } from '../storage/persist';
+import { INSTALL_PREF, parseDismissed } from './install';
+import { InstallCard } from './InstallGuide';
 
 type View =
   | { name: 'hub' }
@@ -67,6 +69,8 @@ export function App() {
   const [size, setSize] = useState(0);
   const [theme, setTheme] = useState<Theme>('system');
   const [lastBackup, setLastBackup] = useState<number | null>(null);
+  // Cuándo se cerró la tarjeta de instalar; undefined mientras no se ha leído, para que no parpadee.
+  const [installDismissed, setInstallDismissed] = useState<number | null | undefined>(undefined);
   // Test de tarjetas dejado a medias; como los de frases, se conserva mientras la app siga abierta.
   const [paused, setPaused] = useState<TestState | null>(null);
   const savedCats = useSavedSelection<Cat>('prep-cats', ['v', 'n', 'a'], setSel);
@@ -130,6 +134,7 @@ export function App() {
     loadTheme();
     loadLang();
     loadBackupDate();
+    void storage.getPref(INSTALL_PREF).then((value) => setInstallDismissed(parseDismissed(value)));
     void storage.getPref('prep-mode').then((m) => {
       if (m === 'write') setMode('write');
     });
@@ -140,6 +145,12 @@ export function App() {
   }, [view.name]);
 
   const go = (name: Tab | 'prep' | 'list' | 'settings') => setView({ name } as View);
+
+  const dismissInstall = () => {
+    const now = Date.now();
+    setInstallDismissed(now);
+    void storage.setPref(INSTALL_PREF, String(now));
+  };
 
   const changeMode = (m: Mode) => {
     setMode(m);
@@ -275,6 +286,7 @@ export function App() {
         </header>
         {updateReady && <UpdateNotice onUpdate={() => void updateServiceWorker(true)} />}
         <LoadError><Suspense fallback={<Loading />}>
+        {view.name === 'hub' && installDismissed !== undefined && <InstallCard dismissedAt={installDismissed} hasHistory={tests.length > 0} onDismiss={dismissInstall} />}
         {view.name === 'hub' && <Hub tests={tests} shortcuts={[...running, ...again()]} pending={queue.reduce((n, q) => n + q.items.length, 0)} onOpen={open} onReview={() => go('review')} />}
         {view.name === 'review' && <Review queue={queue} busy={running.map((r) => r.part)} onReview={startReview} onResume={show} />}
         {view.name === 'col' && <ColView session={sessions[view.id]} tests={tests} onHelp={() => setHelp(view.id)} onLater={leave} />}
@@ -314,7 +326,7 @@ export function App() {
           loadTheme();
           loadLang();
           loadBackupDate();
-        }} lastBackup={lastBackup} onBackedUp={loadBackupDate} />}
+        }} lastBackup={lastBackup} onBackedUp={loadBackupDate} hasHistory={tests.length > 0} />}
         {view.name === 'history' && <BackupReminder due={backupDue(tests.map((test) => test.at), lastBackup, Date.now())} onSaved={loadBackupDate} />}
         {view.name === 'history' && (
           <History tests={tests} kind={historyKind ?? tests[tests.length - 1]?.kind ?? mode} onKind={setHistoryKind} note={saved ? L("History saved in this browser only.", "El historial se guarda solo en este navegador.") : L("Could not save on this device; recent results are kept only while the app stays open.", "No se ha podido guardar en este dispositivo; los últimos resultados se conservan solo mientras la app siga abierta.")} />

@@ -1,9 +1,10 @@
 // Guardar la copia de seguridad: menú «Compartir» en iPhone/iPad, descarga en el resto.
 // Al terminar apunta la fecha como preferencia «last-backup» (no es historial).
 import { storage } from '../storage';
+import { isIos } from './install';
 
 /** En iPhone y iPad, una app instalada puede no guardar descargas: se usa el menú «Compartir». */
-const isApple = (): boolean => /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const isApple = (): boolean => isIos(navigator.userAgent, navigator.maxTouchPoints);
 
 export type SaveOutcome = 'shared' | 'downloaded' | 'cancelled';
 

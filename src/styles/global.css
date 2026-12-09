@@ -310,3 +310,13 @@ header{margin-bottom:12px}
 
 .notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:6px 6px 6px 16px;background:var(--surf);border:1px solid var(--line);border-radius:14px;font-size:14px;color:var(--mute)}.notice .btn{min-height:40px;padding:0 16px;font-size:14px}
 .loading{display:flex;flex-direction:column;align-items:center;gap:16px;padding:64px 24px;text-align:center;color:var(--mute)}
+/* guía de instalación: una carta con otra asomando debajo */
+.install{position:relative;background:var(--surf);border:1px solid var(--edge);border-radius:18px;padding:14px 16px;margin-bottom:18px;box-shadow:0 6px 0 var(--line)}
+.install h2{font-size:18px;margin:0;padding-right:44px;min-height:32px}
+.install p{margin:4px 0 0;font-size:14px}
+.install .btn{width:100%;margin-top:10px}
+.install .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:24px}
+.steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.steps li{display:flex;align-items:center;gap:12px;font-size:15px}
+.steps svg{flex:none;width:36px;height:36px;padding:7px;border:1px solid var(--line);border-radius:10px;background:var(--bg);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#installPanel .row .btn{flex:1}

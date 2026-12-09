@@ -1,7 +1,8 @@
-// Ajustes: tema y copia de seguridad.
+// Ajustes: idioma, tema, copia de seguridad e instalación.
 import { useRef, useState } from 'react';
 import { t, type TextKey, LANGS, type Lang } from '../i18n';
 import { storage, type ImportResult } from '../storage';
+import { InstallPanel } from './InstallGuide';
 import { saveBackup } from './saveBackup';
 import { THEMES, type Theme } from './theme';
 
@@ -10,7 +11,7 @@ const LANG_NAME: Record<Lang, string> = { en: 'English', es: 'Español' };
 
 const THEME_LABEL: Record<Theme, TextKey> = { system: 'themeSystem', light: 'themeLight', dark: 'themeDark' };
 
-export function Settings({ theme, onTheme, lang, onLang, lastBackup, onBackedUp, onRestored }: { theme: Theme; onTheme: (theme: Theme) => void; lang: Lang; onLang: (lang: Lang) => void; lastBackup: number | null; onBackedUp: () => void; onRestored: () => void }) {
+export function Settings({ theme, onTheme, lang, onLang, lastBackup, onBackedUp, onRestored, hasHistory }: { theme: Theme; onTheme: (theme: Theme) => void; lang: Lang; onLang: (lang: Lang) => void; lastBackup: number | null; onBackedUp: () => void; onRestored: () => void; hasHistory: boolean }) {
   const file = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState('');
 
@@ -77,6 +78,7 @@ export function Settings({ theme, onTheme, lang, onLang, lastBackup, onBackedUp,
         />
         <p className="note" role="status">{message}</p>
       </div>
+      <InstallPanel hasHistory={hasHistory} />
     </section>
   );
 }

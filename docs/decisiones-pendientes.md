@@ -45,3 +45,13 @@ El archivo `.github/dependabot.yml` solo cubre las actualizaciones semanales. Fa
 
 ### Descripción larga para buscadores
 - Texto nuevo de interfaz en `brand.ts` (`summary`): «Practice for the Cambridge C1 English exam: dependent prepositions, collocations, passive voice, reported speech and more. Works offline.» Está en inglés, sin prometer nada de precio. César puede cambiarlo.
+
+## 2026-12-09 · Sesión autónoma C
+
+### Cuándo sale la tarjeta de instalar (punto 6)
+- Sale solo si hay algo concreto que ofrecer: botón «Install» (Chrome, Edge, Samsung Internet), pasos en Safari de iPhone/iPad o «ábrela en Safari» en otros navegadores de iOS.
+- En Android u ordenador, si el navegador no manda la señal de instalación, no sale tarjeta (la entrada de Ajustes explica el menú del navegador). Motivo: Chrome tampoco manda la señal cuando la app ya está instalada, y se insistiría a quien ya la tiene. Consecuencia: en Firefox para Android no hay tarjeta.
+- Decir que no en la ventana de instalar del navegador cuenta como cerrar la tarjeta (30 días).
+- Si ya hay tests guardados en iPhone, la guía avisa de que la app instalada puede empezar vacía y de que conviene guardar antes una copia. Texto nuevo: falta comprobarlo en un iPhone real.
+- Desde iOS 16.4 otros navegadores (Chrome, Edge) también permiten añadir a la pantalla de inicio. Se ha seguido el encargo («ábrela en Safari»); se puede cambiar.
+- Para cuando se empaquete para las tiendas (Capacitor): dentro de la app nativa habrá que dar por instalada la app en `src/app/install.ts`, o saldría la tarjeta.
