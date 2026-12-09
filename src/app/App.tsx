@@ -36,6 +36,9 @@ import { useSavedSelection } from './useSavedSelection';
 import { applyTheme, asTheme, type Theme } from './theme';
 import { SCOPE_LABEL, KIND_LABEL } from '../history/stats';
 import { t, L, asLang, setLang, type Lang } from '../i18n';
+import { useRegisterSW } from 'virtual:pwa-register/react';
+import { showUpdateNotice, UPDATE_CHECK_MS } from './updateRule';
+import { UpdateNotice } from './UpdateNotice';
 
 type View =
   | { name: 'hub' }
@@ -51,6 +54,8 @@ type View =
   | { name: 'test'; test: TestState }
   | { name: 'done'; record: TestRecord };
 
+
+let updateTimer: ReturnType<typeof setInterval> | undefined;
 
 export function App() {
   const [view, setView] = useState<View>({ name: 'hub' });
@@ -81,6 +86,23 @@ export function App() {
   const nn = useNnSession(saveRecord);
   const pv = usePvSession(saveRecord);
   const rs = useRsSession(saveRecord);
+
+  // Versión nueva: el aviso espera a que no haya ningún ejercicio sin terminar (ver updateRule.ts).
+  const {
+    needRefresh: [needRefresh],
+    updateServiceWorker,
+  } = useRegisterSW({
+    onRegisteredSW(_url, registration) {
+      // Solo una comprobación periódica, aunque el registro se repita.
+      clearInterval(updateTimer);
+      if (registration) updateTimer = setInterval(() => void registration.update(), UPDATE_CHECK_MS);
+    },
+  });
+  const updateReady = showUpdateNotice(needRefresh, {
+    cardsOnScreen: view.name === 'test',
+    cardsPaused: paused !== null,
+    sentenceRuns: [sessions.cl.run, sessions.gm.run, nn.run, pv.run, rs.run].map((run) => run != null),
+  });
 
   const loadTheme = () => {
     void storage.getPref('theme').then((value) => {
@@ -241,6 +263,7 @@ export function App() {
             </button>
           )}
         </header>
+        {updateReady && <UpdateNotice onUpdate={() => void updateServiceWorker(true)} />}
         {view.name === 'hub' && <Hub tests={tests} shortcuts={[...running, ...again()]} pending={queue.reduce((n, q) => n + q.items.length, 0)} onOpen={open} onReview={() => go('review')} />}
         {view.name === 'review' && <Review queue={queue} busy={running.map((r) => r.part)} onReview={startReview} onResume={show} />}
         {view.name === 'col' && <ColView session={sessions[view.id]} tests={tests} onHelp={() => setHelp(view.id)} onLater={leave} />}

@@ -20,6 +20,8 @@ export const L = <T>(en: T, es: T): T => (current === 'es' ? es : en);
 
 const TEXTS = {
   close: { en: 'Close', es: 'Cerrar' },
+  updateAvailable: { en: 'New version available', es: 'Hay una versión nueva' },
+  update: { en: 'Update', es: 'Actualizar' },
   back: { en: 'Back', es: 'Volver' },
   tabsLabel: { en: 'Sections', es: 'Secciones' },
   tabPractise: { en: 'Practise', es: 'Practicar' },

@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      injectRegister: 'auto',
+      injectRegister: false,
       manifest: {
         name: 'C1 English practice',
         short_name: 'C1 practice',
