@@ -37,6 +37,8 @@ import { LAST_BACKUP_PREF } from './saveBackup';
 import { PERSIST_PREF, requestPersistence } from '../storage/persist';
 import { INSTALL_PREF, parseDismissed } from './install';
 import { InstallCard } from './InstallGuide';
+import { FirstUse } from './FirstUseScreens';
+import { markFirstUseDone, needsFirstUse } from './firstUse';
 
 type View =
   | { name: 'hub' }
@@ -69,6 +71,8 @@ export function App() {
   const [size, setSize] = useState(0);
   const [theme, setTheme] = useState<Theme>('system');
   const [lastBackup, setLastBackup] = useState<number | null>(null);
+  // Pantallas de primer uso; null mientras no se sabe, para no enseñar la portada un instante.
+  const [firstUse, setFirstUse] = useState<boolean | null>(null);
   // Cuándo se cerró la tarjeta de instalar; undefined mientras no se ha leído, para que no parpadee.
   const [installDismissed, setInstallDismissed] = useState<number | null | undefined>(undefined);
   // Test de tarjetas dejado a medias; como los de frases, se conserva mientras la app siga abierta.
@@ -130,6 +134,7 @@ export function App() {
   };
 
   useEffect(() => {
+    void needsFirstUse(storage).then(setFirstUse, () => setFirstUse(false));
     void storage.loadTests().then(setTests);
     loadTheme();
     loadLang();
@@ -145,6 +150,11 @@ export function App() {
   }, [view.name]);
 
   const go = (name: Tab | 'prep' | 'list' | 'settings') => setView({ name } as View);
+
+  const changeLang = (value: Lang) => {
+    showLang(value);
+    void storage.setPref('lang', value);
+  };
 
   const dismissInstall = () => {
     const now = Date.now();
@@ -198,11 +208,19 @@ export function App() {
     else if (sentenceSession?.result) sentenceSession.clearResult();
     else go('hub');
   };
-  useBackLayer(LEVEL.screen, () => go('hub'), view.name !== 'hub');
+  useBackLayer(LEVEL.screen, () => go('hub'), view.name !== 'hub' && firstUse === false);
   useBackLayer(LEVEL.sub, up, nested);
 
   // Las pantallas de ejercicio llegan en trozos aparte: mientras bajan se ve «Loading…».
   const screen = (node: ReactNode) => <LoadError><Suspense fallback={<Loading />}>{node}</Suspense></LoadError>;
+
+  if (firstUse === null) return null;
+  if (firstUse) {
+    return <FirstUse lang={lang} onLang={changeLang} onDone={() => {
+      setFirstUse(false);
+      void markFirstUseDone(storage);
+    }} />;
+  }
 
   if (view.name === 'test') {
     return screen(<TestView key={view.test.id} initial={view.test} onFinish={finish} onDiscard={() => go('prep')} onLater={(state) => {
@@ -318,10 +336,7 @@ export function App() {
           />
         )}
         {view.name === 'list' && <WordList />}
-        {view.name === 'settings' && <Settings theme={theme} onTheme={changeTheme} lang={lang} onLang={(value) => {
-          showLang(value);
-          void storage.setPref('lang', value);
-        }} onRestored={() => {
+        {view.name === 'settings' && <Settings theme={theme} onTheme={changeTheme} lang={lang} onLang={changeLang} onRestored={() => {
           void storage.loadTests().then(setTests);
           loadTheme();
           loadLang();

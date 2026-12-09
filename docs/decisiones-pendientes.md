@@ -55,3 +55,8 @@ El archivo `.github/dependabot.yml` solo cubre las actualizaciones semanales. Fa
 - Si ya hay tests guardados en iPhone, la guía avisa de que la app instalada puede empezar vacía y de que conviene guardar antes una copia. Texto nuevo: falta comprobarlo en un iPhone real.
 - Desde iOS 16.4 otros navegadores (Chrome, Edge) también permiten añadir a la pantalla de inicio. Se ha seguido el encargo («ábrela en Safari»); se puede cambiar.
 - Para cuando se empaquete para las tiendas (Capacitor): dentro de la app nativa habrá que dar por instalada la app en `src/app/install.ts`, o saldría la tarjeta.
+
+### Primer uso (punto 7)
+- «Sin historial» significa sin ningún test guardado. Quien ya haya abierto la app (o cambiado el idioma) sin llegar a hacer un test verá las pantallas una vez.
+- El inglés sale marcado por defecto, como hasta ahora, aunque el móvil esté en español: la primera pantalla va titulada en los dos idiomas. Si César prefiere que se marque el idioma del móvil, es un cambio pequeño.
+- No hay botón para volver a verlas. Tampoco hay «Restaurar copia» dentro de ellas: se restaura desde Ajustes.
