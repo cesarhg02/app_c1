@@ -14,3 +14,18 @@ El archivo `.github/dependabot.yml` solo cubre las actualizaciones semanales. Fa
 - Dependabot alerts (alertas de dependencias vulnerables).
 - Dependabot security updates (si quiere que abra solo los parches de seguridad).
 - Secret scanning y Push protection (avisa si se sube una clave por error).
+
+### Hasta dónde se divide el JavaScript (punto 20)
+- **Qué se ha hecho:** cada pantalla de ejercicio (preposiciones, make/get/do, give/make, passive, reported speech, no/none/not) y la ayuda se descargan al abrirlas. El JS principal baja de 554,7 a 492,9 kB (de 168,5 a 149,7 kB comprimido).
+- **Qué NO se ha hecho:** los bancos de frases y los generadores (`src/data/bank`, `src/data/collocations`, `src/engine/*`) siguen en el trozo principal, porque `COL` (`src/modules/collocations/config.ts`) los lee al arrancar y las sesiones (`useColSession`, `useNnSession`…) llaman a los generadores de forma síncrona. Sacarlos obliga a separar datos de ejercicio y datos de portada, y a que «empezar test» espere a la descarga. Es un cambio en el motor que CLAUDE.md marca como pieza crítica, así que se deja sin tocar.
+- **Si César quiere seguir:** es la siguiente ganancia grande (en torno a 100 kB menos), pero necesita pruebas de equivalencia nuevas.
+- **Sin conexión:** todos los trozos están en el precache del service worker; falta que César lo pruebe en el móvil (ver `docs/sesiones-autonomas.md`).
+
+### Aviso de versión nueva con ejercicios dejados a medias (punto 3)
+- Actualizar recarga la app y se pierde lo que vive en memoria. Por eso el aviso espera también si hay un test **dejado a medias** con «Finish later», no solo si hay uno en pantalla. Consecuencia: quien deja siempre algo a medias no verá el aviso; aun así la versión nueva se activa sola la próxima vez que cierre la app del todo.
+- Transición única: la versión que ya tiene César instalada no sabe mostrar el aviso. La primera actualización a esta versión ocurre como hasta ahora (al cerrar la app del todo y volver a abrirla).
+
+### Recordatorio de copia de seguridad (punto 4)
+- Reglas elegidas: 14 días **o** 20 tests desde la última copia, y solo si hay al menos un test nuevo desde entonces (si no hay nada nuevo, no hay nada que proteger). Sin ninguna copia, los días se cuentan desde el primer test.
+- El aviso sale solo en Progress; en Ajustes se ve la fecha de la última copia. No hay botón para silenciarlo: desaparece al guardar la copia.
+- Un test iniciado antes de guardar la copia y terminado después no cuenta como nuevo (el historial solo guarda la hora de inicio). Efecto: a lo sumo, un recordatorio algo más tarde.

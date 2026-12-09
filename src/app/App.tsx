@@ -1,30 +1,20 @@
 // Estado de la app: qué pantalla se ve, ajustes de la práctica e historial.
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { History } from '../history/History';
-import { ColView } from '../modules/collocations/ColView';
 import { COL, type ColId } from '../modules/collocations/config';
-import { ColHelp } from '../modules/collocations/help';
 import { useColSession, type ColSession } from '../modules/collocations/useColSession';
-import { NnHelp } from '../modules/nn/help';
-import { NnView } from '../modules/nn/NnView';
 import { useNnSession } from '../modules/nn/useNnSession';
 import type { Cat } from '../modules/prepositions/cards';
-import { Done } from '../modules/prepositions/Done';
-import { PrepHelp } from '../modules/prepositions/help';
-import { Home } from '../modules/prepositions/Home';
 import { pickIds, startTest, toRecord, type Mode, type Scope, type TestState } from '../modules/prepositions/testReducer';
-import { TestView } from '../modules/prepositions/TestView';
-import { WordList } from '../modules/prepositions/WordList';
 import { storage, type Kind, type TestRecord } from '../storage';
-import { PvHelp } from '../modules/pv/help';
-import { PvView } from '../modules/pv/PvView';
 import { usePvSession } from '../modules/pv/usePvSession';
-import { RsHelp } from '../modules/rs/help';
-import { RsView } from '../modules/rs/RsView';
 import { useRsSession } from '../modules/rs/useRsSession';
-import { HelpModal } from './HelpModal';
 import { Hub, type Part, type Shortcut } from './Hub';
 import { MODULES } from './modules';
+import { ColView, Done, ExerciseHelp, Home, NnView, PvView, RsView, TestView, WordList } from './lazyViews';
+import type { HelpKey } from './ExerciseHelp';
+import { LoadError, Loading } from './Loading';
+import { HelpModal } from './HelpModal';
 import { TabBar, type Tab } from './TabBar';
 import { LEVEL, useBackLayer } from './useBackLayer';
 import { lastPractice } from '../history/lastPractice';
@@ -75,7 +65,7 @@ export function App() {
   // Test de tarjetas dejado a medias; como los de frases, se conserva mientras la app siga abierta.
   const [paused, setPaused] = useState<TestState | null>(null);
   const savedCats = useSavedSelection<Cat>('prep-cats', ['v', 'n', 'a'], setSel);
-  const [help, setHelp] = useState<'prep' | 'nn' | 'pv' | 'rs' | ColId | null>(null);
+  const [help, setHelp] = useState<HelpKey | null>(null);
 
   const saveRecord = (record: TestRecord) => {
     void storage.saveTest(record).then(async (ok) => {
@@ -195,19 +185,22 @@ export function App() {
   useBackLayer(LEVEL.screen, () => go('hub'), view.name !== 'hub');
   useBackLayer(LEVEL.sub, up, nested);
 
+  // Las pantallas de ejercicio llegan en trozos aparte: mientras bajan se ve «Loading…».
+  const screen = (node: ReactNode) => <LoadError><Suspense fallback={<Loading />}>{node}</Suspense></LoadError>;
+
   if (view.name === 'test') {
-    return <TestView key={view.test.id} initial={view.test} onFinish={finish} onDiscard={() => go('prep')} onLater={(state) => {
+    return screen(<TestView key={view.test.id} initial={view.test} onFinish={finish} onDiscard={() => go('prep')} onLater={(state) => {
       setPaused(state);
       go('hub');
-    }} />;
+    }} />);
   }
 
   const leave = () => go('hub');
   const noop = () => {};
-  if (view.name === 'col' && sessions[view.id].run) return <ColView session={sessions[view.id]} tests={tests} onHelp={noop} onLater={leave} />;
-  if (view.name === 'nn' && nn.run) return <NnView session={nn} tests={tests} onHelp={noop} onLater={leave} />;
-  if (view.name === 'pv' && pv.run) return <PvView session={pv} tests={tests} onHelp={noop} onLater={leave} />;
-  if (view.name === 'rs' && rs.run) return <RsView session={rs} tests={tests} onHelp={noop} onLater={leave} />;
+  if (view.name === 'col' && sessions[view.id].run) return screen(<ColView session={sessions[view.id]} tests={tests} onHelp={noop} onLater={leave} />);
+  if (view.name === 'nn' && nn.run) return screen(<NnView session={nn} tests={tests} onHelp={noop} onLater={leave} />);
+  if (view.name === 'pv' && pv.run) return screen(<PvView session={pv} tests={tests} onHelp={noop} onLater={leave} />);
+  if (view.name === 'rs' && rs.run) return screen(<RsView session={rs} tests={tests} onHelp={noop} onLater={leave} />);
 
   // Atajos de la portada: tests a medias y, si no, lo último que se practicó.
   const show = (part: Part) => {
@@ -276,6 +269,7 @@ export function App() {
           )}
         </header>
         {updateReady && <UpdateNotice onUpdate={() => void updateServiceWorker(true)} />}
+        <LoadError><Suspense fallback={<Loading />}>
         {view.name === 'hub' && <Hub tests={tests} shortcuts={[...running, ...again()]} pending={queue.reduce((n, q) => n + q.items.length, 0)} onOpen={open} onReview={() => go('review')} />}
         {view.name === 'review' && <Review queue={queue} busy={running.map((r) => r.part)} onReview={startReview} onResume={show} />}
         {view.name === 'col' && <ColView session={sessions[view.id]} tests={tests} onHelp={() => setHelp(view.id)} onLater={leave} />}
@@ -320,11 +314,12 @@ export function App() {
         {view.name === 'history' && (
           <History tests={tests} kind={historyKind ?? tests[tests.length - 1]?.kind ?? mode} onKind={setHistoryKind} note={saved ? L("History saved in this browser only.", "El historial se guarda solo en este navegador.") : L("Could not save on this device; recent results are kept only while the app stays open.", "No se ha podido guardar en este dispositivo; los últimos resultados se conservan solo mientras la app siga abierta.")} />
         )}
+        </Suspense></LoadError>
       </div>
       {tab && <TabBar active={tab} onTab={go} />}
       {help && (
         <HelpModal title={MODULES[help].title} onClose={() => setHelp(null)}>
-          {help === 'prep' ? <PrepHelp /> : help === 'nn' ? <NnHelp /> : help === 'pv' ? <PvHelp /> : help === 'rs' ? <RsHelp /> : <ColHelp mod={COL[help]} />}
+          <LoadError><Suspense fallback={<Loading />}><ExerciseHelp help={help} /></Suspense></LoadError>
         </HelpModal>
       )}
     </>
