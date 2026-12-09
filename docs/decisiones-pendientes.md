@@ -98,3 +98,8 @@ Los textos (`src/app/legalTexts.ts`) los ha escrito Claude y no son asesoramient
 - Vibra una vez por respuesta corregida. En las tarjetas de dos huecos, al completar la tarjeta (o al fallar), no en el primer hueco acertado.
 - El ajuste no viaja en la copia de seguridad.
 - Al empaquetar para las tiendas, la vibración del iPhone se puede añadir en `src/app/vibration.ts` con el componente nativo (`@capacitor/haptics`, dependencia nueva).
+
+### Botones de respuesta y pulgar (ley de Fitts)
+- Medido en un navegador a 375 × 667 (inglés y español), a 375 × 548 (Safari con sus barras) y simulando el teclado abierto: ningún botón de respuesta baja de 44 px (el menor, las 14 preposiciones, 82 × 44) ni queda fuera de la pantalla. No se ha cambiado nada de la disposición.
+- En los ejercicios de elegir (¿qué verbo?, no / none / not) las opciones van justo bajo la frase, así que quedan entre un tercio y la mitad de la pantalla, contando desde arriba. Se alcanzan, pero no es la zona más cómoda del pulgar. Se dejan ahí porque fue decisión de César tras probarlo en el iPhone. Si al usarlo cuesta llegar, la alternativa es anclarlas abajo (queda un hueco entre la frase y los botones).
+- Fuera de los ejercicios, los botones «Update» y «Save a copy» de las franjas de aviso miden 40 px. No son de respuesta y no se han tocado.
