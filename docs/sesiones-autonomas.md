@@ -104,3 +104,45 @@ Nada de esto está publicado: para verlo en el móvil hay que publicarlo (fusion
 - Confirmar las decisiones de `docs/decisiones-pendientes.md` (cuándo sale la tarjeta, idioma marcado por defecto, quién ve el primer uso).
 - El JavaScript principal pasa de 492,9 a 503,9 kB (153,2 comprimido) y Vite vuelve a avisar de que supera 500 kB. No rompe nada; se resuelve con la división de los bancos de frases que quedó pendiente en la sesión A.
 - Fusionar la rama a `master` (lo que dispara el despliegue) queda en manos de César.
+
+## D · 2026-12-09 (rama `lanzamiento/autonomo`, sin push ni cambios en `master`)
+
+### Qué se ha hecho
+1. **Puntos 11 y 34 · privacidad y condiciones.** En Ajustes, «Privacy» y «Terms» (en inglés y español), con «atrás» que vuelve a Ajustes. Y «Delete all my data» con confirmación: borra historial y preferencias con `storage.deleteAll()` (nueva, con tests; el formato guardado no cambia), recarga la app y también las otras pestañas abiertas.
+2. **Punto 10 · «Report a mistake».** En la corrección de cada ejercicio, un correo ya escrito con módulo, frase, tu respuesta, la esperada, versión e idioma. En las tarjetas de preposiciones está en la lista de fallos del resultado (la tarjeta pasa sola). **Hoy no se ve en ningún sitio** porque el correo sigue siendo el marcador.
+3. **Punto 37 · `docs/seguridad-servidor.md`.** Lista que hay que cumplir antes de añadir servidor, cuentas o «Ask Claude». Sin código.
+
+### Commits (rama `lanzamiento/autonomo`)
+- `1467ad9` Puntos 11 y 34: Privacy, Terms y borrar todos los datos
+- `7ea88a9` Punto 10: «Report a mistake»
+- `5b5beea` Punto 37: lista de seguridad
+- y el de este informe
+
+### Comprobado
+- 37 archivos, 305 pruebas en verde (`npx vitest run --dir src`); `npm run build` correcto.
+- Revisión de Codex (`high`) en las tres tareas (`docs/registro-codex.md`): 2 bugs en el código y 5 correcciones en el documento, todo corregido.
+- En Edge sin ventana, a tamaño de móvil: Ajustes, textos legales, «atrás», borrar (con una y dos pestañas) y el enlace de error en los seis módulos, usando un correo de ejemplo que no se ha guardado. **No es un móvil real** y no se ha abierto ninguna app de correo.
+
+### Lo que César debe rellenar
+Todo en **`src/app/owner.ts`**:
+
+| Marcador | Qué poner |
+|---|---|
+| `[NOMBRE]` | Tu nombre legal |
+| `[EMAIL]` | Un correo de contacto (se verá en la app y recibirá los avisos de errores; mejor uno solo para esto) |
+| `[PAÍS]` | Dos veces: en inglés (`en`) y en español (`es`) |
+
+Si se publica sin rellenarlos, `[NOMBRE]`, `[EMAIL]` y `[PAÍS]` se ven tal cual en Privacy y Terms.
+
+### Qué probar (cuando esté publicado y con el correo puesto)
+1. Falla una frase y toca «Report a mistake»: debe abrirse tu app de correo con asunto y texto completos. Probarlo en iPhone y Android, con la app instalada.
+2. Lee Privacy y Terms en los dos idiomas.
+3. «Delete all my data»: **guarda antes una copia** o hazlo en una pestaña privada; borra de verdad.
+
+### Pendiente
+- Revisión de los textos legales por ti o un abogado antes de lanzar.
+- Confirmar los derechos del contenido (punto 12): las condiciones dicen que es material propio y eso no está comprobado.
+- Publicar la privacidad en una dirección web propia para las tiendas (necesita dominio).
+- Decisiones nuevas en `docs/decisiones-pendientes.md`.
+- El JavaScript principal pasa de 503,9 a 508,3 kB (sigue el aviso de Vite de más de 500 kB; ver sesión A).
+- Fusionar la rama a `master` (lo que dispara el despliegue) queda en manos de César.
