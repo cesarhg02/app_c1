@@ -20,7 +20,7 @@ describe('página 404', () => {
 
   it('el service worker no la guarda: las direcciones desconocidas caen en index.html', () => {
     const config = readFileSync('vite.config.ts', 'utf8');
-    expect(config).toContain("globIgnores: ['404.html']");
+    expect(config).toContain("'404.html'");
     expect(config).not.toContain('navigateFallback:'); // el valor por defecto de vite-plugin-pwa es index.html
   });
 });

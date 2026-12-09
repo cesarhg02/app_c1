@@ -6,10 +6,10 @@ import { startUrl } from './src/app/startTab.ts';
 
 const shortcutIcons = [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }];
 
-// Sustituye %BRAND_NAME% y %BRAND_DESCRIPTION% en index.html con el nombre de src/app/brand.ts.
+// Sustituye %BRAND_NAME%, %BRAND_DESCRIPTION% y %BRAND_SUMMARY% en index.html con el nombre de src/app/brand.ts.
 const brandInHtml = (): Plugin => ({
   name: 'brand-in-html',
-  transformIndexHtml: (html) => html.replaceAll('%BRAND_NAME%', BRAND.name).replaceAll('%BRAND_DESCRIPTION%', BRAND.description),
+  transformIndexHtml: (html) => html.replaceAll('%BRAND_NAME%', BRAND.name).replaceAll('%BRAND_DESCRIPTION%', BRAND.description).replaceAll('%BRAND_SUMMARY%', BRAND.summary),
 });
 
 export default defineConfig({
@@ -48,8 +48,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{html,js,css,woff2,png,ico,webmanifest,svg}'],
         cleanupOutdatedCaches: true,
-        // La 404 no se guarda sin conexión: las direcciones desconocidas caen en index.html (navigateFallback).
-        globIgnores: ['404.html'],
+        // La 404 y la imagen para compartir no se guardan sin conexión: las direcciones desconocidas
+        // caen en index.html (navigateFallback) y og-image.png solo la piden los rastreadores.
+        globIgnores: ['404.html', 'og-image.png'],
       },
     }),
   ],

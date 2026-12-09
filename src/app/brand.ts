@@ -8,6 +8,8 @@ export const BRAND = {
   shortName: 'C1 practice',
   /** Frase para el manifest y para buscadores / WhatsApp. */
   description: 'Grammar and vocabulary',
+  /** Descripción larga para buscadores y para el texto al compartir el enlace (50–160 caracteres). */
+  summary: 'Practice for the Cambridge C1 English exam: dependent prepositions, collocations, passive voice, reported speech and more. Works offline.',
   /** Color de la barra y de la pantalla de arranque al instalar: el fondo del tema claro (--bg en global.css). */
   themeColor: '#f2f0eb',
 } as const;
