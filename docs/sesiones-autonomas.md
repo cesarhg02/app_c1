@@ -146,3 +146,40 @@ Si se publica sin rellenarlos, `[NOMBRE]`, `[EMAIL]` y `[PAÍS]` se ven tal cual
 - Decisiones nuevas en `docs/decisiones-pendientes.md`.
 - El JavaScript principal pasa de 503,9 a 508,3 kB (sigue el aviso de Vite de más de 500 kB; ver sesión A).
 - Fusionar la rama a `master` (lo que dispara el despliegue) queda en manos de César.
+
+## E · 2026-12-09 (rama `lanzamiento/autonomo`, sin push ni cambios en `master`)
+
+### Qué se ha hecho
+1. **Punto 35 · microanimaciones.** Pulso breve en la respuesta acertada. Al escribir (pasiva, estilo indirecto y collocations), el botón «Check» no se sustituye: el mismo crece, se pone verde o rojo, dice el resultado y a la derecha «Next →». El rótulo «CORRECT / INCORRECT» de encima se quita en esos casos para no repetirlo. Con «reducir movimiento» ya no se mueve nada: antes, la entrada de cada frase y la cuenta de la nota lo ignoraban. Todo pasa por `src/app/motion.ts`, y un test impide animar por fuera.
+2. **Punto 22 · vibración.** Un toque al acertar y dos al fallar (`src/app/vibration.ts`). Interruptor «Vibration» en Ajustes, activado por defecto; solo sale donde el navegador puede vibrar. Preferencia nueva `vibration`, que no viaja en la copia. El historial guardado no cambia.
+3. **Ley de Fitts.** Todos los botones de respuesta miden al menos 44 px y se ven sin desplazar en 375 × 667. No había nada que corregir; se añade un test para que siga así.
+
+### Commits (rama `lanzamiento/autonomo`)
+- `7ffafb1` Punto 35: pulso, «Check» se transforma en el resultado y «reducir movimiento»
+- `bf27ddc` Punto 22: vibración e interruptor en Ajustes
+- `5c3873e` Ley de Fitts: comprobación y test
+- y el de este informe
+
+### Comprobado
+- 40 archivos, 322 pruebas en verde (`npx vitest run --dir src`); `npm run build` correcto.
+- Revisión de Codex (`high`) en los puntos 35 y 22, sin hallazgos; los tests de la vibración, delegados a Codex (`docs/registro-codex.md`).
+- En Edge sin ventana, a tamaño de móvil: el botón es el mismo antes y después de «Check», no queda ninguna animación con «reducir movimiento», las vibraciones (interceptadas, no sentidas) salen cuando toca y no se repiten al retomar un test, y las medidas de todos los botones. **No es un móvil real**: ni la vibración ni el teclado se han probado de verdad.
+
+### Qué probar en el móvil (cuando esté publicado)
+**iPhone**
+1. Pasiva o estilo indirecto: escribe y pulsa «Check». El botón debe crecer y ponerse verde o rojo; tocarlo pasa de frase y vuelve a abrirse el teclado. Prueba también con Intro y con «Don't know».
+2. Acierta una frase: se nota un pulso pequeño.
+3. Ajustes del iPhone → Accesibilidad → Movimiento → «Reducir movimiento». En la app nada debe deslizarse ni volar: las tarjetas cambian al momento y la nota sale directa. Quítalo después.
+4. En el iPhone no hay vibración ni interruptor: es lo esperado.
+
+**Android**
+1. Responde bien y mal en los seis módulos: un toque y dos toques. Si no notas nada, mira que el móvil no tenga la vibración desactivada.
+2. Ajustes → «Vibration»: apágala, cierra la app, ábrela y comprueba que sigue apagada.
+3. Di si la duración se nota demasiado o demasiado poco (se cambia en un sitio).
+
+### Pendiente
+- Probar en móviles de verdad.
+- Confirmar las decisiones de `docs/decisiones-pendientes.md` (sesión E): quitar el rótulo grande, ocultar el interruptor en iPhone y dejar las opciones bajo la frase.
+- Los botones de las franjas de aviso («Update», «Save a copy») miden 40 px; no son de respuesta y no se han tocado.
+- El JavaScript principal pasa de 508,3 a 509,4 kB (sigue el aviso de Vite; ver sesión A).
+- Fusionar la rama a `master` (lo que dispara el despliegue) queda en manos de César.
