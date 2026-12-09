@@ -48,6 +48,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{html,js,css,woff2,png,ico,webmanifest,svg}'],
         cleanupOutdatedCaches: true,
+        // La 404 no se guarda sin conexión: las direcciones desconocidas caen en index.html (navigateFallback).
+        globIgnores: ['404.html'],
       },
     }),
   ],

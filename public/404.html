@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f2f0eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)" />
+    <title>Page not found · Página no encontrada</title>
+    <!-- Sin imports ni imágenes por ruta: esta página se sirve desde cualquier dirección, así que solo
+         el enlace de abajo es relativo (a la base de la app). Los colores son los de global.css. -->
+    <style>
+      :root{color-scheme:light dark;--bg:light-dark(#f2f0eb,#111318);--ink:light-dark(#16181d,#efedea);--mute:light-dark(#575b64,#adb0b8)}
+      *{box-sizing:border-box}
+      body{margin:0;min-height:100dvh;display:grid;place-content:center;gap:12px;padding:24px;text-align:center;background:var(--bg);color:var(--ink);font:100%/1.5 system-ui,sans-serif}
+      h1{margin:0;font-size:clamp(28px,6vw,40px);line-height:1.05;text-wrap:balance}
+      p{margin:0;color:var(--mute)}
+      a{justify-self:center;margin-top:12px;min-height:48px;display:inline-flex;align-items:center;padding:0 24px;border-radius:14px;background:#2557c9;color:#fff;font-weight:600;text-decoration:none}
+      a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+    </style>
+  </head>
+  <body>
+    <h1>Page not found</h1>
+    <p>This address doesn’t exist.</p>
+    <p lang="es">Esta dirección no existe.</p>
+    <a href="./">Back to the app · Volver a la app</a>
+  </body>
+</html>
