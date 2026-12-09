@@ -183,3 +183,45 @@ Si se publica sin rellenarlos, `[NOMBRE]`, `[EMAIL]` y `[PAÍS]` se ven tal cual
 - Los botones de las franjas de aviso («Update», «Save a copy») miden 40 px; no son de respuesta y no se han tocado.
 - El JavaScript principal pasa de 508,3 a 509,4 kB (sigue el aviso de Vite; ver sesión A).
 - Fusionar la rama a `master` (lo que dispara el despliegue) queda en manos de César.
+
+## F · 2026-12-09 (rama `lanzamiento/autonomo`, sin push ni cambios en `master`)
+
+### Qué se ha hecho (punto 15, racha diaria, primera versión)
+1. **Cálculo** (`src/history/streak.ts`): racha actual, mejor racha y si hoy ya cuenta, sacado solo del historial. No se guarda nada nuevo, así que al restaurar una copia la racha vuelve con ella. Cuenta desde ya los tests que tenías.
+2. **Practise:** una línea bajo «Continue», con tres cartas pequeñas que se encienden cuando hoy está cumplido. **Progress:** racha actual, mejor racha y la regla explicada. En inglés y español. Sin notificaciones.
+3. **Celebración:** en el resultado del test que cumple el día sale una carta con los días de racha. Con «reducir movimiento» sale quieta.
+4. De la revisión: si hay otra pestaña abierta, ahora se entera de los tests nuevos.
+
+### Commits (rama `lanzamiento/autonomo`)
+- Punto 15: lógica de la racha diaria
+- Punto 15: racha en Practise y en Progress
+- Punto 15: celebración al cumplir el día
+- y el de este informe
+
+### Reglas que debes confirmar
+Están en `src/history/streakRules.ts`; el detalle, en `docs/decisiones-pendientes.md` (sesión F).
+1. Un día cuenta con **1 test terminado**.
+2. **Los repasos cuentan** (hoy basta un repaso de una tarjeta).
+3. Se perdona **1 día** sin practicar en **cualquier tramo de 7 días** (no por semanas de calendario).
+4. Los días perdonados **no suman** a la racha.
+5. El día es el de **terminar** el test, en la zona horaria que tenga el móvil en ese momento.
+
+### Comprobado
+- 41 archivos, 342 pruebas en verde (`npx vitest run --dir src`); las de la racha, además, en cinco zonas horarias. `npm run build` correcto.
+- Revisión de Codex (`high`, adversarial) y tests delegados a Codex (`docs/registro-codex.md`).
+- En Edge sin ventana a 375 × 667, claro y oscuro, inglés y español: portada, Progress, celebración solo en el primer test del día, «reducir movimiento», cambio de día con la app abierta y dos pestañas. Sin errores en consola. **No es un móvil real.**
+
+### Qué probar (cuando esté publicado)
+1. Abre la app: en Progress, mira si la racha y la mejor racha cuadran con los días que recuerdas haber practicado.
+2. En Practise debe decir «Hoy aún no»; termina un test: sale la celebración y, al volver, «Hoy ya está ✓».
+3. Haz otro test el mismo día: no debe celebrarlo otra vez.
+4. Deja la app abierta de un día para otro y vuelve: debe decir «Hoy aún no».
+5. Salta un día: la racha sigue. Salta dos seguidos: desaparece y empieza de 1.
+6. iPhone → Accesibilidad → «Reducir movimiento»: la carta de celebración no se mueve.
+7. Di si la línea de Practise te estorba: ocupa unos 30 px y baja las tarjetas de módulo.
+
+### Pendiente
+- Confirmar las reglas de arriba.
+- El «objetivo del día» del plan (p. ej. 10 minutos) y compartir la racha (punto 28) no se han hecho.
+- El JavaScript principal pasa de 509,4 a 512,9 kB (sigue el aviso de Vite; ver sesión A).
+- Fusionar la rama a `master` (lo que dispara el despliegue) queda en manos de César.

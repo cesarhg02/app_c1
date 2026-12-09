@@ -103,3 +103,31 @@ Los textos (`src/app/legalTexts.ts`) los ha escrito Claude y no son asesoramient
 - Medido en un navegador a 375 × 667 (inglés y español), a 375 × 548 (Safari con sus barras) y simulando el teclado abierto: ningún botón de respuesta baja de 44 px (el menor, las 14 preposiciones, 82 × 44) ni queda fuera de la pantalla. No se ha cambiado nada de la disposición.
 - En los ejercicios de elegir (¿qué verbo?, no / none / not) las opciones van justo bajo la frase, así que quedan entre un tercio y la mitad de la pantalla, contando desde arriba. Se alcanzan, pero no es la zona más cómoda del pulgar. Se dejan ahí porque fue decisión de César tras probarlo en el iPhone. Si al usarlo cuesta llegar, la alternativa es anclarlas abajo (queda un hueco entre la frase y los botones).
 - Fuera de los ejercicios, los botones «Update» y «Save a copy» de las franjas de aviso miden 40 px. No son de respuesta y no se han tocado.
+
+## 2026-12-09 · Sesión autónoma F
+
+### Reglas provisionales de la racha (punto 15): confirmar o cambiar
+Los cuatro números están en **`src/history/streakRules.ts`**; la lógica y los textos de la app los leen de ahí.
+
+| Regla de hoy | Dónde se cambia | Qué podrías preferir |
+|---|---|---|
+| Un día cuenta con **1 test terminado** | `testsPerDay: 1` | 2 tests. El plan hablaba también de «10 minutos»: eso no es un número que cambiar, habría que programarlo |
+| **Los repasos cuentan** | `countReviews: true` | Que no cuenten. Ojo: hoy basta un repaso de 1 sola tarjeta, o un test entero respondido con «Don't know», para cumplir el día |
+| Se perdona **1 día** sin practicar… | `freeDays: 1` | 2 (el plan decía «1 o 2») o 0 |
+| …**en cualquier tramo de 7 días** | `everyDays: 7` | Contar por semanas de lunes a domingo: es otra regla (permitiría faltar domingo y lunes seguidos) y habría que programarla |
+
+### Cómo se han interpretado (lo que no decía el encargo)
+- **«1 día cada 7»** es un tramo móvil: entre dos días perdonados tiene que haber al menos 7 días de calendario (del lunes al lunes siguiente vale; del lunes al domingo, no). Es la lectura más estricta.
+- **Los días perdonados no suman.** Si practicas lunes, miércoles y jueves, la racha es 3, no 4.
+- **Hoy no cuenta como perdido** hasta que acaba: la racha de ayer se sigue viendo, con «Not done yet today».
+- **Al romperse, la racha vuelve a empezar desde 1**, aunque los últimos días antes del fallo, contados sueltos, hubieran cumplido la regla.
+- **El día de un test es el día en que se termina**, no en el que se empieza (un test dejado con «Finish later» cuenta el día que lo acabas). Los tests sin terminar no cuentan.
+- **Zona horaria:** se usa la que tiene el móvil ahora, también para los tests antiguos. Al viajar, un test hecho cerca de medianoche puede pasar al día de al lado y alargar o cortar una racha pasada. Evitarlo obligaría a guardar el día en cada test (cambiar el formato del historial), y no se ha hecho.
+- **Historial anterior:** la racha y la mejor racha se calculan con todos los tests ya guardados, también los de antes de esta versión.
+- **Cambiar el reloj del móvil** permite fabricar rachas. Sin servidor no se puede impedir; no se ha intentado.
+
+### Qué se ve y qué no
+- En Practise, la línea solo sale si ya hay algún test guardado. Con la racha rota dice «Finish a test to start a streak», sin reproches ni contador a cero.
+- No se avisa de que la racha está a punto de romperse ni de que se ha gastado el día libre. Es a propósito (el plan pedía no meter ansiedad); se puede añadir.
+- La celebración sale en la pantalla de resultado del test que cumple el día. Si el primer test del día se guarda sin terminar, no hay celebración hasta que se termine uno.
+- Textos nuevos en `src/app/streakText.ts` (inglés y español).
