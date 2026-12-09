@@ -1,18 +1,26 @@
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+import { BRAND } from './src/app/brand.ts';
+
+// Sustituye %BRAND_NAME% y %BRAND_DESCRIPTION% en index.html con el nombre de src/app/brand.ts.
+const brandInHtml = (): Plugin => ({
+  name: 'brand-in-html',
+  transformIndexHtml: (html) => html.replaceAll('%BRAND_NAME%', BRAND.name).replaceAll('%BRAND_DESCRIPTION%', BRAND.description),
+});
 
 export default defineConfig({
   base: './',
   plugins: [
     react(),
+    brandInHtml(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
       manifest: {
-        name: 'C1 English practice',
-        short_name: 'C1 practice',
-        description: 'Grammar and vocabulary',
+        name: BRAND.name,
+        short_name: BRAND.shortName,
+        description: BRAND.description,
         lang: 'en',
         display: 'standalone',
         start_url: '.',

@@ -15,6 +15,7 @@ import { ColView, Done, ExerciseHelp, Home, NnView, PvView, RsView, TestView, Wo
 import type { HelpKey } from './ExerciseHelp';
 import { LoadError, Loading } from './Loading';
 import { HelpModal } from './HelpModal';
+import { BRAND } from './brand';
 import { TabBar, type Tab } from './TabBar';
 import { LEVEL, useBackLayer } from './useBackLayer';
 import { lastPractice } from '../history/lastPractice';
@@ -251,7 +252,7 @@ export function App() {
     applyTheme(value);
     void storage.setPref('theme', value);
   };
-  const title = tab ? (tab === 'hub' ? L("C1 English practice", "Inglés C1") : t(tab === 'review' ? 'tabReview' : 'tabProgress')) : view.name === 'list' ? L("Word list", "Lista de palabras") : view.name === 'settings' ? t('settings') : MODULES[part!].title;
+  const title = tab ? (tab === 'hub' ? BRAND.name : t(tab === 'review' ? 'tabReview' : 'tabProgress')) : view.name === 'list' ? L("Word list", "Lista de palabras") : view.name === 'settings' ? t('settings') : MODULES[part!].title;
 
   return (
     <>
