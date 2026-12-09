@@ -39,6 +39,10 @@ import { t, L, asLang, setLang, type Lang } from '../i18n';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { showUpdateNotice, UPDATE_CHECK_MS } from './updateRule';
 import { UpdateNotice } from './UpdateNotice';
+import { BackupReminder } from './BackupReminder';
+import { backupDue, parseBackupDate } from './backupRule';
+import { LAST_BACKUP_PREF } from './saveBackup';
+import { PERSIST_PREF, requestPersistence } from '../storage/persist';
 
 type View =
   | { name: 'hub' }
@@ -67,6 +71,7 @@ export function App() {
   const [sel, setSel] = useState<Record<Cat, boolean>>({ v: true, n: true, a: true });
   const [size, setSize] = useState(0);
   const [theme, setTheme] = useState<Theme>('system');
+  const [lastBackup, setLastBackup] = useState<number | null>(null);
   // Test de tarjetas dejado a medias; como los de frases, se conserva mientras la app siga abierta.
   const [paused, setPaused] = useState<TestState | null>(null);
   const savedCats = useSavedSelection<Cat>('prep-cats', ['v', 'n', 'a'], setSel);
@@ -75,6 +80,8 @@ export function App() {
   const saveRecord = (record: TestRecord) => {
     void storage.saveTest(record).then(async (ok) => {
       setSaved(ok);
+      // Al guardar el primer test se pide que el navegador no borre lo guardado (una vez por dispositivo).
+      if (ok) void requestPersistence(navigator.storage, { get: () => storage.getPref(PERSIST_PREF), set: (v) => storage.setPref(PERSIST_PREF, v) });
       setTests(await storage.loadTests());
     });
   };
@@ -111,6 +118,10 @@ export function App() {
     });
   };
 
+  const loadBackupDate = () => {
+    void storage.getPref(LAST_BACKUP_PREF).then((value) => setLastBackup(parseBackupDate(value, Date.now())));
+  };
+
   const showLang = (value: Lang) => {
     setLang(value);
     setLangState(value);
@@ -123,6 +134,7 @@ export function App() {
     void storage.loadTests().then(setTests);
     loadTheme();
     loadLang();
+    loadBackupDate();
     void storage.getPref('prep-mode').then((m) => {
       if (m === 'write') setMode('write');
     });
@@ -302,7 +314,9 @@ export function App() {
           void storage.loadTests().then(setTests);
           loadTheme();
           loadLang();
-        }} />}
+          loadBackupDate();
+        }} lastBackup={lastBackup} onBackedUp={loadBackupDate} />}
+        {view.name === 'history' && <BackupReminder due={backupDue(tests.map((test) => test.at), lastBackup, Date.now())} onSaved={loadBackupDate} />}
         {view.name === 'history' && (
           <History tests={tests} kind={historyKind ?? tests[tests.length - 1]?.kind ?? mode} onKind={setHistoryKind} note={saved ? L("History saved in this browser only.", "El historial se guarda solo en este navegador.") : L("Could not save on this device; recent results are kept only while the app stays open.", "No se ha podido guardar en este dispositivo; los últimos resultados se conservan solo mientras la app siga abierta.")} />
         )}

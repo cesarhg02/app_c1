@@ -308,4 +308,4 @@ header{margin-bottom:12px}
 /* la marca ✓ no se separa del nombre, aunque sea largo */
 .view .chip b{display:flex}
 
-.update{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:6px 6px 6px 16px;background:var(--surf);border:1px solid var(--line);border-radius:14px;font-size:14px;color:var(--mute)}.update .btn{min-height:40px;padding:0 16px;font-size:14px}
+.notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:6px 6px 6px 16px;background:var(--surf);border:1px solid var(--line);border-radius:14px;font-size:14px;color:var(--mute)}.notice .btn{min-height:40px;padding:0 16px;font-size:14px}

@@ -171,3 +171,29 @@ describe('storage', () => {
     expect(await createLocalStorage(() => memory).getPref('prep-mode')).toBe('write');
   });
 });
+
+describe('fecha de la última copia', () => {
+  it('viaja en la copia de seguridad y no pisa la de un dispositivo que ya la tiene', async () => {
+    const { storage: from } = setup();
+    await from.saveTest(rec('t1', 1));
+    await from.setPref('last-backup', '1000');
+    const copy = await from.exportData();
+    expect(JSON.parse(copy).prefs['last-backup']).toBe('1000');
+
+    const { storage: empty } = setup();
+    await empty.importData(copy);
+    expect(await empty.getPref('last-backup')).toBe('1000');
+
+    const { storage: other } = setup();
+    await other.setPref('last-backup', '2000');
+    await other.importData(copy);
+    expect(await other.getPref('last-backup')).toBe('2000');
+  });
+
+  it('la marca de «ya se pidió almacenamiento persistente» no viaja en la copia', async () => {
+    const { storage } = setup();
+    await storage.saveTest(rec('t1', 1));
+    await storage.setPref('persist-asked', '1');
+    expect(JSON.parse(await storage.exportData()).prefs).not.toHaveProperty('persist-asked');
+  });
+});
