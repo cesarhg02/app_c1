@@ -2,7 +2,7 @@
 // algo que guarde o envíe datos (analítica, cuentas, servidor), hay que cambiarlos antes.
 // Pendientes de revisión por César o un abogado (docs/decisiones-pendientes.md).
 import type { Lang } from '../i18n';
-import type { Owner } from './owner';
+import { hasEmail, type Owner } from './owner';
 
 export type LegalPage = 'privacy' | 'terms';
 
@@ -46,6 +46,9 @@ const privacy: Record<Lang, Build> = {
         heading: 'Where the app comes from',
         text: [`The app’s files are downloaded from ${owner.host}. Like any web host, it receives technical data such as your IP address when your device downloads the app or checks for a new version, and handles it under its own privacy policy. It does not receive your history or your answers.`],
       },
+      ...(hasEmail(owner.email)
+        ? [{ heading: 'Reporting a mistake', text: ['“Report a mistake” opens your own email app with a message already written: the exercise, your answer, the expected one, the app version and the language. Nothing is sent unless you send it, and if you do we will see your email address.'] }]
+        : []),
       {
         heading: 'Backup copies',
         text: ['You can save your history and settings to a file. The app never uploads it: you decide where to keep it and who gets it. If you send it to a cloud service or another app, that service’s rules apply.'],
@@ -88,6 +91,9 @@ const privacy: Record<Lang, Build> = {
         heading: 'De dónde se descarga la app',
         text: [`Los archivos de la app se descargan de ${owner.host}. Como cualquier alojamiento web, recibe datos técnicos, como tu dirección IP, cuando tu dispositivo descarga la app o busca una versión nueva, y los trata según su propia política de privacidad. No recibe tu historial ni tus respuestas.`],
       },
+      ...(hasEmail(owner.email)
+        ? [{ heading: 'Avisar de un error', text: ['«Avisar de un error» abre tu propia app de correo con un mensaje ya escrito: el ejercicio, tu respuesta, la esperada, la versión de la app y el idioma. No se envía nada si no lo envías tú, y si lo haces veremos tu dirección de correo.'] }]
+        : []),
       {
         heading: 'Copias de seguridad',
         text: ['Puedes guardar tu historial y tus ajustes en un archivo. La app nunca lo sube a ningún sitio: tú decides dónde guardarlo y a quién dárselo. Si lo envías a un servicio en la nube o a otra app, se aplican las normas de ese servicio.'],

@@ -3,6 +3,9 @@ import { TYPES } from '../../data/pv';
 import { flushSync } from 'react-dom';
 import { ExerciseScreen } from '../../app/ExerciseScreen';
 import { markAnswer } from '../../app/markAnswer';
+import { MODULES } from '../../app/modules';
+import { ReportLink } from '../../app/ReportLink';
+import { pvMistake } from '../../app/reportItems';
 import { norm } from '../../engine/pv';
 import { answered, type PvState } from './pvReducer';
 import { t, L } from '../../i18n';
@@ -69,6 +72,7 @@ export function PvTest({ state, draft, onDraft, onCheck, onPass, onNext, onStop,
         <div className="model" lang="en">{item.frame} {item.parts.map((part, index) => <span key={`${index}-${part.t}`}>{index > 0 ? ' ' : ''}{part.b ? <b>{part.t}</b> : part.t}</span>)}</div>
         {item.also && <p className="meta">{L("Also accepted", "También vale")}: <span>{ruleName(item.also)}</span></p>}
         <div className="chg">{item.rules.map((rule) => <span key={rule}>{ruleName(rule)}</span>)}</div>
+        <ReportLink mistake={pvMistake(MODULES.pv.title, item, state.ans)} />
       </div>}
     </div>
   </ExerciseScreen>;

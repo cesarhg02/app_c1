@@ -77,3 +77,11 @@ Los textos (`src/app/legalTexts.ts`) los ha escrito Claude y no son asesoramient
 - Borra historial, la copia interna `c1.tests.bak` y todas las preferencias de la app, y la recarga: vuelven las pantallas de primer uso, en inglés. Si había otra pestaña abierta, también se recarga.
 - No borra los archivos de la app guardados para usarla sin conexión (no son datos de la persona) ni las copias que se hayan guardado como archivo.
 - No se ofrece «guardar copia antes» dentro de la ventana de confirmar. Se puede añadir.
+
+### «Report a mistake»: dónde sale y dónde no (punto 10)
+- **Tarjetas de preposiciones:** la corrección de cada tarjeta pasa sola en 0,75 o 1,5 segundos, así que no daría tiempo a pulsar nada. El enlace está en la lista de fallos de la pantalla de resultado. Consecuencia: una tarjeta que la app dé por buena y esté mal no se puede avisar desde la app, ni tampoco una de un test descartado. Ponerlo en la propia tarjeta exige parar el avance automático: no se ha tocado.
+- **Aciertos que pasan solos** (no / none / not y «¿Qué verbo?»): sin enlace, por el mismo motivo. Sí sale en los fallos y en los aciertos que se quedan en pantalla (escribiendo, pasiva y estilo indirecto).
+- La pantalla de resultado de los demás módulos no repite el enlace.
+- El correo lleva como versión la de `package.json` (hoy 0.1.0, no se sube sola) y el día de la compilación.
+- El correo se escribe en el idioma de la interfaz; con la app en inglés te llegará en inglés.
+- Si no hay app de correo en el móvil, tocar el enlace no hace nada.

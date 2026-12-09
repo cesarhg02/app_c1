@@ -3,6 +3,9 @@ import { TYPES } from '../../data/rs';
 import { flushSync } from 'react-dom';
 import { ExerciseScreen } from '../../app/ExerciseScreen';
 import { markAnswer } from '../../app/markAnswer';
+import { MODULES } from '../../app/modules';
+import { ReportLink } from '../../app/ReportLink';
+import { rsMistake } from '../../app/reportItems';
 import { norm } from '../../engine/rs';
 import { answered, type RsState } from './rsReducer';
 import { t, L } from '../../i18n';
@@ -68,6 +71,7 @@ export function RsTest({ state, draft, onDraft, onCheck, onPass, onNext, onStop,
         <div className="model" lang="en">{item.frame} {item.parts.map((group, index) => <span key={index}>{index > 0 ? ' ' : ''}{group.map((run, j) => run.b ? <b key={j}>{run.t}</b> : <span key={j}>{run.t}</span>)}</span>)}</div>
         {item.also && <p className="meta">{L("Also accepted", "También vale")}: <span lang="en">{item.also}</span></p>}
         <div className="chg">{item.rules.map((rule) => <span key={rule}>{ruleName(rule)}</span>)}</div>
+        <ReportLink mistake={rsMistake(MODULES.rs.title, item, state.ans)} />
       </div>}
     </div>
   </ExerciseScreen>;

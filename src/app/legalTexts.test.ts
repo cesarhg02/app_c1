@@ -30,6 +30,15 @@ describe('textos legales', () => {
     expect(allText(legalDoc('privacy', 'en', owner, 'App'))).toContain('Servidor X');
   });
 
+  it('la privacidad explica «Report a mistake» solo si el botón sale', () => {
+    for (const lang of LANGS) {
+      const heading = lang === 'es' ? 'Avisar de un error' : 'Reporting a mistake';
+      const has = (email: string) => legalDoc('privacy', lang, { ...owner, email }, 'App').sections.some((s) => s.heading === heading);
+      expect(has('[EMAIL]')).toBe(false);
+      expect(has('ana@dominio.es')).toBe(true);
+    }
+  });
+
   it('ambas páginas dan un contacto', () => {
     for (const page of PAGES) expect(legalDoc(page, 'en', owner, 'App').sections.some((s) => s.contact)).toBe(true);
   });

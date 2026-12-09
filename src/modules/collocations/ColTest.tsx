@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { ExerciseScreen } from '../../app/ExerciseScreen';
+import { MODULES } from '../../app/modules';
+import { ReportLink } from '../../app/ReportLink';
+import { colMistake } from '../../app/reportItems';
 import { answered, type ColState } from './colReducer';
 import type { ColModule } from './config';
 import { t, L } from '../../i18n';
@@ -73,6 +76,8 @@ export function ColTest({ mod, state, draft, onDraft, onCheck, onNext, onStop, o
         <div className={`verdict ${correct ? 'ok' : 'ko'}`}>{correct ? L("CORRECT", "CORRECTO") : L("INCORRECT", "INCORRECTO")}</div>
         {!correct && !state.ans && <p className="yours">{t('noAnswer')}</p>}
         <div className="chg"><span style={{ borderLeft: `4px solid ${mod.vc[item.verbs[0]]}` }}>{item.lab}</span><span>{L("Form here", "Aquí")}: {item.model}</span>{otherForms.length > 0 && <span>{L("Also correct", "También vale")}: {otherForms.join(', ')}</span>}</div>
+        {/* Eligiendo, un acierto pasa solo: no daría tiempo a tocarlo. */}
+        {(!correct || state.mode !== 'pick') && <ReportLink mistake={colMistake(MODULES[mod.id].title, item, state.mode, state.ans)} />}
       </div>}
       {state.mode === 'pick' && choices}
     </div>

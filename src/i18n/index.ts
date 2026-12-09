@@ -120,6 +120,7 @@ const TEXTS = {
   youChose: { en: 'You chose:', es: 'Elegiste:' },
   noAnswer: { en: 'No answer given', es: 'Sin respuesta' },
   correctAnswer: { en: 'Correct answer', es: 'Respuesta correcta' },
+  reportMistake: { en: 'Report a mistake', es: 'Avisar de un error' },
   modelAnswer: { en: 'Model answer', es: 'Respuesta modelo' },
   srYours: { en: 'your answer', es: 'tu respuesta' },
   srRight: { en: 'correct answer', es: 'respuesta correcta' },
