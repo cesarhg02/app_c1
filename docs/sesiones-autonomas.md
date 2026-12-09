@@ -193,10 +193,10 @@ Si se publica sin rellenarlos, `[NOMBRE]`, `[EMAIL]` y `[PAÍS]` se ven tal cual
 4. De la revisión: si hay otra pestaña abierta, ahora se entera de los tests nuevos.
 
 ### Commits (rama `lanzamiento/autonomo`)
-- Punto 15: lógica de la racha diaria
-- Punto 15: racha en Practise y en Progress
-- Punto 15: celebración al cumplir el día
-- y el de este informe
+- `fdba453` Punto 15: lógica de la racha diaria
+- `36cd60b` Punto 15: racha en Practise y en Progress
+- `6fc16f0` Punto 15: celebración al cumplir el día
+- y los de este informe
 
 ### Reglas que debes confirmar
 Están en `src/history/streakRules.ts`; el detalle, en `docs/decisiones-pendientes.md` (sesión F).
