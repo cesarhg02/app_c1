@@ -60,3 +60,20 @@ El archivo `.github/dependabot.yml` solo cubre las actualizaciones semanales. Fa
 - «Sin historial» significa sin ningún test guardado. Quien ya haya abierto la app (o cambiado el idioma) sin llegar a hacer un test verá las pantallas una vez.
 - El inglés sale marcado por defecto, como hasta ahora, aunque el móvil esté en español: la primera pantalla va titulada en los dos idiomas. Si César prefiere que se marque el idioma del móvil, es un cambio pequeño.
 - No hay botón para volver a verlas. Tampoco hay «Restaurar copia» dentro de ellas: se restaura desde Ajustes.
+
+## 2026-12-09 · Sesión autónoma D
+
+### Privacy y Terms: los tiene que revisar César o un abogado antes de lanzar (puntos 11 y 34)
+Los textos (`src/app/legalTexts.ts`) los ha escrito Claude y no son asesoramiento legal. Antes del lanzamiento:
+- Rellenar `[NOMBRE]`, `[EMAIL]` y `[PAÍS]` en `src/app/owner.ts`. Si se fusiona a `master` sin rellenar, los marcadores se ven tal cual en la app.
+- **«Contenido propio» no está confirmado.** Las condiciones dicen que ejercicios, frases y explicaciones son material propio de la app. El punto 12 del plan (derechos del contenido de `referencia/`: de dónde salen las listas y las frases, si hay permiso del profesor o del libro) sigue abierto. Si no son tuyos, esa frase hay que cambiarla.
+- No se ha puesto ley aplicable ni juzgados, ni edad mínima, ni la autoridad ante la que reclamar (en España, la AEPD). Es lo que un abogado puede pedir añadir.
+- La frase que limita la responsabilidad («en la medida en que la ley lo permita») y la promesa sobre los correos que te escriban («solo para contestarte y para corregir la app») son compromisos tuyos: confírmalos.
+- La privacidad nombra a GitHub Pages como alojamiento (`host` en `owner.ts`). Cambiarlo al mudarse (puntos 1 y 2).
+- Al tocar los textos, cambiar `legalDate` en `owner.ts`.
+- Las tiendas piden además la política de privacidad en una dirección web propia, no solo dentro de la app. No se ha creado esa página: hace falta dominio.
+
+### Borrar todos los datos
+- Borra historial, la copia interna `c1.tests.bak` y todas las preferencias de la app, y la recarga: vuelven las pantallas de primer uso, en inglés. Si había otra pestaña abierta, también se recarga.
+- No borra los archivos de la app guardados para usarla sin conexión (no son datos de la persona) ni las copias que se hayan guardado como archivo.
+- No se ofrece «guardar copia antes» dentro de la ventana de confirmar. Se puede añadir.

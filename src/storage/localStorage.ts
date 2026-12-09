@@ -4,12 +4,25 @@ import type { Fail, Kind, TestRecord } from './types';
 export interface KeyValue {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+  readonly length: number;
+  key(index: number): string | null;
 }
 
 export const TESTS_KEY = 'c1.tests';
 export const BACKUP_KEY = 'c1.tests.bak';
 export const PREF_PREFIX = 'c1.pref.';
 const VERSION = 1;
+
+/** Las claves que son de esta app (el almacén se comparte con todo lo que haya en la misma dirección). */
+const isOurs = (key: string): boolean => key === TESTS_KEY || key === BACKUP_KEY || key.startsWith(PREF_PREFIX);
+
+/**
+ * ¿Este aviso del navegador (evento «storage», que llega a las OTRAS pestañas) es de un borrado
+ * de datos? La app solo quita claves al borrarlo todo.
+ */
+export const isDeletion = (change: { key: string | null; newValue: string | null }): boolean =>
+  change.key !== null && change.newValue === null && isOurs(change.key);
 
 export interface Storage {
   /** Tests guardados, del más antiguo al más reciente. */
@@ -25,6 +38,11 @@ export interface Storage {
    * que no estén puestas. Si la copia no es válida o no se puede escribir, no cambia nada.
    */
   importData(text: string): Promise<ImportResult>;
+  /**
+   * Borra el historial, su copia interna y todas las preferencias de esta app, sin vuelta atrás.
+   * No toca nada que no sea de la app. Devuelve false si algo no se ha podido borrar.
+   */
+  deleteAll(): Promise<boolean>;
 }
 
 export type ImportResult = { ok: true; added: number } | { ok: false; reason: 'invalid' | 'newer' | 'write' };
@@ -213,6 +231,33 @@ export function createLocalStorage(backend: () => KeyValue): Storage {
       }
       unsaved.clear();
       return true;
+    },
+
+    async deleteAll() {
+      // Lo que solo vive en memoria se olvida pase lo que pase con el dispositivo.
+      unsaved.clear();
+      prefs.clear();
+      let store: KeyValue;
+      const keys: string[] = [];
+      try {
+        store = backend();
+        // La lista se hace antes de borrar: al borrar, las posiciones se mueven.
+        for (let i = 0; i < store.length; i++) {
+          const key = store.key(i);
+          if (key !== null && isOurs(key)) keys.push(key);
+        }
+      } catch {
+        return false;
+      }
+      let ok = true;
+      for (const key of keys) {
+        try {
+          store.removeItem(key);
+        } catch {
+          ok = false;
+        }
+      }
+      return ok;
     },
 
     async getPref(name) {

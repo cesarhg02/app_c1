@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { LANGS } from '../i18n';
+import { legalDoc, type LegalPage } from './legalTexts';
+import { hasEmail, OWNER, type Owner } from './owner';
+
+const PAGES: LegalPage[] = ['privacy', 'terms'];
+const owner: Owner = { ...OWNER, name: 'Ana Prueba', country: { en: 'Spain', es: 'España' }, host: 'Servidor X' };
+const allText = (doc: ReturnType<typeof legalDoc>): string =>
+  [doc.intro, ...doc.sections.flatMap((s) => [s.heading, ...(s.text ?? []), ...(s.list ?? []), ...(s.after ?? [])])].join('\n');
+
+describe('textos legales', () => {
+  it('los dos idiomas tienen las mismas secciones', () => {
+    for (const page of PAGES) {
+      const shape = (lang: 'en' | 'es') =>
+        legalDoc(page, lang, owner, 'App').sections.map((s) => [s.text?.length ?? 0, s.list?.length ?? 0, s.after?.length ?? 0, !!s.contact]);
+      expect(shape('es'), page).toEqual(shape('en'));
+    }
+  });
+
+  it('toman el nombre de la app, el responsable y el país de la configuración', () => {
+    for (const page of PAGES) {
+      for (const lang of LANGS) {
+        const text = allText(legalDoc(page, lang, owner, 'MiApp'));
+        expect(text).toContain('MiApp');
+        expect(text).toContain('Ana Prueba');
+        expect(text).toContain(owner.country[lang]);
+        expect(text).not.toContain('[');
+      }
+    }
+    expect(allText(legalDoc('privacy', 'en', owner, 'App'))).toContain('Servidor X');
+  });
+
+  it('ambas páginas dan un contacto', () => {
+    for (const page of PAGES) expect(legalDoc(page, 'en', owner, 'App').sections.some((s) => s.contact)).toBe(true);
+  });
+
+  it('las condiciones dicen que no hay relación con Cambridge ni garantía de aprobar', () => {
+    const en = allText(legalDoc('terms', 'en', owner, 'App'));
+    expect(en).toContain('not affiliated with, approved by or endorsed by Cambridge University Press & Assessment');
+    expect(en).toContain('does not guarantee');
+    const es = allText(legalDoc('terms', 'es', owner, 'App'));
+    expect(es).toContain('no está afiliada, aprobada ni respaldada por Cambridge University Press & Assessment');
+    expect(es).toContain('no garantiza');
+  });
+});
+
+describe('correo de contacto', () => {
+  it('el marcador y los huecos no cuentan como correo', () => {
+    for (const bad of ['[EMAIL]', '', 'ana', 'ana@', '@dominio.es', 'ana@dominio', 'a b@dominio.es', '[ana@dominio.es]', 'a@b.es?cc=x@y.es']) {
+      expect(hasEmail(bad), bad).toBe(false);
+    }
+  });
+
+  it('una dirección normal sí', () => {
+    for (const good of ['ana@dominio.es', 'ana.prueba+c1@sub.dominio.com']) expect(hasEmail(good), good).toBe(true);
+  });
+});

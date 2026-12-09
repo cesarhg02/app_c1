@@ -5,7 +5,15 @@ import { FIRST_USE_PREF, markFirstUseDone, needsFirstUse } from './firstUse';
 
 const device = () => {
   const data = new Map<string, string>();
-  const memory: KeyValue = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
+  const memory: KeyValue = {
+    getItem: (k) => data.get(k) ?? null,
+    setItem: (k, v) => void data.set(k, v),
+    removeItem: (k) => void data.delete(k),
+    key: (i) => [...data.keys()][i] ?? null,
+    get length() {
+      return data.size;
+    },
+  };
   return createLocalStorage(() => memory);
 };
 

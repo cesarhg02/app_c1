@@ -6,12 +6,12 @@ import { useColSession, type ColSession } from '../modules/collocations/useColSe
 import { useNnSession } from '../modules/nn/useNnSession';
 import type { Cat } from '../modules/prepositions/cards';
 import { pickIds, startTest, toRecord, type Mode, type Scope, type TestState } from '../modules/prepositions/testReducer';
-import { storage, type Kind, type TestRecord } from '../storage';
+import { onDataDeleted, storage, type Kind, type TestRecord } from '../storage';
 import { usePvSession } from '../modules/pv/usePvSession';
 import { useRsSession } from '../modules/rs/useRsSession';
 import { Hub, type Part, type Shortcut } from './Hub';
 import { MODULES } from './modules';
-import { ColView, Done, ExerciseHelp, Home, NnView, PvView, RsView, TestView, WordList } from './lazyViews';
+import { ColView, Done, ExerciseHelp, Home, LegalScreen, NnView, PvView, RsView, TestView, WordList } from './lazyViews';
 import type { HelpKey } from './ExerciseHelp';
 import { LoadError, Loading } from './Loading';
 import { HelpModal } from './HelpModal';
@@ -38,6 +38,7 @@ import { PERSIST_PREF, requestPersistence } from '../storage/persist';
 import { INSTALL_PREF, parseDismissed } from './install';
 import { InstallCard } from './InstallGuide';
 import { FirstUse } from './FirstUseScreens';
+import type { LegalPage } from './legalTexts';
 import { markFirstUseDone, needsFirstUse } from './firstUse';
 
 type View =
@@ -47,6 +48,8 @@ type View =
   | { name: 'history' }
   | { name: 'review' }
   | { name: 'settings' }
+  | { name: 'privacy' }
+  | { name: 'terms' }
   | { name: 'col'; id: ColId }
   | { name: 'nn' }
   | { name: 'pv' }
@@ -145,11 +148,14 @@ export function App() {
     });
   }, []);
 
+  // Si se borran los datos en otra pestaña, esta empieza de cero: no debe volver a guardar nada de antes.
+  useEffect(() => onDataDeleted(() => window.location.reload()), []);
+
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [view.name]);
 
-  const go = (name: Tab | 'prep' | 'list' | 'settings') => setView({ name } as View);
+  const go = (name: Tab | 'prep' | 'list' | 'settings' | LegalPage) => setView({ name } as View);
 
   const changeLang = (value: Lang) => {
     showLang(value);
@@ -200,11 +206,14 @@ export function App() {
     setView({ name: 'col', id: part });
   };
 
-  // El «atrás» del móvil sube un nivel: módulo o pestaña → portada; lista o resultado → módulo.
+  // El «atrás» del móvil sube un nivel: módulo o pestaña → portada; lista o resultado → módulo;
+  // texto legal → Ajustes.
   const sentenceSession = view.name === 'col' ? sessions[view.id] : view.name === 'nn' ? nn : view.name === 'pv' ? pv : view.name === 'rs' ? rs : null;
-  const nested = view.name === 'list' || view.name === 'done' || !!sentenceSession?.result;
+  const legal: LegalPage | null = view.name === 'privacy' || view.name === 'terms' ? view.name : null;
+  const nested = view.name === 'list' || view.name === 'done' || legal !== null || !!sentenceSession?.result;
   const up = () => {
     if (view.name === 'list' || view.name === 'done') go('prep');
+    else if (legal) go('settings');
     else if (sentenceSession?.result) sentenceSession.clearResult();
     else go('hub');
   };
@@ -279,13 +288,13 @@ export function App() {
   };
 
   const tab: Tab | null = view.name === 'hub' || view.name === 'review' || view.name === 'history' ? view.name : null;
-  const part: Part | null = view.name === 'col' ? view.id : view.name === 'nn' || view.name === 'pv' || view.name === 'rs' ? view.name : tab || view.name === 'settings' ? null : 'prep';
+  const part: Part | null = view.name === 'col' ? view.id : view.name === 'nn' || view.name === 'pv' || view.name === 'rs' ? view.name : tab || legal || view.name === 'settings' ? null : 'prep';
   const changeTheme = (value: Theme) => {
     setTheme(value);
     applyTheme(value);
     void storage.setPref('theme', value);
   };
-  const title = tab ? (tab === 'hub' ? BRAND.name : t(tab === 'review' ? 'tabReview' : 'tabProgress')) : view.name === 'list' ? L("Word list", "Lista de palabras") : view.name === 'settings' ? t('settings') : MODULES[part!].title;
+  const title = tab ? (tab === 'hub' ? BRAND.name : t(tab === 'review' ? 'tabReview' : 'tabProgress')) : view.name === 'list' ? L("Word list", "Lista de palabras") : view.name === 'settings' ? t('settings') : legal ? t(legal) : MODULES[part!].title;
 
   return (
     <>
@@ -341,7 +350,8 @@ export function App() {
           loadTheme();
           loadLang();
           loadBackupDate();
-        }} lastBackup={lastBackup} onBackedUp={loadBackupDate} hasHistory={tests.length > 0} />}
+        }} lastBackup={lastBackup} onBackedUp={loadBackupDate} hasHistory={tests.length > 0} onLegal={go} />}
+        {legal && <LegalScreen page={legal} />}
         {view.name === 'history' && <BackupReminder due={backupDue(tests.map((test) => test.at), lastBackup, Date.now())} onSaved={loadBackupDate} />}
         {view.name === 'history' && (
           <History tests={tests} kind={historyKind ?? tests[tests.length - 1]?.kind ?? mode} onKind={setHistoryKind} note={saved ? L("History saved in this browser only.", "El historial se guarda solo en este navegador.") : L("Could not save on this device; recent results are kept only while the app stays open.", "No se ha podido guardar en este dispositivo; los últimos resultados se conservan solo mientras la app siga abierta.")} />

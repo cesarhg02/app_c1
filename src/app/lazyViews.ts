@@ -11,3 +11,4 @@ export const Home = lazy(() => import('../modules/prepositions/Home').then((m) =
 export const Done = lazy(() => import('../modules/prepositions/Done').then((m) => ({ default: m.Done })));
 export const WordList = lazy(() => import('../modules/prepositions/WordList').then((m) => ({ default: m.WordList })));
 export const ExerciseHelp = lazy(() => import('./ExerciseHelp').then((m) => ({ default: m.ExerciseHelp })));
+export const LegalScreen = lazy(() => import('./LegalScreen').then((m) => ({ default: m.LegalScreen })));
