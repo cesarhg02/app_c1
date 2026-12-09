@@ -63,3 +63,44 @@ Nada de esto se ha podido probar en un móvil real:
 - **Con dominio:** poner `og:image` (y `og:url`) con URL absoluta; crear `sitemap.xml` y `robots.txt` con la dirección real; dar de alta el sitio en Google Search Console (punto 32 del plan).
 - **Con nombre definitivo:** cambiar `src/app/brand.ts`, ejecutar `node scripts/make-og-image.mjs`, y revisar `lang`, el icono y las capturas.
 - Fusionar la rama a `master` (lo que dispara el despliegue) queda en manos de César.
+
+## C · 2026-12-09 (rama `lanzamiento/autonomo`, sin push ni cambios en `master`)
+
+### Qué se ha hecho
+1. **Punto 6 · guía de instalación.** Si la app no está instalada, en la portada sale una tarjeta que se cierra con × y no vuelve en 30 días. En Chrome/Android lleva un botón «Install» (se guarda `beforeinstallprompt`); en Safari de iPhone/iPad, «Compartir → Añadir a pantalla de inicio», el aviso de los 7 días y una ventana con los tres pasos dibujados; en otros navegadores de iOS, que se abra en Safari. En Ajustes hay un apartado fijo «Install the app / Instala la app». Con tests ya guardados en iPhone, avisa de guardar antes una copia, porque la app instalada puede empezar vacía.
+2. **Punto 7 · primer uso.** Tres pantallas que se saltan con «Skip»: idioma, para qué sirve cada pestaña y que el progreso está solo en el dispositivo y conviene hacer copias. Salen solo sin historial. El «atrás» del móvil vuelve a la pantalla anterior y en la primera sale de la app. Con «reducir movimiento» no hay animación.
+
+Dos preferencias nuevas, `install-dismissed` y `first-use`: son del dispositivo, no viajan en la copia y no cambian el formato del historial.
+
+### Commits (rama `lanzamiento/autonomo`)
+- `de0b45b` Punto 6: guía de instalación
+- `0a3720d` Punto 7: primer uso
+- y el de este informe
+
+### Comprobado
+- 35 archivos, 277 pruebas en verde (`npx vitest run --dir src`); `npm run build` correcto.
+- Revisión de Codex (`high`) en las dos tareas, y los tests de la detección delegados a Codex (`docs/registro-codex.md`). Ningún bug.
+- En Edge sin ventana, imitando iPhone (Safari y Chrome) y Android, 44 comprobaciones: tarjeta, botón, cierre y vuelta a los 31 días, pasos, «atrás», primer uso, pantalla de 360 × 640. **No es un móvil real**, y la señal de instalación de Android fue simulada.
+
+### Qué probar
+Nada de esto está publicado: para verlo en el móvil hay que publicarlo (fusionar a `master`). Tu app ya instalada tiene historial, así que no verá las pantallas de primer uso. **No borres los datos del sitio** para verlas: usa una pestaña privada.
+
+**iPhone**
+1. Safari, pestaña privada: salen las tres pantallas. Elige «Español», avanza, vuelve atrás (botón y gesto) y termina.
+2. Después sale la tarjeta. Abre «Ver los pasos» y compara los nombres con los de tu iPhone («Compartir», el botón •••, «Añadir a pantalla de inicio»).
+3. Cierra la tarjeta con × y recarga: no debe volver.
+4. En Safari normal, instala siguiendo los pasos. Abierta desde el icono no debe salir la tarjeta, y Ajustes dirá «Ya estás usando la app instalada».
+5. Si tenías tests hechos en Safari, mira si la app instalada empieza vacía (es lo que dice el aviso). Prueba a guardar la copia en Safari y restaurarla en la instalada.
+6. Chrome en el iPhone: la tarjeta debe pedir abrirla en Safari.
+
+**Android**
+1. Chrome en incógnito: salen las tres pantallas; el botón «atrás» vuelve a la anterior y en la primera sale. En incógnito no habrá botón «Instalar».
+2. Chrome normal, con la app sin instalar: la tarjeta con «Instalar» puede tardar unos segundos (la señal la decide Chrome).
+3. Pulsa «Instalar» y cancela: la tarjeta se cierra. En otra ocasión (o desde Ajustes tras recargar), acepta: debe instalarse.
+4. Abierta desde el icono: sin tarjeta.
+
+### Pendiente
+- Probar en un iPhone y un Android de verdad.
+- Confirmar las decisiones de `docs/decisiones-pendientes.md` (cuándo sale la tarjeta, idioma marcado por defecto, quién ve el primer uso).
+- El JavaScript principal pasa de 492,9 a 503,9 kB (153,2 comprimido) y Vite vuelve a avisar de que supera 500 kB. No rompe nada; se resuelve con la división de los bancos de frases que quedó pendiente en la sesión A.
+- Fusionar la rama a `master` (lo que dispara el despliegue) queda en manos de César.
