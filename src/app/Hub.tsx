@@ -6,6 +6,7 @@ import { COL } from '../modules/collocations/config';
 import { CARDS } from '../modules/prepositions/cards';
 import type { Kind, TestRecord } from '../storage/types';
 import { MODULES, type Part } from './modules';
+import { StreakLine } from './StreakLine';
 
 export type { Part } from './modules';
 
@@ -41,6 +42,7 @@ export function Hub({ tests, shortcuts, pending, onOpen, onReview }: {
           <span className="go">{s.detail} <span aria-hidden="true">→</span></span>
         </button>
       ))}
+      <StreakLine tests={tests} />
       {pending > 0 && (
         <button type="button" className="notice" onClick={onReview}>
           <span>{pending} {t('toReview')}</span><span aria-hidden="true">→</span>

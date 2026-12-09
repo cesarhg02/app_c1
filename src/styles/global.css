@@ -349,6 +349,16 @@ header{margin-bottom:12px}
 .switch[aria-checked=true] i{background:var(--ink);border-color:var(--ink)}
 .switch[aria-checked=true] i::after{background:var(--bg);transform:translateX(24px)}
 #vibrationWhy{margin:4px 0 0}
+/* racha diaria: tres cartas en abanico, apagadas hasta que hoy cuente */
+.fan{flex:none;position:relative;width:28px;height:20px}
+.fan i{position:absolute;top:2px;left:8px;width:12px;height:17px;border-radius:3px;border:1px solid var(--surf)}
+.fan i:nth-child(1){left:1px;background:var(--v);transform:rotate(-14deg)}
+.fan i:nth-child(2){top:0;background:var(--n)}
+.fan i:nth-child(3){left:15px;background:var(--a);transform:rotate(14deg)}
+.fan.off i{background:var(--line);border-color:var(--edge)}
+.streak{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;margin:0 2px 10px;font-size:14px;color:var(--mute)}
+.streak b{color:var(--ink)}
+.streakbox{margin-bottom:18px}.streakbox .summary{margin-bottom:6px}.streakbox .note{margin:0 2px}
 /* borrar datos y textos legales */
 .btn.danger{color:var(--miss);border-color:var(--miss)}
 .legal .note{margin:0}

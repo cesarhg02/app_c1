@@ -24,6 +24,10 @@ const isOurs = (key: string): boolean => key === TESTS_KEY || key === BACKUP_KEY
 export const isDeletion = (change: { key: string | null; newValue: string | null }): boolean =>
   change.key !== null && change.newValue === null && isOurs(change.key);
 
+/** ¿El aviso es de que otra pestaña ha guardado o restaurado tests? */
+export const isHistoryChange = (change: { key: string | null; newValue: string | null }): boolean =>
+  change.key === TESTS_KEY && change.newValue !== null;
+
 export interface Storage {
   /** Tests guardados, del más antiguo al más reciente. */
   loadTests(): Promise<TestRecord[]>;

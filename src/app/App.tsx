@@ -6,7 +6,7 @@ import { useColSession, type ColSession } from '../modules/collocations/useColSe
 import { useNnSession } from '../modules/nn/useNnSession';
 import type { Cat } from '../modules/prepositions/cards';
 import { pickIds, startTest, toRecord, type Mode, type Scope, type TestState } from '../modules/prepositions/testReducer';
-import { onDataDeleted, storage, type Kind, type TestRecord } from '../storage';
+import { onDataDeleted, onHistoryChanged, storage, type Kind, type TestRecord } from '../storage';
 import { usePvSession } from '../modules/pv/usePvSession';
 import { useRsSession } from '../modules/rs/useRsSession';
 import { Hub, type Part, type Shortcut } from './Hub';
@@ -152,6 +152,8 @@ export function App() {
 
   // Si se borran los datos en otra pestaña, esta empieza de cero: no debe volver a guardar nada de antes.
   useEffect(() => onDataDeleted(() => window.location.reload()), []);
+  // Y si otra pestaña termina un test, se recarga el historial: la racha no debe quedarse atrás.
+  useEffect(() => onHistoryChanged(() => void storage.loadTests().then(setTests)), []);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });

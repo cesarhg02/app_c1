@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BACKUP_KEY, createLocalStorage, isDeletion, TESTS_KEY, type KeyValue } from './localStorage';
+import { BACKUP_KEY, createLocalStorage, isDeletion, isHistoryChange, TESTS_KEY, type KeyValue } from './localStorage';
 import type { TestRecord } from './types';
 
 class Memory implements KeyValue {
@@ -263,6 +263,13 @@ describe('borrar todos los datos', () => {
     expect(isDeletion({ key: 'c1.pref.lang', newValue: 'es' })).toBe(false);
     expect(isDeletion({ key: 'otra', newValue: null })).toBe(false);
     expect(isDeletion({ key: null, newValue: null })).toBe(false);
+  });
+
+  it('distingue cuándo otra pestaña ha guardado tests', () => {
+    expect(isHistoryChange({ key: TESTS_KEY, newValue: '{}' })).toBe(true);
+    expect(isHistoryChange({ key: TESTS_KEY, newValue: null })).toBe(false);
+    expect(isHistoryChange({ key: BACKUP_KEY, newValue: '{}' })).toBe(false);
+    expect(isHistoryChange({ key: 'c1.pref.lang', newValue: 'es' })).toBe(false);
   });
 
   it('avisa si no hay acceso al almacén', async () => {
