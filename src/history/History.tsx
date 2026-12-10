@@ -5,6 +5,7 @@ import { CAT, cardById } from '../modules/prepositions/cards';
 import type { Kind, TestRecord } from '../storage/types';
 import { fmtDate, fmtTime, KIND_LABEL, pct, SCOPE_LABEL } from './stats';
 import { Chart } from './Chart';
+import { StreakSummary } from './StreakSummary';
 import { t, L } from '../i18n';
 import { COL } from '../modules/collocations/config';
 import { CARDS } from '../modules/prepositions/cards';
@@ -34,6 +35,7 @@ export function History({ tests, kind, onKind, note }: { tests: readonly TestRec
 
   return (
     <section id="vHist" className="view">
+      <StreakSummary tests={tests} />
       <label className="pick">{t('exercise')}
         <select id="hKind" value={kind} onChange={(event) => onKind(event.target.value as Kind)}>
           {KINDS.map((value) => <option key={value} value={value}>{optionLabel(value)}</option>)}

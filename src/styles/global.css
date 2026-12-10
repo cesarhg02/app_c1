@@ -126,6 +126,17 @@ button{font:inherit;color:inherit}
 .exfoot{display:flex;flex-wrap:wrap;gap:10px;padding:8px 16px var(--lift)}
 .exfoot .btn{min-height:60px;font-size:18px;border-radius:16px}.exfoot .primary{flex:1}
 .exfoot .clpick{flex-basis:100%;margin:0}
+/* «Check» se transforma en el resultado: «Don't know» se encoge y el mismo botón crece y cambia de color. */
+.exfoot .btn{transition:transform .15s,background .25s,color .25s,border-color .25s}
+.exfoot .pass{max-width:200px;overflow:hidden;white-space:nowrap;transition:max-width .3s,padding .3s,margin .3s,opacity .2s,visibility .3s,transform .15s}
+.exfoot .pass.gone{max-width:0;padding:0;border-width:0;margin-right:-10px;opacity:0;visibility:hidden}
+.exfoot .result{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px}
+.exfoot .result.good{background:var(--hit);border-color:var(--hit);color:var(--surf);animation:pulse-wide .4s ease-out .15s}
+.exfoot .result.bad{background:var(--miss);border-color:var(--miss);color:var(--surf)}
+/* Pulso breve en la respuesta acertada */
+.opt.good,.fbox.good{animation:pulse .4s ease-out}
+@keyframes pulse{40%{transform:scale(1.08)}}
+@keyframes pulse-wide{40%{transform:scale(1.03)}}
 .exbody .frame{margin:14px 0 8px}
 .exbody .rsin{display:block;resize:none;background:var(--surf)}
 .exbody .rsd{margin:4px 0 2px}
@@ -307,3 +318,61 @@ header{margin-bottom:12px}
 @media(max-width:560px) and (max-height:700px){header{margin-bottom:8px}header h1{font-size:23px}.view .mode{padding:6px 12px}.view .modes{margin:8px 0}.view .chips{margin:8px 0;gap:6px}.view .sizes{margin:6px 0 4px}}
 /* la marca ✓ no se separa del nombre, aunque sea largo */
 .view .chip b{display:flex}
+
+.notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:6px 6px 6px 16px;background:var(--surf);border:1px solid var(--line);border-radius:14px;font-size:14px;color:var(--mute)}.notice .btn{min-height:40px;padding:0 16px;font-size:14px}
+.loading{display:flex;flex-direction:column;align-items:center;gap:16px;padding:64px 24px;text-align:center;color:var(--mute)}
+/* guía de instalación: una carta con otra asomando debajo */
+.install{position:relative;background:var(--surf);border:1px solid var(--edge);border-radius:18px;padding:14px 16px;margin-bottom:18px;box-shadow:0 6px 0 var(--line)}
+.install h2{font-size:18px;margin:0;padding-right:44px;min-height:32px}
+.install p{margin:4px 0 0;font-size:14px}
+.install .btn{width:100%;margin-top:10px}
+.install .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:24px}
+.steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.steps li{display:flex;align-items:center;gap:12px;font-size:15px}
+.steps svg{flex:none;width:36px;height:36px;padding:7px;border:1px solid var(--line);border-radius:10px;background:var(--bg);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#installPanel .row .btn{flex:1}
+/* primer uso: una carta por pantalla, con otra asomando */
+.firsttop{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.dots3{display:flex;gap:8px;margin:0}.dots3 i{width:10px;height:10px;border-radius:99px;background:var(--line);border:1px solid var(--edge)}.dots3 i.on{width:26px;background:var(--ink);border-color:var(--ink)}
+.firstcard{background:var(--surf);border:1px solid var(--edge);border-radius:22px;padding:24px 20px;margin-bottom:8px;box-shadow:0 8px 0 var(--line)}
+.firstcard h1{font-size:28px;margin-bottom:16px}.firstcard h1:focus{outline:none}
+.firstcard p{margin:0 0 10px}.firstcard .note{margin:14px 0 0;font-size:14px}
+.langs{display:grid;gap:10px}
+.langs button{min-height:60px;border:2px solid var(--edge);border-radius:16px;background:none;font:700 19px "Familjen Grotesk",system-ui,sans-serif;cursor:pointer}
+.langs button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.langs button[aria-pressed=true]::before{content:"✓ ";content:"✓ " / ""}
+.firstcard .steps{margin:0;gap:16px}
+/* interruptor de Ajustes: toda la fila se toca */
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0;border:0;background:none;text-align:left;font:700 22px "Familjen Grotesk",system-ui,sans-serif;cursor:pointer}
+.switch i{flex:none;position:relative;width:56px;height:32px;border-radius:99px;border:2px solid var(--edge);transition:background .2s,border-color .2s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--edge);transition:transform .2s,background .2s}
+.switch[aria-checked=true] i{background:var(--ink);border-color:var(--ink)}
+.switch[aria-checked=true] i::after{background:var(--bg);transform:translateX(24px)}
+#vibrationWhy{margin:4px 0 0}
+/* racha diaria: tres cartas en abanico, apagadas hasta que hoy cuente */
+.fan{flex:none;position:relative;width:28px;height:20px}
+.fan i{position:absolute;top:2px;left:8px;width:12px;height:17px;border-radius:3px;border:1px solid var(--surf)}
+.fan i:nth-child(1){left:1px;background:var(--v);transform:rotate(-14deg)}
+.fan i:nth-child(2){top:0;background:var(--n)}
+.fan i:nth-child(3){left:15px;background:var(--a);transform:rotate(14deg)}
+.fan.off i{background:var(--line);border-color:var(--edge)}
+.streak{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;margin:0 2px 10px;font-size:14px;color:var(--mute)}
+.streak b{color:var(--ink)}
+.streakbox{margin-bottom:18px}.streakbox .summary{margin-bottom:6px}.streakbox .note{margin:0 2px}
+.cheer{display:flex;align-items:center;gap:18px;margin-bottom:10px;padding:10px 18px;background:var(--surf);border:2px solid var(--a);border-radius:16px;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.cheer .fan{scale:1.4}
+.cheer .fan i{animation:fan .6s cubic-bezier(.3,1.6,.5,1) .25s backwards}
+@keyframes fan{from{left:8px;transform:none}}
+.cheer p{margin:0}.cheer b{display:block;font:700 19px "Familjen Grotesk",system-ui,sans-serif}.cheer span{font-size:14px;color:var(--mute)}
+/* borrar datos y textos legales */
+.btn.danger{color:var(--miss);border-color:var(--miss)}
+.legal .note{margin:0}
+.legal h2{margin:20px 0 6px;font-size:18px}
+.legal p,.legal ul{margin:8px 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.legal ul{padding-left:20px}
+.legal li{margin:4px 0}
+.legal a{color:inherit}
+#vSettings h2+.row{margin-top:14px}
+/* avisar de un error */
+.report{display:flex;align-items:center;align-self:flex-start;width:fit-content;min-height:44px;margin:4px 0 -10px;font-size:14px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.rsf .report{margin:0 0 -10px}

@@ -1,46 +1,28 @@
-// Ajustes: tema y copia de seguridad.
+// Ajustes: idioma, tema, vibración, copia de seguridad, instalación, textos legales y borrar los datos.
 import { useRef, useState } from 'react';
 import { t, type TextKey, LANGS, type Lang } from '../i18n';
 import { storage, type ImportResult } from '../storage';
+import { DeleteData } from './DeleteData';
+import { InstallPanel } from './InstallGuide';
+import type { LegalPage } from './legalTexts';
+import { saveBackup } from './saveBackup';
 import { THEMES, type Theme } from './theme';
-
-/** En iPhone y iPad, una app instalada puede no guardar descargas: se usa el menú «Compartir». */
-const isApple = (): boolean => /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+import { VibrationSetting } from './VibrationSetting';
 
 /** Cada idioma se llama a sí mismo. */
 const LANG_NAME: Record<Lang, string> = { en: 'English', es: 'Español' };
 
 const THEME_LABEL: Record<Theme, TextKey> = { system: 'themeSystem', light: 'themeLight', dark: 'themeDark' };
 
-export function Settings({ theme, onTheme, lang, onLang, onRestored }: { theme: Theme; onTheme: (theme: Theme) => void; lang: Lang; onLang: (lang: Lang) => void; onRestored: () => void }) {
+export function Settings({ theme, onTheme, lang, onLang, lastBackup, onBackedUp, onRestored, hasHistory, onLegal }: { theme: Theme; onTheme: (theme: Theme) => void; lang: Lang; onLang: (lang: Lang) => void; lastBackup: number | null; onBackedUp: () => void; onRestored: () => void; hasHistory: boolean; onLegal: (page: LegalPage) => void }) {
   const file = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState('');
 
   const save = async () => {
-    const name = `c1-practice-${new Date().toLocaleDateString('sv-SE')}.json`;
-    const content = await storage.exportData();
-    if (isApple()) {
-      const files = [new File([content], name, { type: 'application/json' })];
-      if (navigator.canShare?.({ files })) {
-        try {
-          await navigator.share({ files });
-          return setMessage('');
-        } catch (error) {
-          // Cerrar el menú no es un fallo; con cualquier otro error se intenta la descarga.
-          if ((error as Error).name === 'AbortError') return setMessage('');
-        }
-      }
-    }
-    const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    // Algunos navegadores empiezan la descarga después del clic.
-    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    setMessage(t('copySaved'));
+    const outcome = await saveBackup();
+    if (outcome === 'cancelled') return setMessage('');
+    setMessage(outcome === 'downloaded' ? t('copySaved') : '');
+    onBackedUp();
   };
 
   const explain = (result: ImportResult): string => {
@@ -78,9 +60,11 @@ export function Settings({ theme, onTheme, lang, onLang, onRestored }: { theme: 
           {THEMES.map((value) => <button key={value} type="button" data-theme-option={value} aria-pressed={theme === value} onClick={() => onTheme(value)}>{t(THEME_LABEL[value])}</button>)}
         </div>
       </div>
+      <VibrationSetting />
       <div className="panel section">
         <h2>{t('backup')}</h2>
         <p className="note">{t('backupWhy')}</p>
+        <p className="note" id="lastCopy">{lastBackup === null ? t('noCopyYet') : `${t('lastCopy')} ${new Date(lastBackup).toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`}</p>
         <div className="row">
           <button type="button" className="btn primary" id="saveCopy" onClick={() => void save()}>{t('saveCopy')}</button>
           <button type="button" className="btn" id="restoreCopy" onClick={() => file.current?.click()}>{t('restoreCopy')}</button>
@@ -98,6 +82,15 @@ export function Settings({ theme, onTheme, lang, onLang, onRestored }: { theme: 
         />
         <p className="note" role="status">{message}</p>
       </div>
+      <InstallPanel hasHistory={hasHistory} />
+      <div className="panel section">
+        <h2>{t('legalTitle')}</h2>
+        <div className="row">
+          <button type="button" className="btn" id="toPrivacy" onClick={() => onLegal('privacy')}>{t('privacy')}</button>
+          <button type="button" className="btn" id="toTerms" onClick={() => onLegal('terms')}>{t('terms')}</button>
+        </div>
+      </div>
+      <DeleteData />
     </section>
   );
 }

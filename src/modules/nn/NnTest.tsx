@@ -1,5 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { ExerciseScreen } from '../../app/ExerciseScreen';
+import { MODULES } from '../../app/modules';
+import { slideIn } from '../../app/motion';
+import { ReportLink } from '../../app/ReportLink';
+import { nnMistake } from '../../app/reportItems';
 import { RULES } from '../../data/nn';
 import { fit, splitGap } from '../../engine/nn';
 import { answered, answerLabel, options, rightAnswers, type NnAnswer, type NnState } from './nnReducer';
@@ -14,7 +18,7 @@ export function NnTest({ state, onCheck, onNext, onStop, onDiscard, onLater }: {
   const item = state.items[state.i];
   useEffect(() => {
     if (!item) return;
-    card.current?.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,1.2,.4,1)' });
+    slideIn(card.current);
   }, [state.i]);
   useEffect(() => {
     if (!state.done) return;
@@ -67,6 +71,8 @@ export function NnTest({ state, onCheck, onNext, onStop, onDiscard, onLater }: {
         {!state.correct && state.mode === 'spot' && <p className="yours">{t('youChose')} <s>{state.ans && shownAnswer(state.ans)}</s></p>}
         {!state.correct && state.mode === 'spot' && <p className="yours">{item.ok ? L("The sentence was already correct.", "La frase ya estaba bien.") : <>“{fit(item, item.shown || item.a)}” {L("was wrong: it should be", "estaba mal: tiene que ser")} “{fit(item, solution)}”.</>}</p>}
         {!state.correct && <div className="claude" style={{ borderLeftColor: rule.c }}><b>{ruleName(rule.t)}.</b> {ruleText(item.r)}</div>}
+        {/* Un acierto pasa solo: no daría tiempo a tocarlo. */}
+        {!state.correct && <ReportLink mistake={nnMistake(MODULES.nn.title, item, state.mode, state.ans)} />}
       </div>}
       <div className="clpick">{opts.map((answer) => {
         const isSelected = state.ans === answer;

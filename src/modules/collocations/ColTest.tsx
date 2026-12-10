@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
+import { CheckFooter } from '../../app/CheckFooter';
 import { ExerciseScreen } from '../../app/ExerciseScreen';
+import { MODULES } from '../../app/modules';
+import { slideIn } from '../../app/motion';
+import { ReportLink } from '../../app/ReportLink';
+import { colMistake } from '../../app/reportItems';
 import { answered, type ColState } from './colReducer';
 import type { ColModule } from './config';
 import { t, L } from '../../i18n';
@@ -14,7 +19,7 @@ export function ColTest({ mod, state, draft, onDraft, onCheck, onNext, onStop, o
   const item = state.items[state.i];
   useEffect(() => {
     if (!item) return;
-    card.current?.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,1.2,.4,1)' });
+    slideIn(card.current);
     if (state.mode !== 'type') return;
     const timer = window.setTimeout(() => input.current?.focus({ preventScroll: true }), 40);
     return () => window.clearTimeout(timer);
@@ -62,7 +67,7 @@ export function ColTest({ mod, state, draft, onDraft, onCheck, onNext, onStop, o
     autoNext={state.mode === 'pick' ? onNext : undefined}
     footer={state.mode === 'pick'
       ? state.done && !correct && nextButton
-      : state.done ? nextButton : <><button className="btn" onClick={() => onCheck(null)}>{L("Don't know", "No lo sé")}</button><button className="btn primary" onClick={checkText}>{L("Check", "Comprobar")}</button></>}>
+      : <CheckFooter ref={next} done={state.done} correct={correct} last={state.i + 1 >= total} onPass={() => onCheck(null)} onCheck={checkText} onNext={goNext} />}>
     <div ref={card}>
       <div className="panel rscard">
         <div className="kind"><span>{state.mode === 'pick' ? L('Which verb goes in the gap?', '¿Qué verbo va en el hueco?') : L(`Write the correct form of ${mod.verbList}`, `Escribe la forma correcta de ${mod.verbList}`)}</span></div>
@@ -70,9 +75,12 @@ export function ColTest({ mod, state, draft, onDraft, onCheck, onNext, onStop, o
       </div>
       {state.mode === 'type' && !state.done && <input ref={input} className="rsin" type="text" enterKeyHint="done" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} lang="en" aria-label={L("The verb in the gap", "El verbo del hueco")} placeholder={L("Type only the verb in the gap", "Escribe solo el verbo del hueco")} value={draft} onChange={(event) => onDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); checkText(); } }} />}
       {state.done && <div className={`fb ${correct ? 'ok' : 'ko'}`}>
-        <div className={`verdict ${correct ? 'ok' : 'ko'}`}>{correct ? L("CORRECT", "CORRECTO") : L("INCORRECT", "INCORRECTO")}</div>
+        {/* Escribiendo, el resultado lo dice el propio botón de abajo. */}
+        {state.mode === 'pick' && <div className={`verdict ${correct ? 'ok' : 'ko'}`}>{correct ? L("CORRECT", "CORRECTO") : L("INCORRECT", "INCORRECTO")}</div>}
         {!correct && !state.ans && <p className="yours">{t('noAnswer')}</p>}
         <div className="chg"><span style={{ borderLeft: `4px solid ${mod.vc[item.verbs[0]]}` }}>{item.lab}</span><span>{L("Form here", "Aquí")}: {item.model}</span>{otherForms.length > 0 && <span>{L("Also correct", "También vale")}: {otherForms.join(', ')}</span>}</div>
+        {/* Eligiendo, un acierto pasa solo: no daría tiempo a tocarlo. */}
+        {(!correct || state.mode !== 'pick') && <ReportLink mistake={colMistake(MODULES[mod.id].title, item, state.mode, state.ans)} />}
       </div>}
       {state.mode === 'pick' && choices}
     </div>

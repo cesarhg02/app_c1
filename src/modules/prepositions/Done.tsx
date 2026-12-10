@@ -1,4 +1,7 @@
 import type { CSSProperties } from 'react';
+import { MODULES } from '../../app/modules';
+import { ReportLink } from '../../app/ReportLink';
+import { cardMistake } from '../../app/reportItems';
 import { ResultScreen } from '../../app/ResultScreen';
 import { KIND_LABEL } from '../../history/stats';
 import type { TestRecord } from '../../storage/types';
@@ -12,6 +15,8 @@ export function Done({ record, onRetry, onHome }: { record: TestRecord; onRetry:
     return [
       <div className="rsf" key={card.id}>
         <span className="tag" style={{ '--c': CAT[card.k].c } as CSSProperties}>{card.plain}<em>{L("you put", "pusiste")} {record.wrong[card.id] || ''}</em></span>
+        {/* La corrección de la tarjeta pasa sola: el aviso de error se da desde aquí, con calma. */}
+        <ReportLink mistake={cardMistake(MODULES.prep.title, card, record.wrong[card.id] || '')} />
       </div>,
     ];
   });

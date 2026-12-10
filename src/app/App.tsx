@@ -1,30 +1,22 @@
 // Estado de la app: qué pantalla se ve, ajustes de la práctica e historial.
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { History } from '../history/History';
-import { ColView } from '../modules/collocations/ColView';
 import { COL, type ColId } from '../modules/collocations/config';
-import { ColHelp } from '../modules/collocations/help';
 import { useColSession, type ColSession } from '../modules/collocations/useColSession';
-import { NnHelp } from '../modules/nn/help';
-import { NnView } from '../modules/nn/NnView';
 import { useNnSession } from '../modules/nn/useNnSession';
 import type { Cat } from '../modules/prepositions/cards';
-import { Done } from '../modules/prepositions/Done';
-import { PrepHelp } from '../modules/prepositions/help';
-import { Home } from '../modules/prepositions/Home';
 import { pickIds, startTest, toRecord, type Mode, type Scope, type TestState } from '../modules/prepositions/testReducer';
-import { TestView } from '../modules/prepositions/TestView';
-import { WordList } from '../modules/prepositions/WordList';
-import { storage, type Kind, type TestRecord } from '../storage';
-import { PvHelp } from '../modules/pv/help';
-import { PvView } from '../modules/pv/PvView';
+import { onDataDeleted, onHistoryChanged, storage, type Kind, type TestRecord } from '../storage';
 import { usePvSession } from '../modules/pv/usePvSession';
-import { RsHelp } from '../modules/rs/help';
-import { RsView } from '../modules/rs/RsView';
 import { useRsSession } from '../modules/rs/useRsSession';
-import { HelpModal } from './HelpModal';
 import { Hub, type Part, type Shortcut } from './Hub';
 import { MODULES } from './modules';
+import { ColView, Done, ExerciseHelp, Home, LegalScreen, NnView, PvView, RsView, TestView, WordList } from './lazyViews';
+import type { HelpKey } from './ExerciseHelp';
+import { LoadError, Loading } from './Loading';
+import { HelpModal } from './HelpModal';
+import { BRAND } from './brand';
+import { consumeStartTab } from './startTab';
 import { TabBar, type Tab } from './TabBar';
 import { LEVEL, useBackLayer } from './useBackLayer';
 import { lastPractice } from '../history/lastPractice';
@@ -34,8 +26,24 @@ import { Review, ROUND } from './Review';
 import { Settings } from './Settings';
 import { useSavedSelection } from './useSavedSelection';
 import { applyTheme, asTheme, type Theme } from './theme';
+import { asVibration, setVibration, VIBRATION_PREF } from './vibration';
 import { SCOPE_LABEL, KIND_LABEL } from '../history/stats';
 import { t, L, asLang, setLang, type Lang } from '../i18n';
+import { useRegisterSW } from 'virtual:pwa-register/react';
+import { showUpdateNotice, UPDATE_CHECK_MS } from './updateRule';
+import { UpdateNotice } from './UpdateNotice';
+import { BackupReminder } from './BackupReminder';
+import { backupDue, parseBackupDate } from './backupRule';
+import { LAST_BACKUP_PREF } from './saveBackup';
+import { PERSIST_PREF, requestPersistence } from '../storage/persist';
+import { INSTALL_PREF, parseDismissed } from './install';
+import { InstallCard } from './InstallGuide';
+import { FirstUse } from './FirstUseScreens';
+import type { LegalPage } from './legalTexts';
+import { TestsContext } from './testsContext';
+import { markFirstUseDone, needsFirstUse } from './firstUse';
+import { LangPrompt } from './LangPromptDialog';
+import { answerLangPrompt, browserLang, startLang } from './langPrompt';
 
 type View =
   | { name: 'hub' }
@@ -44,6 +52,8 @@ type View =
   | { name: 'history' }
   | { name: 'review' }
   | { name: 'settings' }
+  | { name: 'privacy' }
+  | { name: 'terms' }
   | { name: 'col'; id: ColId }
   | { name: 'nn' }
   | { name: 'pv' }
@@ -52,8 +62,13 @@ type View =
   | { name: 'done'; record: TestRecord };
 
 
+// Pestaña de los accesos directos del manifest (?tab=review). Se lee una sola vez al cargar el módulo.
+const START_TAB = typeof window === 'undefined' ? null : consumeStartTab(window.location, window.history);
+
+let updateTimer: ReturnType<typeof setInterval> | undefined;
+
 export function App() {
-  const [view, setView] = useState<View>({ name: 'hub' });
+  const [view, setView] = useState<View>({ name: START_TAB ?? 'hub' } as View);
   const [tests, setTests] = useState<TestRecord[]>([]);
   const [saved, setSaved] = useState(true);
   const [lang, setLangState] = useState<Lang>('en');
@@ -62,14 +77,24 @@ export function App() {
   const [sel, setSel] = useState<Record<Cat, boolean>>({ v: true, n: true, a: true });
   const [size, setSize] = useState(0);
   const [theme, setTheme] = useState<Theme>('system');
+  const [lastBackup, setLastBackup] = useState<number | null>(null);
+  // Pantallas de primer uso; null mientras no se sabe, para no enseñar la portada un instante.
+  const [firstUse, setFirstUse] = useState<boolean | null>(null);
+  // Ventana que recomienda el inglés (móvil en español, primera vez); null mientras no se sabe.
+  const [langAsk, setLangAsk] = useState<boolean | null>(null);
+  const [langAnswered, setLangAnswered] = useState(false);
+  // Cuándo se cerró la tarjeta de instalar; undefined mientras no se ha leído, para que no parpadee.
+  const [installDismissed, setInstallDismissed] = useState<number | null | undefined>(undefined);
   // Test de tarjetas dejado a medias; como los de frases, se conserva mientras la app siga abierta.
   const [paused, setPaused] = useState<TestState | null>(null);
   const savedCats = useSavedSelection<Cat>('prep-cats', ['v', 'n', 'a'], setSel);
-  const [help, setHelp] = useState<'prep' | 'nn' | 'pv' | 'rs' | ColId | null>(null);
+  const [help, setHelp] = useState<HelpKey | null>(null);
 
   const saveRecord = (record: TestRecord) => {
     void storage.saveTest(record).then(async (ok) => {
       setSaved(ok);
+      // Al guardar el primer test se pide que el navegador no borre lo guardado (una vez por dispositivo).
+      if (ok) void requestPersistence(navigator.storage, { get: () => storage.getPref(PERSIST_PREF), set: (v) => storage.setPref(PERSIST_PREF, v) });
       setTests(await storage.loadTests());
     });
   };
@@ -82,6 +107,23 @@ export function App() {
   const pv = usePvSession(saveRecord);
   const rs = useRsSession(saveRecord);
 
+  // Versión nueva: el aviso espera a que no haya ningún ejercicio sin terminar (ver updateRule.ts).
+  const {
+    needRefresh: [needRefresh],
+    updateServiceWorker,
+  } = useRegisterSW({
+    onRegisteredSW(_url, registration) {
+      // Solo una comprobación periódica, aunque el registro se repita.
+      clearInterval(updateTimer);
+      if (registration) updateTimer = setInterval(() => void registration.update(), UPDATE_CHECK_MS);
+    },
+  });
+  const updateReady = showUpdateNotice(needRefresh, {
+    cardsOnScreen: view.name === 'test',
+    cardsPaused: paused !== null,
+    sentenceRuns: [sessions.cl.run, sessions.gm.run, nn.run, pv.run, rs.run].map((run) => run != null),
+  });
+
   const loadTheme = () => {
     void storage.getPref('theme').then((value) => {
       setTheme(asTheme(value));
@@ -89,28 +131,59 @@ export function App() {
     });
   };
 
+  const loadBackupDate = () => {
+    void storage.getPref(LAST_BACKUP_PREF).then((value) => setLastBackup(parseBackupDate(value, Date.now())));
+  };
+
   const showLang = (value: Lang) => {
     setLang(value);
     setLangState(value);
   };
+  // Sin idioma guardado, el del móvil (langPrompt.ts).
   const loadLang = () => {
-    void storage.getPref('lang').then((value) => showLang(asLang(value)));
+    void storage.getPref('lang').then((value) => showLang(value === null ? browserLang() : asLang(value)));
   };
 
   useEffect(() => {
+    void needsFirstUse(storage).then(setFirstUse, () => setFirstUse(false));
     void storage.loadTests().then(setTests);
     loadTheme();
-    loadLang();
+    void startLang(storage, browserLang()).then(
+      ({ lang: start, ask }) => {
+        showLang(start);
+        setLangAsk(ask);
+      },
+      () => setLangAsk(false),
+    );
+    loadBackupDate();
+    void storage.getPref(VIBRATION_PREF).then((value) => setVibration(asVibration(value)));
+    void storage.getPref(INSTALL_PREF).then((value) => setInstallDismissed(parseDismissed(value)));
     void storage.getPref('prep-mode').then((m) => {
       if (m === 'write') setMode('write');
     });
   }, []);
 
+  // Si se borran los datos en otra pestaña, esta empieza de cero: no debe volver a guardar nada de antes.
+  useEffect(() => onDataDeleted(() => window.location.reload()), []);
+  // Y si otra pestaña termina un test, se recarga el historial: la racha no debe quedarse atrás.
+  useEffect(() => onHistoryChanged(() => void storage.loadTests().then(setTests)), []);
+
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [view.name]);
 
-  const go = (name: Tab | 'prep' | 'list' | 'settings') => setView({ name } as View);
+  const go = (name: Tab | 'prep' | 'list' | 'settings' | LegalPage) => setView({ name } as View);
+
+  const changeLang = (value: Lang) => {
+    showLang(value);
+    void storage.setPref('lang', value);
+  };
+
+  const dismissInstall = () => {
+    const now = Date.now();
+    setInstallDismissed(now);
+    void storage.setPref(INSTALL_PREF, String(now));
+  };
 
   const changeMode = (m: Mode) => {
     setMode(m);
@@ -150,30 +223,53 @@ export function App() {
     setView({ name: 'col', id: part });
   };
 
-  // El «atrás» del móvil sube un nivel: módulo o pestaña → portada; lista o resultado → módulo.
+  // El «atrás» del móvil sube un nivel: módulo o pestaña → portada; lista o resultado → módulo;
+  // texto legal → Ajustes.
   const sentenceSession = view.name === 'col' ? sessions[view.id] : view.name === 'nn' ? nn : view.name === 'pv' ? pv : view.name === 'rs' ? rs : null;
-  const nested = view.name === 'list' || view.name === 'done' || !!sentenceSession?.result;
+  const legal: LegalPage | null = view.name === 'privacy' || view.name === 'terms' ? view.name : null;
+  const nested = view.name === 'list' || view.name === 'done' || legal !== null || !!sentenceSession?.result;
   const up = () => {
     if (view.name === 'list' || view.name === 'done') go('prep');
+    else if (legal) go('settings');
     else if (sentenceSession?.result) sentenceSession.clearResult();
     else go('hub');
   };
-  useBackLayer(LEVEL.screen, () => go('hub'), view.name !== 'hub');
+  useBackLayer(LEVEL.screen, () => go('hub'), view.name !== 'hub' && firstUse === false);
   useBackLayer(LEVEL.sub, up, nested);
 
+  // Las pantallas de ejercicio llegan en trozos aparte: mientras bajan se ve «Loading…».
+  const screen = (node: ReactNode) => <LoadError><Suspense fallback={<Loading />}>{node}</Suspense></LoadError>;
+
+  if (firstUse === null || langAsk === null) return null;
+  // Va antes que el primer uso y que la tarjeta de instalar: no se pisan.
+  if (langAsk) {
+    return <LangPrompt onChoose={(value) => {
+      showLang(value);
+      setLangAsk(false);
+      setLangAnswered(true);
+      void answerLangPrompt(storage, value);
+    }} />;
+  }
+  if (firstUse) {
+    return <FirstUse lang={lang} onLang={changeLang} focusTitle={langAnswered} onDone={() => {
+      setFirstUse(false);
+      void markFirstUseDone(storage);
+    }} />;
+  }
+
   if (view.name === 'test') {
-    return <TestView key={view.test.id} initial={view.test} onFinish={finish} onDiscard={() => go('prep')} onLater={(state) => {
+    return screen(<TestView key={view.test.id} initial={view.test} onFinish={finish} onDiscard={() => go('prep')} onLater={(state) => {
       setPaused(state);
       go('hub');
-    }} />;
+    }} />);
   }
 
   const leave = () => go('hub');
   const noop = () => {};
-  if (view.name === 'col' && sessions[view.id].run) return <ColView session={sessions[view.id]} tests={tests} onHelp={noop} onLater={leave} />;
-  if (view.name === 'nn' && nn.run) return <NnView session={nn} tests={tests} onHelp={noop} onLater={leave} />;
-  if (view.name === 'pv' && pv.run) return <PvView session={pv} tests={tests} onHelp={noop} onLater={leave} />;
-  if (view.name === 'rs' && rs.run) return <RsView session={rs} tests={tests} onHelp={noop} onLater={leave} />;
+  if (view.name === 'col' && sessions[view.id].run) return screen(<ColView session={sessions[view.id]} tests={tests} onHelp={noop} onLater={leave} />);
+  if (view.name === 'nn' && nn.run) return screen(<NnView session={nn} tests={tests} onHelp={noop} onLater={leave} />);
+  if (view.name === 'pv' && pv.run) return screen(<PvView session={pv} tests={tests} onHelp={noop} onLater={leave} />);
+  if (view.name === 'rs' && rs.run) return screen(<RsView session={rs} tests={tests} onHelp={noop} onLater={leave} />);
 
   // Atajos de la portada: tests a medias y, si no, lo último que se practicó.
   const show = (part: Part) => {
@@ -218,16 +314,16 @@ export function App() {
   };
 
   const tab: Tab | null = view.name === 'hub' || view.name === 'review' || view.name === 'history' ? view.name : null;
-  const part: Part | null = view.name === 'col' ? view.id : view.name === 'nn' || view.name === 'pv' || view.name === 'rs' ? view.name : tab || view.name === 'settings' ? null : 'prep';
+  const part: Part | null = view.name === 'col' ? view.id : view.name === 'nn' || view.name === 'pv' || view.name === 'rs' ? view.name : tab || legal || view.name === 'settings' ? null : 'prep';
   const changeTheme = (value: Theme) => {
     setTheme(value);
     applyTheme(value);
     void storage.setPref('theme', value);
   };
-  const title = tab ? (tab === 'hub' ? L("C1 English practice", "Inglés C1") : t(tab === 'review' ? 'tabReview' : 'tabProgress')) : view.name === 'list' ? L("Word list", "Lista de palabras") : view.name === 'settings' ? t('settings') : MODULES[part!].title;
+  const title = tab ? (tab === 'hub' ? BRAND.name : t(tab === 'review' ? 'tabReview' : 'tabProgress')) : view.name === 'list' ? L("Word list", "Lista de palabras") : view.name === 'settings' ? t('settings') : legal ? t(legal) : MODULES[part!].title;
 
   return (
-    <>
+    <TestsContext value={tests}>
       <div className={tab ? 'wrap tabbed' : 'wrap'}>
         <header>
           {!tab && <button className="x" type="button" id="back" aria-label={t('back')} onClick={up}>‹</button>}
@@ -241,6 +337,9 @@ export function App() {
             </button>
           )}
         </header>
+        {updateReady && <UpdateNotice onUpdate={() => void updateServiceWorker(true)} />}
+        <LoadError><Suspense fallback={<Loading />}>
+        {view.name === 'hub' && installDismissed !== undefined && <InstallCard dismissedAt={installDismissed} hasHistory={tests.length > 0} onDismiss={dismissInstall} />}
         {view.name === 'hub' && <Hub tests={tests} shortcuts={[...running, ...again()]} pending={queue.reduce((n, q) => n + q.items.length, 0)} onOpen={open} onReview={() => go('review')} />}
         {view.name === 'review' && <Review queue={queue} busy={running.map((r) => r.part)} onReview={startReview} onResume={show} />}
         {view.name === 'col' && <ColView session={sessions[view.id]} tests={tests} onHelp={() => setHelp(view.id)} onLater={leave} />}
@@ -272,24 +371,25 @@ export function App() {
           />
         )}
         {view.name === 'list' && <WordList />}
-        {view.name === 'settings' && <Settings theme={theme} onTheme={changeTheme} lang={lang} onLang={(value) => {
-          showLang(value);
-          void storage.setPref('lang', value);
-        }} onRestored={() => {
+        {view.name === 'settings' && <Settings theme={theme} onTheme={changeTheme} lang={lang} onLang={changeLang} onRestored={() => {
           void storage.loadTests().then(setTests);
           loadTheme();
           loadLang();
-        }} />}
+          loadBackupDate();
+        }} lastBackup={lastBackup} onBackedUp={loadBackupDate} hasHistory={tests.length > 0} onLegal={go} />}
+        {legal && <LegalScreen page={legal} />}
+        {view.name === 'history' && <BackupReminder due={backupDue(tests.map((test) => test.at), lastBackup, Date.now())} onSaved={loadBackupDate} />}
         {view.name === 'history' && (
           <History tests={tests} kind={historyKind ?? tests[tests.length - 1]?.kind ?? mode} onKind={setHistoryKind} note={saved ? L("History saved in this browser only.", "El historial se guarda solo en este navegador.") : L("Could not save on this device; recent results are kept only while the app stays open.", "No se ha podido guardar en este dispositivo; los últimos resultados se conservan solo mientras la app siga abierta.")} />
         )}
+        </Suspense></LoadError>
       </div>
       {tab && <TabBar active={tab} onTab={go} />}
       {help && (
         <HelpModal title={MODULES[help].title} onClose={() => setHelp(null)}>
-          {help === 'prep' ? <PrepHelp /> : help === 'nn' ? <NnHelp /> : help === 'pv' ? <PvHelp /> : help === 'rs' ? <RsHelp /> : <ColHelp mod={COL[help]} />}
+          <LoadError><Suspense fallback={<Loading />}><ExerciseHelp help={help} /></Suspense></LoadError>
         </HelpModal>
       )}
-    </>
+    </TestsContext>
   );
 }

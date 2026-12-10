@@ -7,7 +7,17 @@
     <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/png" href="./favicon.png" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-    <title>C1 English practice</title>
+    <title>%BRAND_NAME%</title>
+    <meta name="description" content="%BRAND_SUMMARY%" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="%BRAND_NAME%" />
+    <meta property="og:description" content="%BRAND_SUMMARY%" />
+    <!-- Ruta relativa a la base mientras no haya dominio; los rastreadores piden una dirección absoluta (ver docs/sesiones-autonomas.md). -->
+    <meta property="og:image" content="./og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="%BRAND_NAME%: %BRAND_DESCRIPTION%" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>
