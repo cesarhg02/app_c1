@@ -91,7 +91,7 @@ Los textos (`src/app/legalTexts.ts`) los ha escrito Claude y no son asesoramient
 
 ### «Check» se transforma en el resultado (punto 35)
 - Solo hay botón «Check» al escribir (pasiva, estilo indirecto y collocations escribiendo). Ahí el mismo botón se pone verde o rojo, dice «✓ Correct» o «✕ Incorrect» y a la derecha «Next →»; tocarlo pasa de frase, como antes.
-- El rótulo grande «CORRECT / INCORRECT» que salía encima de la corrección se ha quitado en esos tres casos, para no decir lo mismo dos veces. La corrección (tu respuesta, la buena, las reglas) sigue igual. Si César lo echa de menos, es volver a poner una línea en cada módulo.
+- El rótulo grande «CORRECT / INCORRECT» que salía encima de la corrección se ha quitado en esos tres casos, para no decir lo mismo dos veces. La corrección (tu respuesta, la buena, las reglas) sigue igual. Si César lo echa de menos, es volver a poner una línea en cada módulo. **Resuelto (10-12-2026):** César eligió «Dejarlo como está». No vuelve el rótulo grande: el botón muestra ✓ / ✕ con texto y color.
 - En los ejercicios de elegir (¿qué verbo?, no / none / not) y en las tarjetas no hay «Check»: se quedan como estaban, con el pulso en la respuesta acertada.
 
 ### Vibración (punto 22)
