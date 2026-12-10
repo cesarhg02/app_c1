@@ -12,7 +12,8 @@ const TITLES: TextKey[] = ['firstLangTitle', 'firstTabsTitle', 'firstSavedTitle'
 
 const TAB_USE = { hub: 'firstPractise', review: 'firstReview', history: 'firstProgress' } as const;
 
-export function FirstUse({ lang, onLang, onDone }: { lang: Lang; onLang: (lang: Lang) => void; onDone: () => void }) {
+/** focusTitle: viene de la ventana del idioma, que al cerrarse deja el foco suelto; se lleva al título. */
+export function FirstUse({ lang, onLang, onDone, focusTitle = false }: { lang: Lang; onLang: (lang: Lang) => void; onDone: () => void; focusTitle?: boolean }) {
   const [step, setStep] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const last = step === TITLES.length - 1;
@@ -22,7 +23,7 @@ export function FirstUse({ lang, onLang, onDone }: { lang: Lang; onLang: (lang: 
   // Al cambiar de carta, el foco va al título para que un lector de pantalla la anuncie.
   useEffect(() => {
     window.scrollTo({ top: 0 });
-    if (step > 0) heading.current?.focus({ preventScroll: true });
+    if (step > 0 || focusTitle) heading.current?.focus({ preventScroll: true });
   }, [step]);
 
   return (

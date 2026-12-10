@@ -58,7 +58,8 @@ El archivo `.github/dependabot.yml` solo cubre las actualizaciones semanales. Fa
 
 ### Primer uso (punto 7)
 - «Sin historial» significa sin ningún test guardado. Quien ya haya abierto la app (o cambiado el idioma) sin llegar a hacer un test verá las pantallas una vez.
-- El inglés sale marcado por defecto, como hasta ahora, aunque el móvil esté en español: la primera pantalla va titulada en los dos idiomas. Si César prefiere que se marque el idioma del móvil, es un cambio pequeño.
+- ~~El inglés sale marcado por defecto, como hasta ahora, aunque el móvil esté en español.~~ **Resuelto (10-12-2026), decisión de César:** si no hay idioma elegido, la app sale en el idioma del móvil (español si el primer idioma del navegador empieza por «es»; si no, inglés). Con el móvil en español, la primera vez sale antes que nada una ventana que recomienda el inglés, con «Cambiar a inglés» y «Seguir en español». Escape y el «atrás» del móvil equivalen a seguir en español. Cualquier respuesta guarda el idioma y la preferencia nueva `lang-asked`, así que no vuelve a salir. Esa preferencia es del dispositivo y no viaja en la copia: quien restaura una copia ya trae su idioma. La ventana va antes que el primer uso y que la tarjeta de instalar. Código en `src/app/langPrompt.ts` y `src/app/LangPromptDialog.tsx`.
+  - Efecto en quien ya usa la app sin haber tocado nunca el idioma (no tiene `lang` guardado) y tiene el móvil en español: al actualizar pasa a verla en español y le sale la ventana una vez.
 - No hay botón para volver a verlas. Tampoco hay «Restaurar copia» dentro de ellas: se restaura desde Ajustes.
 
 ## 2026-12-09 · Sesión autónoma D

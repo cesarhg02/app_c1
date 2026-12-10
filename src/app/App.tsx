@@ -42,6 +42,8 @@ import { FirstUse } from './FirstUseScreens';
 import type { LegalPage } from './legalTexts';
 import { TestsContext } from './testsContext';
 import { markFirstUseDone, needsFirstUse } from './firstUse';
+import { LangPrompt } from './LangPromptDialog';
+import { answerLangPrompt, browserLang, startLang } from './langPrompt';
 
 type View =
   | { name: 'hub' }
@@ -78,6 +80,9 @@ export function App() {
   const [lastBackup, setLastBackup] = useState<number | null>(null);
   // Pantallas de primer uso; null mientras no se sabe, para no enseñar la portada un instante.
   const [firstUse, setFirstUse] = useState<boolean | null>(null);
+  // Ventana que recomienda el inglés (móvil en español, primera vez); null mientras no se sabe.
+  const [langAsk, setLangAsk] = useState<boolean | null>(null);
+  const [langAnswered, setLangAnswered] = useState(false);
   // Cuándo se cerró la tarjeta de instalar; undefined mientras no se ha leído, para que no parpadee.
   const [installDismissed, setInstallDismissed] = useState<number | null | undefined>(undefined);
   // Test de tarjetas dejado a medias; como los de frases, se conserva mientras la app siga abierta.
@@ -134,15 +139,22 @@ export function App() {
     setLang(value);
     setLangState(value);
   };
+  // Sin idioma guardado, el del móvil (langPrompt.ts).
   const loadLang = () => {
-    void storage.getPref('lang').then((value) => showLang(asLang(value)));
+    void storage.getPref('lang').then((value) => showLang(value === null ? browserLang() : asLang(value)));
   };
 
   useEffect(() => {
     void needsFirstUse(storage).then(setFirstUse, () => setFirstUse(false));
     void storage.loadTests().then(setTests);
     loadTheme();
-    loadLang();
+    void startLang(storage, browserLang()).then(
+      ({ lang: start, ask }) => {
+        showLang(start);
+        setLangAsk(ask);
+      },
+      () => setLangAsk(false),
+    );
     loadBackupDate();
     void storage.getPref(VIBRATION_PREF).then((value) => setVibration(asVibration(value)));
     void storage.getPref(INSTALL_PREF).then((value) => setInstallDismissed(parseDismissed(value)));
@@ -228,9 +240,18 @@ export function App() {
   // Las pantallas de ejercicio llegan en trozos aparte: mientras bajan se ve «Loading…».
   const screen = (node: ReactNode) => <LoadError><Suspense fallback={<Loading />}>{node}</Suspense></LoadError>;
 
-  if (firstUse === null) return null;
+  if (firstUse === null || langAsk === null) return null;
+  // Va antes que el primer uso y que la tarjeta de instalar: no se pisan.
+  if (langAsk) {
+    return <LangPrompt onChoose={(value) => {
+      showLang(value);
+      setLangAsk(false);
+      setLangAnswered(true);
+      void answerLangPrompt(storage, value);
+    }} />;
+  }
   if (firstUse) {
-    return <FirstUse lang={lang} onLang={changeLang} onDone={() => {
+    return <FirstUse lang={lang} onLang={changeLang} focusTitle={langAnswered} onDone={() => {
       setFirstUse(false);
       void markFirstUseDone(storage);
     }} />;
