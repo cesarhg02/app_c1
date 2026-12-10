@@ -107,12 +107,14 @@ Los textos (`src/app/legalTexts.ts`) los ha escrito Claude y no son asesoramient
 ## 2026-12-09 · Sesión autónoma F
 
 ### Reglas provisionales de la racha (punto 15): confirmar o cambiar
-Los cuatro números están en **`src/history/streakRules.ts`**; la lógica y los textos de la app los leen de ahí.
+Los números están en **`src/history/streakRules.ts`**; la lógica y los textos de la app los leen de ahí.
+
+> **Resuelto (10-12-2026), qué cuenta para cumplir el día:** César eligió «1 test con al menos 10 respuestas». Cuenta 1 test terminado, normal o repaso, con 10 preguntas respondidas o más (`testsPerDay: 1`, `minAnswers: 10`, `countReviews: true`). Las de «Don't know» cuentan. Se mide con el campo `done` del historial: en preposiciones, una tarjeta de dos huecos es una pregunta. Varios tests cortos el mismo día no se suman. Así se cierra el atajo del repaso de una sola tarjeta. En la app la regla dice «10+ questions» / «10 preguntas o más». Quedan por confirmar las dos últimas filas de la tabla (días perdonados y tramo).
 
 | Regla de hoy | Dónde se cambia | Qué podrías preferir |
 |---|---|---|
-| Un día cuenta con **1 test terminado** | `testsPerDay: 1` | 2 tests. El plan hablaba también de «10 minutos»: eso no es un número que cambiar, habría que programarlo |
-| **Los repasos cuentan** | `countReviews: true` | Que no cuenten. Ojo: hoy basta un repaso de 1 sola tarjeta, o un test entero respondido con «Don't know», para cumplir el día |
+| ~~Un día cuenta con **1 test terminado**~~ (resuelto arriba) | `testsPerDay: 1` | 2 tests. El plan hablaba también de «10 minutos»: eso no es un número que cambiar, habría que programarlo |
+| ~~**Los repasos cuentan**~~ (resuelto arriba, con el mínimo de 10) | `countReviews: true` | Que no cuenten. Ojo: hoy basta un repaso de 1 sola tarjeta, o un test entero respondido con «Don't know», para cumplir el día |
 | Se perdona **1 día** sin practicar… | `freeDays: 1` | 2 (el plan decía «1 o 2») o 0 |
 | …**en cualquier tramo de 7 días** | `everyDays: 7` | Contar por semanas de lunes a domingo: es otra regla (permitiría faltar domingo y lunes seguidos) y habría que programarla |
 

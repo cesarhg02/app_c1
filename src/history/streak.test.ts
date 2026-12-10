@@ -6,7 +6,7 @@ import { createLocalStorage, type KeyValue } from '../storage/localStorage';
 import type { TestRecord } from '../storage/types';
 
 const rec = (id: string, at: number, extra: Partial<TestRecord> = {}): TestRecord => ({
-  id, at, kind: 'select', scope: 'full', cats: [], total: 1, done: 1, ok: 1, ko: 0, ms: 0,
+  id, at, kind: 'select', scope: 'full', cats: [], total: 10, done: 10, ok: 10, ko: 0, ms: 0,
   complete: true, failed: [], wrong: {}, seen: [], ...extra,
 });
 const local = (year: number, month: number, day: number, hour = 12, minute = 0) => new Date(year, month - 1, day, hour, minute).getTime();
@@ -180,5 +180,29 @@ describe('racha tras restaurar una copia', () => {
     const loaded = await partial.storage.loadTests();
     expect(loaded).toHaveLength(3);
     expect(result(loaded, now)).toEqual(expected);
+  });
+});
+
+describe('mínimo de respuestas (decisión de César, 10-12-2026)', () => {
+  const today = local(2026, 11, 4);
+  it('un test o repaso con 9 respuestas no cuenta; con 10 sí, también si todas son «Don\'t know»', () => {
+    expect(STREAK_RULES.minAnswers).toBe(10);
+    expect(STREAK_RULES.testsPerDay).toBe(1);
+    expect(STREAK_RULES.countReviews).toBe(true);
+    expect(result([day(2026, 11, 4, 9, 0, { done: 9, ok: 9 })], today)).toEqual({ current: 0, best: 0, todayDone: false });
+    expect(result([day(2026, 11, 4, 9, 0, { scope: 'full-review', total: 1, done: 1, ok: 1 })], today)).toEqual({ current: 0, best: 0, todayDone: false });
+    expect(result([day(2026, 11, 4, 9, 0, { scope: 'full-review', total: 12, done: 10, ok: 4 })], today)).toEqual({ current: 1, best: 1, todayDone: true });
+    expect(result([day(2026, 11, 4, 9, 0, { done: 10, ok: 0, ko: 10 })], today)).toEqual({ current: 1, best: 1, todayDone: true });
+  });
+
+  it('varios tests cortos el mismo día no suman respuestas entre sí', () => {
+    const short = [day(2026, 11, 4, 9, 0, { done: 5 }), day(2026, 11, 4, 10, 0, { done: 5 })];
+    expect(result(short, today)).toEqual({ current: 0, best: 0, todayDone: false });
+  });
+
+  it('un test corto no celebra el día y no impide que lo celebre el siguiente largo', () => {
+    const short = day(2026, 11, 4, 9, 0, { done: 9 }), long = day(2026, 11, 4, 10, 0);
+    expect(dayCompletedBy([], short)).toBeNull();
+    expect(dayCompletedBy([short], long)).toBe(1);
   });
 });

@@ -24,9 +24,9 @@ export function dayNumber(ms: number): number {
 /** El historial guarda cuándo empezó el test y lo que duró, pausas incluidas. */
 const finishedAt = (test: TestRecord): number => test.at + Math.max(0, test.ms);
 
-/** Solo cuentan los terminados. */
+/** Solo cuentan los terminados con al menos `minAnswers` respuestas. */
 const counts = (test: TestRecord, rules: StreakRules): boolean =>
-  test.complete && test.done > 0 && (rules.countReviews || !test.scope.endsWith('review'));
+  test.complete && test.done >= Math.max(1, rules.minAnswers) && (rules.countReviews || !test.scope.endsWith('review'));
 
 /** Días que cuentan, en orden. Los posteriores a hoy (reloj mal puesto) se ignoran. */
 function practisedDays(tests: readonly TestRecord[], today: number, rules: StreakRules): number[] {
