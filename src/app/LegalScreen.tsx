@@ -7,8 +7,9 @@ import { hasEmail, OWNER } from './owner';
 export function LegalScreen({ page }: { page: LegalPage }) {
   const doc = legalDoc(page, getLang(), OWNER, BRAND.name);
   const updated = new Date(OWNER.legalDate).toLocaleDateString(L('en-GB', 'es-ES'), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const contact = (
-    <p>{t('contact')} {hasEmail(OWNER.email) ? <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a> : OWNER.email}</p>
+  // Mientras falte el correo, la línea de contacto no sale: no se enseña el marcador.
+  const contact = hasEmail(OWNER.email) && (
+    <p>{t('contact')} <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a></p>
   );
   return (
     <section id="vLegal" className="view legal" data-page={page}>

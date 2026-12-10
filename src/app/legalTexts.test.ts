@@ -68,6 +68,18 @@ describe('textos legales', () => {
   });
 });
 
+describe('datos de quien publica (César, 10-12-2026)', () => {
+  it('nombre y país rellenos; el correo sigue pendiente y no es un correo válido', () => {
+    expect(OWNER.name).toBe('César Hiraldo');
+    expect(OWNER.country).toEqual({ en: 'Spain', es: 'España' });
+    for (const page of PAGES) for (const lang of ['en', 'es'] as const) {
+      const text = allText(legalDoc(page, lang, OWNER, 'App'));
+      expect(text).not.toMatch(/\[NOMBRE\]|\[PAÍS\]|\[EMAIL\]/);
+    }
+    expect(hasEmail(OWNER.email)).toBe(false);
+  });
+});
+
 describe('correo de contacto', () => {
   it('el marcador y los huecos no cuentan como correo', () => {
     for (const bad of ['[EMAIL]', '', 'ana', 'ana@', '@dominio.es', 'ana@dominio', 'a b@dominio.es', '[ana@dominio.es]', 'a@b.es?cc=x@y.es']) {

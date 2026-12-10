@@ -1,6 +1,6 @@
 // Datos de quien publica la app, para Privacy, Terms y el correo de «Report a mistake».
-// ES EL ÚNICO SITIO QUE HAY QUE RELLENAR. Mientras un valor siga entre corchetes es un marcador:
-// las pantallas legales lo enseñan tal cual y el botón de avisar de un error no sale.
+// ES EL ÚNICO SITIO QUE HAY QUE RELLENAR. Falta el correo: mientras siga entre corchetes, la línea
+// de contacto de Privacy y Terms y el botón de avisar de un error no salen.
 
 export interface Owner {
   /** Nombre legal de quien responde de la app */
@@ -16,9 +16,9 @@ export interface Owner {
 }
 
 export const OWNER: Owner = {
-  name: '[NOMBRE]',
+  name: 'César Hiraldo',
   email: '[EMAIL]',
-  country: { en: '[PAÍS]', es: '[PAÍS]' },
+  country: { en: 'Spain', es: 'España' },
   host: 'GitHub Pages',
   legalDate: '2026-12-10',
 };
