@@ -20,7 +20,7 @@ export const OWNER: Owner = {
   email: '[EMAIL]',
   country: { en: '[PAÍS]', es: '[PAÍS]' },
   host: 'GitHub Pages',
-  legalDate: '2026-12-09',
+  legalDate: '2026-12-10',
 };
 
 /** ¿Es una dirección de correo de verdad y no el marcador (o un hueco)? */

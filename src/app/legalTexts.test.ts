@@ -51,6 +51,15 @@ describe('textos legales', () => {
     expect(es).toContain('no está afiliada, aprobada ni respaldada por Cambridge University Press & Assessment');
     expect(es).toContain('no garantiza');
   });
+
+  it('las condiciones no afirman que el contenido sea propio (decisión de César, 10-12-2026)', () => {
+    const en = allText(legalDoc('terms', 'en', owner, 'App'));
+    expect(en).toContain('no authorship of that reference material is claimed');
+    expect(en).not.toContain('own practice material');
+    const es = allText(legalDoc('terms', 'es', owner, 'App'));
+    expect(es).toContain('no se reclama la autoría de ese material');
+    expect(es).not.toContain('material de práctica propio');
+  });
 });
 
 describe('correo de contacto', () => {
