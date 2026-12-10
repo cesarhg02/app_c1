@@ -121,7 +121,7 @@ const terms: Record<Lang, Build> = {
     intro: `By using ${app} you accept these terms. If you do not agree with them, please do not use it.`,
     sections: [
       { heading: 'Who runs the app', text: [`${owner.name} (${owner.country.en}).`], contact: true },
-      { heading: 'Personal use', text: ['You may use the app for your own study. Please do not copy, republish or sell the app or its content.'] },
+      { heading: 'Personal use', text: ['You may use the app for your own study. Please do not copy or redistribute the app.'] },
       {
         heading: 'No guarantee about the exam',
         text: ['This is practice material. Using it does not guarantee that you will pass the exam or get any particular score. The scores and the “mastered” figures are only a guide to your own practice.'],
@@ -149,7 +149,7 @@ const terms: Record<Lang, Build> = {
     intro: `Al usar ${app} aceptas estas condiciones. Si no estás de acuerdo, no la uses.`,
     sections: [
       { heading: 'Quién publica la app', text: [`${owner.name} (${owner.country.es}).`], contact: true },
-      { heading: 'Uso personal', text: ['Puedes usar la app para tu propio estudio. No copies, vuelvas a publicar ni vendas la app o su contenido.'] },
+      { heading: 'Uso personal', text: ['Puedes usar la app para tu propio estudio. No copies ni redistribuyas la app.'] },
       {
         heading: 'Sin garantías sobre el examen',
         text: ['Es material de práctica. Usarlo no garantiza que apruebes el examen ni que saques una nota concreta. Las notas y lo «dominado» solo orientan sobre tu propia práctica.'],

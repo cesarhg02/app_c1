@@ -60,6 +60,12 @@ describe('textos legales', () => {
     expect(es).toContain('no se reclama la autoría de ese material');
     expect(es).not.toContain('material de práctica propio');
   });
+
+  it('uso personal: solo se prohíbe copiar la app, no su contenido (decisión de César, 10-12-2026)', () => {
+    expect(allText(legalDoc('terms', 'en', owner, 'App'))).toContain('Please do not copy or redistribute the app.');
+    expect(allText(legalDoc('terms', 'es', owner, 'App'))).toContain('No copies ni redistribuyas la app.');
+    for (const lang of ['en', 'es'] as const) expect(allText(legalDoc('terms', lang, owner, 'App'))).not.toMatch(/its content|su contenido/);
+  });
 });
 
 describe('correo de contacto', () => {
