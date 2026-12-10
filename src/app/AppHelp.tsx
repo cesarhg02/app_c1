@@ -1,9 +1,9 @@
-// Ayuda general de la portada. El selector de idioma es el mismo ajuste que en Ajustes: cambia toda la app.
-import { LANG_NAME, LANGS, L, t, type Lang } from '../i18n';
+// Ayuda general de la portada. El selector de idioma cambia solo esta ventana, no la app.
+import { LANG_NAME, LANGS, L, t, withLang, type Lang } from '../i18n';
 import { streakRuleText } from './streakText';
 
 export function AppHelp({ lang, onLang }: { lang: Lang; onLang: (lang: Lang) => void }) {
-  return (
+  return withLang(lang, () => (
     <>
       <div className="seg" role="group" aria-label={t('language')}>
         {LANGS.map((value) => <button key={value} type="button" lang={value} data-help-lang={value} aria-pressed={lang === value} onClick={() => onLang(value)}>{LANG_NAME[value]}</button>)}
@@ -43,5 +43,5 @@ export function AppHelp({ lang, onLang }: { lang: Lang; onLang: (lang: Lang) => 
         'Se guarda solo en este dispositivo. En Ajustes puedes guardar una copia de seguridad.',
       )}</p>
     </>
-  );
+  ));
 }

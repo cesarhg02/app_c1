@@ -17,6 +17,17 @@ export function setLang(lang: Lang): void {
   if (typeof document !== 'undefined') document.documentElement.lang = lang;
 }
 
+/** Lo que produzca «build» sale en «lang», sin cambiar el idioma de la app. Solo para código síncrono. */
+export function withLang<T>(lang: Lang, build: () => T): T {
+  const previous = current;
+  current = lang;
+  try {
+    return build();
+  } finally {
+    current = previous;
+  }
+}
+
 /** El texto en el idioma elegido. */
 export const L = <T>(en: T, es: T): T => (current === 'es' ? es : en);
 
