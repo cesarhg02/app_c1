@@ -1,12 +1,9 @@
 // Primer uso: tres cartas (idioma, las tres pestañas y dónde se guarda el progreso). Se pueden saltar.
 import { useEffect, useRef, useState } from 'react';
-import { LANGS, t, type Lang, type TextKey } from '../i18n';
+import { LANGS, LANG_NAME, t, type Lang, type TextKey } from '../i18n';
 import { BottomBar } from './BottomBar';
 import { TABS } from './TabBar';
 import { LEVEL, useBackLayer } from './useBackLayer';
-
-/** Cada idioma se llama a sí mismo. */
-const LANG_NAME: Record<Lang, string> = { en: 'English', es: 'Español' };
 
 const TITLES: TextKey[] = ['firstLangTitle', 'firstTabsTitle', 'firstSavedTitle'];
 

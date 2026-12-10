@@ -1,5 +1,5 @@
 // Estado de la app: qué pantalla se ve, ajustes de la práctica e historial.
-import { Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { History } from '../history/History';
 import { COL, type ColId } from '../modules/collocations/config';
 import { useColSession, type ColSession } from '../modules/collocations/useColSession';
@@ -15,6 +15,7 @@ import { ColView, Done, ExerciseHelp, Home, LegalScreen, NnView, PvView, RsView,
 import type { HelpKey } from './ExerciseHelp';
 import { LoadError, Loading } from './Loading';
 import { HelpModal } from './HelpModal';
+import { AppHelp } from './AppHelp';
 import { BRAND } from './brand';
 import { consumeStartTab } from './startTab';
 import { TabBar, type Tab } from './TabBar';
@@ -91,6 +92,9 @@ export function App() {
   const [restored, setRestored] = useState(false);
   const savedCats = useSavedSelection<Cat>('prep-cats', ['v', 'n', 'a'], setSel);
   const [help, setHelp] = useState<HelpKey | null>(null);
+  const [appHelp, setAppHelp] = useState(false);
+  // Estable: al cambiar de idioma dentro de la ayuda, el foco no debe saltar.
+  const closeAppHelp = useCallback(() => setAppHelp(false), []);
 
   const saveRecord = (record: TestRecord) => {
     void storage.saveTest(record).then(async (ok) => {
@@ -343,9 +347,16 @@ export function App() {
             <h1 id="appTitle">{title}</h1>
           </div>
           {tab && (
-            <button className="x gear" type="button" id="toSettings" aria-label={t('settings')} onClick={() => go('settings')}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6" /></svg>
-            </button>
+            <div className="headicons">
+              {tab === 'hub' && (
+                <button className="x gear" type="button" id="toHelp" aria-label={t('help')} aria-haspopup="dialog" onClick={() => setAppHelp(true)}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 8.5a4.5 4.5 0 1 1 6.6 4c-1.4.75-2.1 1.7-2.1 3.2M12 20.5h.01" /></svg>
+                </button>
+              )}
+              <button className="x gear" type="button" id="toSettings" aria-label={t('settings')} onClick={() => go('settings')}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6" /></svg>
+              </button>
+            </div>
           )}
         </header>
         {updateReady && <UpdateNotice onUpdate={() => void updateServiceWorker(true)} />}
@@ -378,6 +389,7 @@ export function App() {
           <Done
             record={view.record}
             onRetry={() => begin(view.record.failed, 'review', view.record.kind as Mode)}
+            onAgain={() => begin(pickIds(sel, view.record.scope === 'full' ? 0 : view.record.total), view.record.scope as Scope, view.record.kind as Mode)}
             onHome={() => go('prep')}
           />
         )}
@@ -396,6 +408,11 @@ export function App() {
         </Suspense></LoadError>
       </div>
       {tab && <TabBar active={tab} onTab={go} />}
+      {appHelp && (
+        <HelpModal heading={t('appHelpTitle')} onClose={closeAppHelp}>
+          <AppHelp lang={lang} onLang={changeLang} />
+        </HelpModal>
+      )}
       {help && (
         <HelpModal title={MODULES[help].title} onClose={() => setHelp(null)}>
           <LoadError><Suspense fallback={<Loading />}><ExerciseHelp help={help} /></Suspense></LoadError>

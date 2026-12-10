@@ -1,6 +1,6 @@
 // Ajustes: idioma, tema, vibración, copia de seguridad, instalación, textos legales y borrar los datos.
 import { useRef, useState } from 'react';
-import { t, type TextKey, LANGS, type Lang } from '../i18n';
+import { t, type TextKey, LANGS, LANG_NAME, type Lang } from '../i18n';
 import { storage, type ImportResult } from '../storage';
 import { DeleteData } from './DeleteData';
 import { InstallPanel } from './InstallGuide';
@@ -8,9 +8,6 @@ import type { LegalPage } from './legalTexts';
 import { saveBackup } from './saveBackup';
 import { THEMES, type Theme } from './theme';
 import { VibrationSetting } from './VibrationSetting';
-
-/** Cada idioma se llama a sí mismo. */
-const LANG_NAME: Record<Lang, string> = { en: 'English', es: 'Español' };
 
 const THEME_LABEL: Record<Theme, TextKey> = { system: 'themeSystem', light: 'themeLight', dark: 'themeDark' };
 

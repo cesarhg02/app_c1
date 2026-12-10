@@ -270,13 +270,16 @@ button{font:inherit;color:inherit}
 .summary span{font-size:13px;color:var(--mute)}
 /* ajustes: solo el dibujo, sin botón visible. La zona que se toca sigue siendo de 48 px y el margen negativo
    deja el dibujo a ras del borde derecho del contenido. */
-header .gear{margin:0 -13px 0 auto;padding:0;display:grid;place-items:center;border:0;background:none}
+.headicons{display:flex;margin:0 -13px 0 auto}
+header .gear{padding:0;display:grid;place-items:center;border:0;background:none}
 .gear svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #vSettings h2{margin:0}#vSettings .row .btn{flex:1}
 /* barra de botones fija: resultados y pantallas de módulo */
 .actionbar{position:sticky;bottom:0;display:flex;gap:10px;background:var(--bg);padding:12px 0 var(--lift);z-index:4}
 .actionbar .btn{flex:1;min-height:60px;padding:0 12px;font-size:17px;border-radius:16px}
 .actionbar .btn.primary{flex:1.6}
+/* Resultado: el repaso va a la derecha si solo hay dos botones, o arriba a lo ancho si hay tres */
+#vDone .actionbar{flex-wrap:wrap}#vDone .actionbar .btn.last{order:1}#vDone .actionbar .btn.wide{flex-basis:100%}#vDone .actionbar .btn.wide~.btn{min-height:48px}
 body.barred .wrap{padding-bottom:0}
 /* resultado compacto */
 #vDone .panel{padding:16px}

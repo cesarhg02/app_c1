@@ -79,6 +79,10 @@ export function usePvSession(onSave: (record: TestRecord) => void) {
     retry() {
       if (result) begin(shuffle(reviewItems(result.fails)), 'pvreview');
     },
+    /** Otro test como el que se acaba de terminar: mismos tipos y mismas frases. */
+    again() {
+      if (result && selected.length) begin(pvGen(result.record.total, selected), 'pvset');
+    },
     /** Quita la pantalla de resultado (al volver al inicio del módulo). */
     clearResult: () => setResult(null),
   };

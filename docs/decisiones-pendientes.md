@@ -144,3 +144,13 @@ Los números están en **`src/history/streakRules.ts`**; la lógica y los textos
 - **«Continue» al cerrar la app (resuelto):** César eligió conservar el ejercicio. Se guarda en `c1.unfinished.<módulo>` mientras haya algo respondido o escrito. No va en la copia de seguridad y «Delete all my data» lo borra. Se ha añadido una línea en Privacy.
 - **Tiempo de un test retomado:** como ya pasaba con «Finish later», la duración cuenta las pausas; ahora una pausa puede ser de días. No se cambia porque la racha usa inicio + duración para saber qué día se terminó.
 - **Nombre:** «English Practice» se ha puesto en `brand.ts`, así que sale también en la pestaña, al instalar, en la imagen al compartir y en Privacy / Terms. Debajo del icono del móvil sigue «C1 practice».
+
+## Para más adelante (pedido por César, 2026-12-10)
+
+### Apuntes de teoría dentro de cada ejercicio
+- Unos apuntes breves de teoría en cada uno de los seis ejercicios. **No implementar todavía.**
+- Antes hay que decidir de dónde sale el texto: CLAUDE.md prohíbe inventar reglas o explicaciones. O César (o su profesor) aporta los apuntes, o Claude resume lo que ya hay en `referencia/` y César lo aprueba. Las explicaciones se traducen a los dos idiomas; los ejemplos se quedan en inglés.
+
+### Notificaciones en el móvil (estudiado, sin decidir)
+- Con la web actual y sin servidor no se puede programar un recordatorio fiable con la app cerrada.
+- Opciones: (a) hacerlo al empaquetar para las tiendas, con notificaciones locales (`@capacitor/local-notifications`, dependencia nueva, sin servidor) — recomendada; (b) Web Push ya, con un servidor pequeño que envíe los avisos: rompe «sin servidor ni servicios externos», obliga a cambiar Privacy y, en iPhone, solo funciona con la app instalada (iOS 16.4+).

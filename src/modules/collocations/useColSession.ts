@@ -100,6 +100,10 @@ export function useColSession(mod: ColModule, onSave: (record: TestRecord) => vo
     retry() {
       if (result) begin(shuffle(reviewItems(result.fails)), `${mod.id}review`, result.mode);
     },
+    /** Otro test como el que se acaba de terminar: mismo modo, mismos verbos y mismas frases pedidas. */
+    again() {
+      if (result) begin(mod.gen(result.record.total, verbs), `${mod.id}${result.mode}`, result.mode);
+    },
     /** Quita la pantalla de resultado (al volver al inicio del módulo). */
     clearResult: () => setResult(null),
   };

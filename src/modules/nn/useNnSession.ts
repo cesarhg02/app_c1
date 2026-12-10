@@ -82,6 +82,10 @@ export function useNnSession(onSave: (record: TestRecord) => void) {
     retry() {
       if (result) begin(shuffle(reviewItems(result.fails)), 'nnreview', result.mode);
     },
+    /** Otro test como el que se acaba de terminar: mismo modo y mismas frases. */
+    again() {
+      if (result) begin(nnGen(result.record.total, result.mode), `nn${result.mode}`, result.mode);
+    },
     /** Quita la pantalla de resultado (al volver al inicio del módulo). */
     clearResult: () => setResult(null),
   };

@@ -62,6 +62,8 @@ export function useRsSession(onSave: (record: TestRecord) => void) {
     /** Abandona el test en curso sin guardar nada. */
     discard: () => setRun(null),
     retry() { if (result) begin(shuffle(reviewItems(result.fails)), 'rsreview'); },
+    /** Otro test como el que se acaba de terminar: mismos tipos y mismas frases. */
+    again() { if (result && selected.length) begin(rsGen(result.record.total, selected), 'rsset'); },
     clearResult: () => setResult(null),
   };
 }

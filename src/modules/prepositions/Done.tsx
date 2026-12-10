@@ -8,7 +8,7 @@ import type { TestRecord } from '../../storage/types';
 import { CAT, cardById } from './cards';
 import { L } from '../../i18n';
 
-export function Done({ record, onRetry, onHome }: { record: TestRecord; onRetry: () => void; onHome: () => void }) {
+export function Done({ record, onRetry, onAgain, onHome }: { record: TestRecord; onRetry: () => void; onAgain: () => void; onHome: () => void }) {
   const mistakes = record.failed.flatMap((id) => {
     const card = cardById.get(id);
     if (!card) return [];
@@ -26,6 +26,7 @@ export function Done({ record, onRetry, onHome }: { record: TestRecord; onRetry:
       record={record}
       mistakes={mistakes}
       onRetry={onRetry}
+      onAgain={onAgain}
       onHome={onHome}
     />
   );

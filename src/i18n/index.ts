@@ -3,6 +3,8 @@
 
 export type Lang = 'en' | 'es';
 export const LANGS: readonly Lang[] = ['en', 'es'];
+/** Cada idioma se llama a sí mismo. */
+export const LANG_NAME: Record<Lang, string> = { en: 'English', es: 'Español' };
 
 export const asLang = (value: string | null): Lang => (value === 'es' ? 'es' : 'en');
 
@@ -56,6 +58,8 @@ const TEXTS = {
   masteredOf: { en: 'Mastered', es: 'Dominado' },
   scores: { en: 'Scores', es: 'Notas' },
   settings: { en: 'Settings', es: 'Ajustes' },
+  help: { en: 'Help', es: 'Ayuda' },
+  appHelpTitle: { en: 'How the app works', es: 'Cómo funciona la app' },
   about: { en: 'About this exercise', es: 'Sobre este ejercicio' },
   showAll: { en: 'Show all', es: 'Ver todos' },
   showLess: { en: 'Show fewer', es: 'Ver menos' },

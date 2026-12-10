@@ -18,6 +18,7 @@ export function ColView({ session, tests, onHelp, onLater }: { session: ColSessi
         mode={result.mode}
         record={result.record}
         onRetry={session.retry}
+        onAgain={session.again}
         onHome={session.clearResult}
       />
     );

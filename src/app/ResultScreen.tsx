@@ -10,16 +10,20 @@ import { StreakCheer } from './StreakCheer';
 
 const FIRST = 2;
 
-export function ResultScreen({ label, record, color, mistakes, onRetry, onHome }: {
+export function ResultScreen({ label, record, color, mistakes, onRetry, onAgain, onHome }: {
   label: string;
   record: TestRecord;
   color?: string;
   /** Un elemento por fallo */
   mistakes: ReactNode[];
   onRetry: () => void;
+  /** Otro test con lo mismo; tras un repaso no se ofrece */
+  onAgain: () => void;
   onHome: () => void;
 }) {
   const score = pct(record);
+  const again = !record.scope.endsWith('review');
+  const retry = mistakes.length > 0;
   const [shown, setShown] = useState(() => (reducedMotion() ? score : 0));
   const [all, setAll] = useState(false);
   useEffect(() => {
@@ -60,8 +64,10 @@ export function ResultScreen({ label, record, color, mistakes, onRetry, onHome }
         )}
       </div>
       <BottomBar>
-        <button type="button" className={mistakes.length ? 'btn' : 'btn primary'} id="home" onClick={onHome}>{L("Back to start", "Al inicio")}</button>
-        {mistakes.length > 0 && <button type="button" className="btn primary" id="retry" onClick={onRetry}>{L("Review missed", "Repasar fallos")} ({mistakes.length})</button>}
+        {/* Con los tres botones, repasar los fallos ocupa su propia fila */}
+        {retry && <button type="button" className={again ? 'btn primary wide' : 'btn primary last'} id="retry" onClick={onRetry}>{L("Review missed", "Repasar fallos")} ({mistakes.length})</button>}
+        <button type="button" className={retry || again ? 'btn' : 'btn primary'} id="home" onClick={onHome}>{L("Back to start", "Al inicio")}</button>
+        {again && <button type="button" className={retry ? 'btn' : 'btn primary'} id="again" onClick={onAgain}>{L("New test", "Otro test")}</button>}
       </BottomBar>
     </section>
   );
