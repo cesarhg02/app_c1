@@ -95,7 +95,7 @@ Los textos (`src/app/legalTexts.ts`) los ha escrito Claude y no son asesoramient
 - En los ejercicios de elegir (¿qué verbo?, no / none / not) y en las tarjetas no hay «Check»: se quedan como estaban, con el pulso en la respuesta acertada.
 
 ### Vibración (punto 22)
-- El interruptor solo aparece donde el navegador puede vibrar. **En el iPhone no sale** (Safari no deja vibrar a las webs). En un ordenador con Chrome o Edge puede salir aunque no haya nada que vibre. Si César prefiere verlo siempre, desactivado y con una explicación, es un cambio pequeño.
+- El interruptor solo aparece donde el navegador puede vibrar. **En el iPhone no sale** (Safari no deja vibrar a las webs). En un ordenador con Chrome o Edge puede salir aunque no haya nada que vibre. Si César prefiere verlo siempre, desactivado y con una explicación, es un cambio pequeño. **Resuelto (10-12-2026):** César eligió «Ocultarlo en iPhone». Se queda como está y no cambia el código.
 - Vibra una vez por respuesta corregida. En las tarjetas de dos huecos, al completar la tarjeta (o al fallar), no en el primer hueco acertado.
 - El ajuste no viaja en la copia de seguridad.
 - Al empaquetar para las tiendas, la vibración del iPhone se puede añadir en `src/app/vibration.ts` con el componente nativo (`@capacitor/haptics`, dependencia nueva).
