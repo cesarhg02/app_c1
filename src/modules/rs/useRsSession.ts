@@ -54,6 +54,11 @@ export function useRsSession(onSave: (record: TestRecord) => void) {
       if (!answered(run)) setRun(null);
       else finish(run, false);
     },
+    /** Recupera el test que quedó a medias al cerrarse la app. */
+    restore(state: RsState, text: string) {
+      setRun(state);
+      setDraft(text);
+    },
     /** Abandona el test en curso sin guardar nada. */
     discard: () => setRun(null),
     retry() { if (result) begin(shuffle(reviewItems(result.fails)), 'rsreview'); },

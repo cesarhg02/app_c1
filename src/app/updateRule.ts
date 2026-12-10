@@ -1,6 +1,6 @@
-// Cuándo se puede avisar de una versión nueva. Actualizar recarga la página y, con ella, se
-// pierde lo que vive solo en memoria (un test a medias o dejado con «Finish later»), así que
-// el aviso espera a que no quede ningún ejercicio sin terminar.
+// Cuándo se puede avisar de una versión nueva. Actualizar recarga la página en mitad de lo que se
+// esté haciendo (los ejercicios a medias se guardan, pero una versión nueva puede no saber leerlos),
+// así que el aviso espera a que no quede ningún ejercicio sin terminar.
 
 export interface ExerciseState {
   /** Pantalla de tarjetas de preposiciones (test en curso). */

@@ -86,6 +86,11 @@ export function useColSession(mod: ColModule, onSave: (record: TestRecord) => vo
       if (!run.i && !run.done) setRun(null);
       else finish(run, false);
     },
+    /** Recupera el test que quedó a medias al cerrarse la app. */
+    restore(state: ColState, text: string) {
+      setRun(state);
+      setDraft(text);
+    },
     /** Abandona el test en curso sin guardar nada. */
     discard: () => setRun(null),
     review(labels: readonly string[]) {

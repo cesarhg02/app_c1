@@ -45,7 +45,8 @@ contradice este apartado, manda este.
 - **«Continue»** (cambiado por César el 10-12-2026): la tarjeta de la portada solo sale cuando hay
   un ejercicio dejado a medias, lleva a ese ejercicio y desaparece al terminarlo o descartarlo. Ya
   no repite la última práctica. Lo marcado la última vez (categorías, tipos, verbos) se sigue
-  recordando en la pantalla de cada módulo.
+  recordando en la pantalla de cada módulo. El ejercicio a medias se guarda en el dispositivo y
+  sigue ahí al reabrir la app (opción elegida por César); no es historial ni va en la copia.
 - **Racha (10-12-2026):** una llama naranja con los días cortando su base; gris mientras hoy no
   cuente. Además de la general, una subracha de gramática y otra de vocabulario. Gris hasta que
   hoy cuente y mismas reglas en las tres son supuestos de Claude, pendientes de César.

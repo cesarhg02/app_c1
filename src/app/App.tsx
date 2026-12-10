@@ -24,6 +24,8 @@ import { shuffle } from '../modules/prepositions/testReducer';
 import { Review, ROUND } from './Review';
 import { Settings } from './Settings';
 import { useSavedSelection } from './useSavedSelection';
+import { loadUnfinished } from './unfinished';
+import { useKeepUnfinished } from './useKeepUnfinished';
 import { applyTheme, asTheme, type Theme } from './theme';
 import { asVibration, setVibration, VIBRATION_PREF } from './vibration';
 import { t, L, asLang, setLang, type Lang } from '../i18n';
@@ -83,8 +85,10 @@ export function App() {
   const [langAnswered, setLangAnswered] = useState(false);
   // Cuándo se cerró la tarjeta de instalar; undefined mientras no se ha leído, para que no parpadee.
   const [installDismissed, setInstallDismissed] = useState<number | null | undefined>(undefined);
-  // Test de tarjetas dejado a medias; como los de frases, se conserva mientras la app siga abierta.
-  const [paused, setPaused] = useState<TestState | null>(null);
+  // Test de tarjetas sin terminar, en pantalla o dejado a medias.
+  const [cards, setCards] = useState<TestState | null>(null);
+  // Hasta que no se han leído los ejercicios a medias no se pinta ni se guarda ninguno.
+  const [restored, setRestored] = useState(false);
   const savedCats = useSavedSelection<Cat>('prep-cats', ['v', 'n', 'a'], setSel);
   const [help, setHelp] = useState<HelpKey | null>(null);
 
@@ -105,6 +109,14 @@ export function App() {
   const pv = usePvSession(saveRecord);
   const rs = useRsSession(saveRecord);
 
+  // Cada ejercicio a medias se guarda según avanza, por si el móvil cierra la app.
+  useKeepUnfinished('prep', cards, '', restored);
+  useKeepUnfinished('cl', sessions.cl.run, sessions.cl.draft, restored);
+  useKeepUnfinished('gm', sessions.gm.run, sessions.gm.draft, restored);
+  useKeepUnfinished('nn', nn.run, '', restored);
+  useKeepUnfinished('pv', pv.run, pv.draft, restored);
+  useKeepUnfinished('rs', rs.run, rs.draft, restored);
+
   // Versión nueva: el aviso espera a que no haya ningún ejercicio sin terminar (ver updateRule.ts).
   const {
     needRefresh: [needRefresh],
@@ -118,7 +130,7 @@ export function App() {
   });
   const updateReady = showUpdateNotice(needRefresh, {
     cardsOnScreen: view.name === 'test',
-    cardsPaused: paused !== null,
+    cardsPaused: cards !== null,
     sentenceRuns: [sessions.cl.run, sessions.gm.run, nn.run, pv.run, rs.run].map((run) => run != null),
   });
 
@@ -144,7 +156,16 @@ export function App() {
 
   useEffect(() => {
     void needsFirstUse(storage).then(setFirstUse, () => setFirstUse(false));
-    void storage.loadTests().then(setTests);
+    void storage.loadTests().then(async (history) => {
+      setTests(history);
+      const saved = await loadUnfinished(storage, history);
+      if (saved.prep) setCards(saved.prep.run);
+      if (saved.cl) sessions.cl.restore(saved.cl.run, saved.cl.draft);
+      if (saved.gm) sessions.gm.restore(saved.gm.run, saved.gm.draft);
+      if (saved.nn) nn.restore(saved.nn.run);
+      if (saved.pv) pv.restore(saved.pv.run, saved.pv.draft);
+      if (saved.rs) rs.restore(saved.rs.run, saved.rs.draft);
+    }).finally(() => setRestored(true));
     loadTheme();
     void startLang(storage, browserLang()).then(
       ({ lang: start, ask }) => {
@@ -172,6 +193,19 @@ export function App() {
 
   const go = (name: Tab | 'prep' | 'list' | 'settings' | LegalPage) => setView({ name } as View);
 
+  // Un test sin terminar que ya está en el historial se ha cerrado en otra pestaña: esta copia
+  // sobra y, si se guardara, pisaría el resultado.
+  useEffect(() => {
+    const closed = new Set(tests.map((test) => test.id));
+    if (cards && closed.has(cards.id)) {
+      setCards(null);
+      if (view.name === 'test') go('prep');
+    }
+    for (const session of [sessions.cl, sessions.gm, nn, pv, rs]) {
+      if (session.run && closed.has(session.run.id)) session.discard();
+    }
+  }, [tests]);
+
   const changeLang = (value: Lang) => {
     showLang(value);
     void storage.setPref('lang', value);
@@ -192,14 +226,14 @@ export function App() {
 
   const finish = (final: TestState, complete: boolean) => {
     const record = toRecord(final, complete);
+    setCards(null);
     setView({ name: 'done', record });
     saveRecord(record);
   };
 
   const resumeCards = () => {
-    if (!paused) return go('prep');
-    setPaused(null);
-    setView({ name: 'test', test: paused });
+    if (!cards) return go('prep');
+    setView({ name: 'test', test: cards });
   };
 
   // Un test a medias se retoma; la pantalla de resultado, no.
@@ -238,7 +272,7 @@ export function App() {
   // Las pantallas de ejercicio llegan en trozos aparte: mientras bajan se ve «Loading…».
   const screen = (node: ReactNode) => <LoadError><Suspense fallback={<Loading />}>{node}</Suspense></LoadError>;
 
-  if (firstUse === null || langAsk === null) return null;
+  if (firstUse === null || langAsk === null || !restored) return null;
   // Va antes que el primer uso y que la tarjeta de instalar: no se pisan.
   if (langAsk) {
     return <LangPrompt onChoose={(value) => {
@@ -256,8 +290,11 @@ export function App() {
   }
 
   if (view.name === 'test') {
-    return screen(<TestView key={view.test.id} initial={view.test} onFinish={finish} onDiscard={() => go('prep')} onLater={(state) => {
-      setPaused(state);
+    return screen(<TestView key={view.test.id} initial={view.test} onProgress={setCards} onFinish={finish} onDiscard={() => {
+      setCards(null);
+      go('prep');
+    }} onLater={(state) => {
+      setCards(state);
       go('hub');
     }} />);
   }
@@ -278,7 +315,7 @@ export function App() {
     const run = session.run;
     return run ? [{ part, detail: `${run.i + (run.done ? 1 : 0)} ${t('of')} ${run.items.length}`, onClick: () => show(part) }] : [];
   });
-  if (paused) running.unshift({ part: 'prep', detail: `${paused.i} ${t('of')} ${paused.queue.length}`, onClick: resumeCards });
+  if (cards) running.unshift({ part: 'prep', detail: `${cards.i} ${t('of')} ${cards.queue.length}`, onClick: resumeCards });
   const queue = reviewQueue(tests);
   const startReview = (part: ReviewPart, ids: string[]) => {
     if (part === 'prep') return begin(shuffle(ids).slice(0, ROUND), 'review', mode);

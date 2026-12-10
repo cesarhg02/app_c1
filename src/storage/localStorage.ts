@@ -12,17 +12,23 @@ export interface KeyValue {
 export const TESTS_KEY = 'c1.tests';
 export const BACKUP_KEY = 'c1.tests.bak';
 export const PREF_PREFIX = 'c1.pref.';
+/** Ejercicios a medias, uno por módulo. No son historial y no viajan en la copia. */
+export const UNFINISHED_PREFIX = 'c1.unfinished.';
+/** Se sube si cambia la forma de un ejercicio a medias: los guardados con otra se ignoran. */
+const UNFINISHED_VERSION = 1;
 const VERSION = 1;
 
 /** Las claves que son de esta app (el almacén se comparte con todo lo que haya en la misma dirección). */
-const isOurs = (key: string): boolean => key === TESTS_KEY || key === BACKUP_KEY || key.startsWith(PREF_PREFIX);
+const isOurs = (key: string): boolean =>
+  key === TESTS_KEY || key === BACKUP_KEY || key.startsWith(PREF_PREFIX) || key.startsWith(UNFINISHED_PREFIX);
 
 /**
  * ¿Este aviso del navegador (evento «storage», que llega a las OTRAS pestañas) es de un borrado
- * de datos? La app solo quita claves al borrarlo todo.
+ * de datos? Fuera de los ejercicios a medias, que se quitan al terminarlos, la app solo quita
+ * claves al borrarlo todo.
  */
 export const isDeletion = (change: { key: string | null; newValue: string | null }): boolean =>
-  change.key !== null && change.newValue === null && isOurs(change.key);
+  change.key !== null && change.newValue === null && isOurs(change.key) && !change.key.startsWith(UNFINISHED_PREFIX);
 
 /** ¿El aviso es de que otra pestaña ha guardado o restaurado tests? */
 export const isHistoryChange = (change: { key: string | null; newValue: string | null }): boolean =>
@@ -33,6 +39,11 @@ export interface Storage {
   loadTests(): Promise<TestRecord[]>;
   /** Guarda o sustituye (por id). Devuelve false si no se ha podido escribir en el dispositivo. */
   saveTest(test: TestRecord): Promise<boolean>;
+  /** El ejercicio a medias de un módulo, o null si no hay o no se puede leer. Quien lo use debe validarlo. */
+  loadUnfinished(name: string): Promise<unknown>;
+  /** Devuelve false si no se ha podido escribir en el dispositivo. */
+  saveUnfinished(name: string, data: unknown): Promise<boolean>;
+  removeUnfinished(name: string): Promise<void>;
   getPref(name: string): Promise<string | null>;
   setPref(name: string, value: string): Promise<void>;
   /** Copia de seguridad: texto con todos los tests y las preferencias. */
@@ -235,6 +246,33 @@ export function createLocalStorage(backend: () => KeyValue): Storage {
       }
       unsaved.clear();
       return true;
+    },
+
+    async loadUnfinished(name) {
+      try {
+        const raw = backend().getItem(UNFINISHED_PREFIX + name);
+        const saved: unknown = raw === null ? null : JSON.parse(raw);
+        return isObject(saved) && saved.v === UNFINISHED_VERSION ? saved.data : null;
+      } catch {
+        return null;
+      }
+    },
+
+    async saveUnfinished(name, data) {
+      try {
+        backend().setItem(UNFINISHED_PREFIX + name, JSON.stringify({ v: UNFINISHED_VERSION, data }));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    async removeUnfinished(name) {
+      try {
+        backend().removeItem(UNFINISHED_PREFIX + name);
+      } catch {
+        // Si no se puede quitar, al arrancar se descarta el que ya esté en el historial.
+      }
     },
 
     async deleteAll() {
