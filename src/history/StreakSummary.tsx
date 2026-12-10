@@ -1,19 +1,19 @@
 // La racha en Progress. Es de toda la app, no del ejercicio elegido: va por encima del selector.
-import { streakRuleText, todayText } from '../app/streakText';
+import { StreakPanel } from '../app/StreakPanel';
+import { bestText, streakRuleText } from '../app/streakText';
 import { useToday } from '../app/useToday';
 import { L } from '../i18n';
 import type { TestRecord } from '../storage/types';
 import { streak } from './streak';
 
 export function StreakSummary({ tests }: { tests: readonly TestRecord[] }) {
-  const { current, best, todayDone } = streak(tests, useToday());
+  const { best } = streak(tests, useToday());
   return (
     <div className="streakbox" id="hStreak">
-      <div className="summary">
-        <div><b>{current}</b><span>{L('Current streak (days)', 'Racha actual (días)')}</span></div>
-        <div><b>{best}</b><span>{L('Best streak (days)', 'Mejor racha (días)')}</span></div>
-      </div>
-      <p className="note">{todayText(todayDone)} · {streakRuleText()}</p>
+      <StreakPanel tests={tests} />
+      <p className="note">
+        {bestText(best)} {streakRuleText()} {L('Grammar and vocabulary also keep a streak of their own, with the same rule.', 'Gramática y vocabulario llevan además su propia racha, con la misma regla.')}
+      </p>
     </div>
   );
 }

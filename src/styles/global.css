@@ -268,8 +268,10 @@ button{font:inherit;color:inherit}
 .summary div{flex:1;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:12px}
 .summary b{display:block;font:700 26px "Familjen Grotesk",system-ui,sans-serif}
 .summary span{font-size:13px;color:var(--mute)}
-.gear{margin-left:auto;display:grid;place-items:center}
-.gear svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* ajustes: solo el dibujo, sin botón visible. La zona que se toca sigue siendo de 48 px y el margen negativo
+   deja el dibujo a ras del borde derecho del contenido. */
+header .gear{margin:0 -13px 0 auto;padding:0;display:grid;place-items:center;border:0;background:none}
+.gear svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #vSettings h2{margin:0}#vSettings .row .btn{flex:1}
 /* barra de botones fija: resultados y pantallas de módulo */
 .actionbar{position:sticky;bottom:0;display:flex;gap:10px;background:var(--bg);padding:12px 0 var(--lift);z-index:4}
@@ -302,7 +304,7 @@ header{margin-bottom:12px}
 .view .chip span{font-size:13px;text-align:right}
 .view .sizes{margin:8px 0}
 /* portada: los seis módulos de un vistazo */
-.shortcut{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:10px 14px;margin-bottom:8px;border-radius:16px}
+.shortcut{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:10px 14px;margin-bottom:14px;border-radius:16px}
 .shortcut .k{grid-column:1;font-size:12px}
 .shortcut b{grid-column:1;font-size:18px;margin:0}
 .shortcut .go{grid-column:1;background:none;color:inherit;padding:0;font-size:14px;font-weight:500}
@@ -349,20 +351,23 @@ header{margin-bottom:12px}
 .switch[aria-checked=true] i{background:var(--ink);border-color:var(--ink)}
 .switch[aria-checked=true] i::after{background:var(--bg);transform:translateX(24px)}
 #vibrationWhy{margin:4px 0 0}
-/* racha diaria: tres cartas en abanico, apagadas hasta que hoy cuente */
-.fan{flex:none;position:relative;width:28px;height:20px}
-.fan i{position:absolute;top:2px;left:8px;width:12px;height:17px;border-radius:3px;border:1px solid var(--surf)}
-.fan i:nth-child(1){left:1px;background:var(--v);transform:rotate(-14deg)}
-.fan i:nth-child(2){top:0;background:var(--n)}
-.fan i:nth-child(3){left:15px;background:var(--a);transform:rotate(14deg)}
-.fan.off i{background:var(--line);border-color:var(--edge)}
-.streak{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;margin:0 2px 10px;font-size:14px;color:var(--mute)}
-.streak b{color:var(--ink)}
-.streakbox{margin-bottom:18px}.streakbox .summary{margin-bottom:6px}.streakbox .note{margin:0 2px}
+/* racha diaria: llama naranja con los días cortando la base; gris hasta que hoy cuente.
+   El borde del número (--flbg) es el color del fondo sobre el que va, para que «corte» la llama. */
+.flame{flex:none;display:block;width:56px;height:70px;overflow:visible;--fl:#ff6d00;--fln:light-dark(#b34100,#ff9d42);--flbg:var(--surf)}
+.flame path{fill:color-mix(in srgb,var(--fl) 28%,transparent);stroke:var(--fl);stroke-width:5;stroke-linejoin:round}
+.flame text{font:700 34px "Familjen Grotesk",system-ui,sans-serif;text-anchor:middle;font-variant-numeric:tabular-nums;fill:var(--fln);stroke:var(--flbg);stroke-width:9;stroke-linejoin:round;paint-order:stroke}
+.flame.long text{font-size:27px}
+.flame.off{--fl:var(--edge);--fln:var(--mute)}
+.streak{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surf);border:1px solid var(--line);border-radius:16px;font-size:13px;line-height:1.35;color:var(--mute)}
+.streak>p{flex:1;margin:0}
+.streak b{display:block;font:700 17px/1.2 "Familjen Grotesk",system-ui,sans-serif;color:var(--ink)}
+.subs{display:flex;gap:6px;border-left:1px solid var(--line);padding-left:8px}
+.sub{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:62px;font-size:11px}
+.sub .flame{width:32px;height:40px}
+@media(max-width:359px){.streak{gap:8px;padding:8px}.streak>.flame{width:44px;height:55px}.subs{gap:4px;padding-left:6px}.sub{min-width:0}}
+.streakbox{margin-bottom:18px}.streakbox .note{margin:6px 2px 0}
 .cheer{display:flex;align-items:center;gap:18px;margin-bottom:10px;padding:10px 18px;background:var(--surf);border:2px solid var(--a);border-radius:16px;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
-.cheer .fan{scale:1.4}
-.cheer .fan i{animation:fan .6s cubic-bezier(.3,1.6,.5,1) .25s backwards}
-@keyframes fan{from{left:8px;transform:none}}
+.cheer .flame{width:44px;height:55px;animation:pop .6s cubic-bezier(.3,1.6,.5,1) .25s backwards}
 .cheer p{margin:0}.cheer b{display:block;font:700 19px "Familjen Grotesk",system-ui,sans-serif}.cheer span{font-size:14px;color:var(--mute)}
 /* borrar datos y textos legales */
 .btn.danger{color:var(--miss);border-color:var(--miss)}

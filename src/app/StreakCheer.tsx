@@ -1,10 +1,10 @@
 // Celebración breve en el resultado del test con el que se cumple el día. La animación es de CSS,
-// así que «reducir movimiento» la apaga y la carta sale quieta.
+// así que «reducir movimiento» la apaga y la llama sale quieta.
 import { useContext, useMemo } from 'react';
 import { dayCompletedBy } from '../history/streak';
 import { L } from '../i18n';
 import type { TestRecord } from '../storage/types';
-import { CardFan } from './CardFan';
+import { Flame } from './Flame';
 import { streakName } from './streakText';
 import { TestsContext } from './testsContext';
 
@@ -15,7 +15,7 @@ export function StreakCheer({ record }: { record: TestRecord }) {
   if (!days) return null;
   return (
     <div className="cheer" id="cheer" role="status">
-      <CardFan />
+      <Flame days={days} />
       <p><b>{streakName(days)}</b><span>{L('Today is done.', 'Hoy ya está cumplido.')}</span></p>
     </div>
   );

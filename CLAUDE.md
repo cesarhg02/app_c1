@@ -41,10 +41,16 @@ contradice este apartado, manda este.
   tomes decisiones que lo dificulten. Empaquetarla (p. ej. Capacitor) se pide entonces.
 - **Cobro:** gratis mientras César la prueba. El lanzamiento queda lejos: no diseñes nada de
   pagos.
-- **Para más adelante:** racha diaria (le gusta la idea).
 - **Los repasos no cuentan** en la media de los 3 últimos tests.
-- **«Continue»** repite lo que el usuario tenía marcado (categorías, tipos, verbos) la última vez
-  que empezó; se guarda como preferencia, aparte del historial.
+- **«Continue»** (cambiado por César el 10-12-2026): la tarjeta de la portada solo sale cuando hay
+  un ejercicio dejado a medias, lleva a ese ejercicio y desaparece al terminarlo o descartarlo. Ya
+  no repite la última práctica. Lo marcado la última vez (categorías, tipos, verbos) se sigue
+  recordando en la pantalla de cada módulo.
+- **Racha (10-12-2026):** una llama naranja con los días cortando su base; gris mientras hoy no
+  cuente. Además de la general, una subracha de gramática y otra de vocabulario. Gris hasta que
+  hoy cuente y mismas reglas en las tres son supuestos de Claude, pendientes de César.
+- **Nombre y ajustes (10-12-2026):** el título es «English Practice», temporal. El botón de ajustes
+  es solo el dibujo, sin círculo.
 - **«Finish later»** también en las tarjetas de preposiciones.
 - **Cuándo sale un fallo de Review:** en vocabulario, al quedar dominado (3 aciertos seguidos);
   en no / none / not, tras 2 tests seguidos en los que la regla aparece y no se falla.

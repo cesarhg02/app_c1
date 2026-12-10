@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { dayCompletedBy, dayNumber, streak } from './streak';
+import { areaStreak, dayCompletedBy, dayNumber, streak } from './streak';
 import type { StreakRules } from './streakRules';
 import { STREAK_RULES } from './streakRules';
 import { createLocalStorage, type KeyValue } from '../storage/localStorage';
@@ -235,5 +235,33 @@ describe('días perdonados (decisión de César, 10-12-2026)', () => {
     const last = [day(2026, 12, 1)];
     expect(result(last, local(2026, 12, 4, 9))).toMatchObject({ current: 1, todayDone: false });
     expect(result(last, local(2026, 12, 5, 9))).toMatchObject({ current: 0, best: 1 });
+  });
+});
+
+describe('subrachas de gramática y vocabulario', () => {
+  const now = local(2026, 3, 11, 20);
+  const tests = [
+    day(2026, 3, 9, 12, 0, { id: 'a', kind: 'rs' }),
+    day(2026, 3, 10, 12, 0, { id: 'b', kind: 'select' }),
+    day(2026, 3, 11, 12, 0, { id: 'c', kind: 'nn' }),
+  ];
+
+  it('cada parte cuenta solo sus tests; la racha general, todos', () => {
+    expect(streak(tests, now)).toMatchObject({ current: 3, todayDone: true });
+    expect(areaStreak(tests, 'grammar', now)).toMatchObject({ current: 2, todayDone: true });
+    expect(areaStreak(tests, 'vocabulary', now)).toMatchObject({ current: 1, todayDone: false });
+  });
+
+  it('todos los tipos de test pertenecen a una de las dos partes', () => {
+    const kinds = ['select', 'write', 'rs', 'pv', 'cl', 'gm', 'nn'] as const;
+    for (const kind of kinds) {
+      const one = [day(2026, 3, 11, 12, 0, { id: kind, kind })];
+      expect(areaStreak(one, 'grammar', now).current + areaStreak(one, 'vocabulary', now).current).toBe(1);
+    }
+  });
+
+  it('un test corto tampoco cuenta para la subracha', () => {
+    const short = [day(2026, 3, 11, 12, 0, { id: 's', kind: 'pv', done: 5 })];
+    expect(areaStreak(short, 'grammar', now)).toMatchObject({ current: 0, todayDone: false });
   });
 });

@@ -88,14 +88,6 @@ export function useColSession(mod: ColModule, onSave: (record: TestRecord) => vo
     },
     /** Abandona el test en curso sin guardar nada. */
     discard: () => setRun(null),
-    /** «Continue»: repite modo y cantidad con los verbos marcados la última vez. */
-    startWith(m: ColMode, count: number) {
-      setMode(m);
-      if ([10, 20, 30].includes(count)) setSize(count);
-      const chosen = saved.last.current ?? Object.fromEntries(mod.verbs.map((v) => [v, true]));
-      setVerbs(chosen);
-      begin(mod.gen(count, chosen), `${mod.id}${m}`, m);
-    },
     review(labels: readonly string[]) {
       const items = mod.pick(labels, 20);
       if (items.length) begin(items, `${mod.id}review`, mode);
