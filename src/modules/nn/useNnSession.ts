@@ -72,11 +72,6 @@ export function useNnSession(onSave: (record: TestRecord) => void) {
     },
     /** Abandona el test en curso sin guardar nada. */
     discard: () => setRun(null),
-    startWith(m: NnMode, count: number) {
-      setMode(m);
-      setSize(count);
-      begin(nnGen(count, m), `nn${m}`, m);
-    },
     /** Repaso: unas tres frases por regla pendiente. */
     review(rules: readonly string[]) {
       const items = nnGen(Math.min(20, Math.max(6, rules.length * 3)), 'pick', new Set(rules));

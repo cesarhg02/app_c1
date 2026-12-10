@@ -1,6 +1,6 @@
 // Racha diaria. Se calcula entera del historial: no se guarda nada nuevo, así que al restaurar una
 // copia la racha vuelve con ella.
-import type { TestRecord } from '../storage/types';
+import type { Kind, TestRecord } from '../storage/types';
 import { STREAK_RULES, type StreakRules } from './streakRules';
 
 export interface Streak {
@@ -71,6 +71,17 @@ export function streak(tests: readonly TestRecord[], now: number, rules: StreakR
   const alive = length > 0 && bridge(free, last, today, rules) !== null;
   return { current: alive ? length : 0, best, todayDone: length > 0 && last === today };
 }
+
+export type Area = 'grammar' | 'vocabulary';
+
+const AREA_KINDS: Record<Area, readonly Kind[]> = {
+  grammar: ['rs', 'pv', 'nn'],
+  vocabulary: ['select', 'write', 'cl', 'gm'],
+};
+
+/** Subracha de gramática o de vocabulario: las mismas reglas, mirando solo los tests de esa parte. */
+export const areaStreak = (tests: readonly TestRecord[], area: Area, now: number, rules: StreakRules = STREAK_RULES): Streak =>
+  streak(tests.filter((test) => AREA_KINDS[area].includes(test.kind)), now, rules);
 
 /**
  * Si este test es con el que se ha cumplido el día, los días que lleva la racha; si no, null.

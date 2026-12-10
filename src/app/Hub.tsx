@@ -1,4 +1,4 @@
-// Portada (pestaña Practise): lo que está a medias, lo último que se hizo y los seis módulos.
+// Portada (pestaña Practise): lo que está a medias, la racha y los seis módulos.
 import type { CSSProperties } from 'react';
 import { collocationStates, cardStates, mastered, recentAverage, share } from '../history/progress';
 import { t, type TextKey } from '../i18n';
@@ -6,14 +6,12 @@ import { COL } from '../modules/collocations/config';
 import { CARDS } from '../modules/prepositions/cards';
 import type { Kind, TestRecord } from '../storage/types';
 import { MODULES, type Part } from './modules';
-import { StreakLine } from './StreakLine';
+import { StreakPanel } from './StreakPanel';
 
 export type { Part } from './modules';
 
-/** Tarjeta grande de «Resume» o «Continue». */
+/** Tarjeta de «Continue»: un ejercicio dejado a medias. */
 export interface Shortcut {
-  key: string;
-  label: TextKey;
   part: Part;
   detail: string;
   onClick: () => void;
@@ -36,13 +34,13 @@ export function Hub({ tests, shortcuts, pending, onOpen, onReview }: {
   return (
     <section id="vHub" className="view">
       {shortcuts.map((s) => (
-        <button key={s.key} type="button" className="shortcut" style={{ '--c': MODULES[s.part].color } as CSSProperties} onClick={s.onClick}>
-          <span className="k">{t(s.label)}</span>
+        <button key={s.part} type="button" className="shortcut" style={{ '--c': MODULES[s.part].color } as CSSProperties} onClick={s.onClick}>
+          <span className="k">{t('continue')}</span>
           <b>{MODULES[s.part].title}</b>
           <span className="go">{s.detail} <span aria-hidden="true">→</span></span>
         </button>
       ))}
-      <StreakLine tests={tests} />
+      <StreakPanel tests={tests} />
       {pending > 0 && (
         <button type="button" className="notice" onClick={onReview}>
           <span>{pending} {t('toReview')}</span><span aria-hidden="true">→</span>

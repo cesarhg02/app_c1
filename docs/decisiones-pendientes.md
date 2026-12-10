@@ -136,3 +136,10 @@ Los números están en **`src/history/streakRules.ts`**; la lógica y los textos
 - No se avisa de que la racha está a punto de romperse ni de que se ha gastado el día libre. Es a propósito (el plan pedía no meter ansiedad); se puede añadir.
 - La celebración sale en la pantalla de resultado del test que cumple el día. Si el primer test del día se guarda sin terminar, no hay celebración hasta que se termine uno.
 - Textos nuevos en `src/app/streakText.ts` (inglés y español).
+
+## 2026-12-10 · Portada: «Continue», llama y subrachas
+
+- **Llama gris:** se apaga mientras hoy no cuente, aunque la racha siga viva (el número se mantiene). Con la racha rota sale gris con un 0.
+- **Subrachas:** mismas reglas que la general (un test o repaso de 10 preguntas o más; 2 días perdonados de cada 7), cada una con los tests de su parte.
+- **«Continue» al cerrar la app:** los ejercicios a medias viven solo en memoria, como antes. Si el móvil cierra la app, la tarjeta desaparece y el ejercicio se pierde. Conservarlo exige guardar datos nuevos: pendiente de que César diga si lo quiere.
+- **Nombre:** «English Practice» se ha puesto en `brand.ts`, así que sale también en la pestaña, al instalar, en la imagen al compartir y en Privacy / Terms. Debajo del icono del móvil sigue «C1 practice».

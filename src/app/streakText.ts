@@ -7,6 +7,8 @@ const days = (n: number): string => L(n === 1 ? '1 day' : `${n} days`, n === 1 ?
 
 export const streakName = (n: number): string => L(`${n}-day streak`, `Racha de ${days(n)}`);
 
+export const bestText = (n: number): string => L(`Best streak: ${days(n)}.`, `Mejor racha: ${days(n)}.`);
+
 export const todayText = (done: boolean): string =>
   done ? L('Done today ✓', 'Hoy ya está ✓') : L('Not done yet today', 'Hoy aún no');
 

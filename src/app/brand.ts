@@ -3,7 +3,7 @@
 // Sin imports: lo lee también vite.config.ts al compilar.
 export const BRAND = {
   /** Nombre completo: pestaña, pantalla de instalación, portada. */
-  name: 'C1 English practice',
+  name: 'English Practice',
   /** Nombre corto: debajo del icono en el móvil. */
   shortName: 'C1 practice',
   /** Frase para el manifest y para buscadores / WhatsApp. */

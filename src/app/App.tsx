@@ -19,7 +19,6 @@ import { BRAND } from './brand';
 import { consumeStartTab } from './startTab';
 import { TabBar, type Tab } from './TabBar';
 import { LEVEL, useBackLayer } from './useBackLayer';
-import { lastPractice } from '../history/lastPractice';
 import { reviewQueue, type ReviewPart } from '../history/review';
 import { shuffle } from '../modules/prepositions/testReducer';
 import { Review, ROUND } from './Review';
@@ -27,7 +26,6 @@ import { Settings } from './Settings';
 import { useSavedSelection } from './useSavedSelection';
 import { applyTheme, asTheme, type Theme } from './theme';
 import { asVibration, setVibration, VIBRATION_PREF } from './vibration';
-import { SCOPE_LABEL, KIND_LABEL } from '../history/stats';
 import { t, L, asLang, setLang, type Lang } from '../i18n';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { showUpdateNotice, UPDATE_CHECK_MS } from './updateRule';
@@ -271,40 +269,16 @@ export function App() {
   if (view.name === 'pv' && pv.run) return screen(<PvView session={pv} tests={tests} onHelp={noop} onLater={leave} />);
   if (view.name === 'rs' && rs.run) return screen(<RsView session={rs} tests={tests} onHelp={noop} onLater={leave} />);
 
-  // Atajos de la portada: tests a medias y, si no, lo último que se practicó.
+  // «Continue» de la portada: solo los ejercicios dejados a medias; al terminarlos o descartarlos desaparecen.
   const show = (part: Part) => {
     if (part === 'prep') return resumeCards();
     setView(part === 'cl' || part === 'gm' ? { name: 'col', id: part } : ({ name: part } as View));
   };
   const running = ([['cl', sessions.cl], ['gm', sessions.gm], ['nn', nn], ['pv', pv], ['rs', rs]] as const).flatMap(([part, session]): Shortcut[] => {
     const run = session.run;
-    return run ? [{ key: part, label: 'resume', part, detail: `${run.i + (run.done ? 1 : 0)} ${t('of')} ${run.items.length}`, onClick: () => show(part) }] : [];
+    return run ? [{ part, detail: `${run.i + (run.done ? 1 : 0)} ${t('of')} ${run.items.length}`, onClick: () => show(part) }] : [];
   });
-  if (paused) running.unshift({ key: 'prep', label: 'resume', part: 'prep', detail: `${paused.i} ${t('of')} ${paused.queue.length}`, onClick: resumeCards });
-  const last = lastPractice(tests);
-  const again = (): Shortcut[] => {
-    if (!last || running.some((r) => r.part === last.part)) return [];
-    const count = `${last.count} ${t(last.part === 'prep' ? 'cards' : 'sentences')}`;
-    const how = last.part === 'prep' ? KIND_LABEL[last.mode] : 'mode' in last ? SCOPE_LABEL[`${last.part}${last.mode}`] : null;
-    const start = () => {
-      if (last.part === 'prep') {
-        // Manda lo que estaba marcado; el historial solo dice qué cartas salieron.
-        const chosen = savedCats.last.current ?? { v: last.cats.includes('v'), n: last.cats.includes('n'), a: last.cats.includes('a') };
-        const use = chosen.v || chosen.n || chosen.a ? chosen : { v: true, n: true, a: true };
-        setSel(use);
-        setSize(last.size);
-        changeMode(last.mode);
-        return begin(pickIds(use, last.size), last.size ? 'sample' : 'full', last.mode);
-      }
-      if (last.part === 'cl' || last.part === 'gm') sessions[last.part].startWith(last.mode, last.count);
-      else if (last.part === 'nn') nn.startWith(last.mode, last.count);
-      else if (last.part === 'pv') pv.startWith(last.types, last.count);
-      else if ('types' in last) rs.startWith(last.types, last.count);
-      show(last.part);
-    };
-    return [{ key: 'continue', label: 'continue', part: last.part, detail: how ? `${how} · ${count}` : count, onClick: start }];
-  };
-
+  if (paused) running.unshift({ part: 'prep', detail: `${paused.i} ${t('of')} ${paused.queue.length}`, onClick: resumeCards });
   const queue = reviewQueue(tests);
   const startReview = (part: ReviewPart, ids: string[]) => {
     if (part === 'prep') return begin(shuffle(ids).slice(0, ROUND), 'review', mode);
@@ -340,7 +314,7 @@ export function App() {
         {updateReady && <UpdateNotice onUpdate={() => void updateServiceWorker(true)} />}
         <LoadError><Suspense fallback={<Loading />}>
         {view.name === 'hub' && installDismissed !== undefined && <InstallCard dismissedAt={installDismissed} hasHistory={tests.length > 0} onDismiss={dismissInstall} />}
-        {view.name === 'hub' && <Hub tests={tests} shortcuts={[...running, ...again()]} pending={queue.reduce((n, q) => n + q.items.length, 0)} onOpen={open} onReview={() => go('review')} />}
+        {view.name === 'hub' && <Hub tests={tests} shortcuts={running} pending={queue.reduce((n, q) => n + q.items.length, 0)} onOpen={open} onReview={() => go('review')} />}
         {view.name === 'review' && <Review queue={queue} busy={running.map((r) => r.part)} onReview={startReview} onResume={show} />}
         {view.name === 'col' && <ColView session={sessions[view.id]} tests={tests} onHelp={() => setHelp(view.id)} onLater={leave} />}
         {view.name === 'nn' && <NnView session={nn} tests={tests} onHelp={() => setHelp('nn')} onLater={leave} />}
