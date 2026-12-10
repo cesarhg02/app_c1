@@ -109,14 +109,16 @@ Los textos (`src/app/legalTexts.ts`) los ha escrito Claude y no son asesoramient
 ### Reglas provisionales de la racha (punto 15): confirmar o cambiar
 Los números están en **`src/history/streakRules.ts`**; la lógica y los textos de la app los leen de ahí.
 
-> **Resuelto (10-12-2026), qué cuenta para cumplir el día:** César eligió «1 test con al menos 10 respuestas». Cuenta 1 test terminado, normal o repaso, con 10 preguntas respondidas o más (`testsPerDay: 1`, `minAnswers: 10`, `countReviews: true`). Las de «Don't know» cuentan. Se mide con el campo `done` del historial: en preposiciones, una tarjeta de dos huecos es una pregunta. Varios tests cortos el mismo día no se suman. Así se cierra el atajo del repaso de una sola tarjeta. En la app la regla dice «10+ questions» / «10 preguntas o más». Quedan por confirmar las dos últimas filas de la tabla (días perdonados y tramo).
+> **Resuelto (10-12-2026), qué cuenta para cumplir el día:** César eligió «1 test con al menos 10 respuestas». Cuenta 1 test terminado, normal o repaso, con 10 preguntas respondidas o más (`testsPerDay: 1`, `minAnswers: 10`, `countReviews: true`). Las de «Don't know» cuentan. Se mide con el campo `done` del historial: en preposiciones, una tarjeta de dos huecos es una pregunta. Varios tests cortos el mismo día no se suman. Así se cierra el atajo del repaso de una sola tarjeta. En la app la regla dice «10+ questions» / «10 preguntas o más». 
+>
+> **Resuelto (10-12-2026), días perdonados:** César eligió «2 días en cualquier tramo de 7» (`freeDays: 2`, `everyDays: 7`). Se puede faltar, por ejemplo, el fin de semana entero. Lo que rompe la racha es un tercer día sin practicar dentro de cualquier tramo móvil de 7 días, también si son 3 seguidos. En la app: «You can miss 2 days in every 7» / «Puedes faltar 2 días de cada 7». Con esto quedan confirmadas las cuatro reglas de la tabla.
 
 | Regla de hoy | Dónde se cambia | Qué podrías preferir |
 |---|---|---|
 | ~~Un día cuenta con **1 test terminado**~~ (resuelto arriba) | `testsPerDay: 1` | 2 tests. El plan hablaba también de «10 minutos»: eso no es un número que cambiar, habría que programarlo |
 | ~~**Los repasos cuentan**~~ (resuelto arriba, con el mínimo de 10) | `countReviews: true` | Que no cuenten. Ojo: hoy basta un repaso de 1 sola tarjeta, o un test entero respondido con «Don't know», para cumplir el día |
-| Se perdona **1 día** sin practicar… | `freeDays: 1` | 2 (el plan decía «1 o 2») o 0 |
-| …**en cualquier tramo de 7 días** | `everyDays: 7` | Contar por semanas de lunes a domingo: es otra regla (permitiría faltar domingo y lunes seguidos) y habría que programarla |
+| ~~Se perdona **1 día** sin practicar…~~ (resuelto arriba: ahora son 2) | `freeDays: 2` | — |
+| ~~…**en cualquier tramo de 7 días**~~ (confirmado) | `everyDays: 7` | Contar por semanas de lunes a domingo: es otra regla (permitiría faltar domingo y lunes seguidos) y habría que programarla |
 
 ### Cómo se han interpretado (lo que no decía el encargo)
 - **«1 día cada 7»** es un tramo móvil: entre dos días perdonados tiene que haber al menos 7 días de calendario (del lunes al lunes siguiente vale; del lunes al domingo, no). Es la lectura más estricta.

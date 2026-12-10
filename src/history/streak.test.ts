@@ -206,3 +206,34 @@ describe('mínimo de respuestas (decisión de César, 10-12-2026)', () => {
     expect(dayCompletedBy([short], long)).toBe(1);
   });
 });
+
+describe('días perdonados (decisión de César, 10-12-2026)', () => {
+  it('perdona 2 días en cualquier tramo de 7', () => {
+    expect(STREAK_RULES.freeDays).toBe(2);
+    expect(STREAK_RULES.everyDays).toBe(7);
+  });
+
+  it('2 días seguidos sin practicar no rompen la racha; 3 sí', () => {
+    const two = [day(2026, 12, 1), day(2026, 12, 4)];
+    expect(result(two, local(2026, 12, 4, 20))).toEqual({ current: 2, best: 2, todayDone: true });
+    const three = [day(2026, 12, 1), day(2026, 12, 5)];
+    expect(result(three, local(2026, 12, 5, 20))).toEqual({ current: 1, best: 1, todayDone: true });
+  });
+
+  it('un fin de semana entero se perdona, pero no un tercer fallo en el mismo tramo de 7', () => {
+    // Lunes 7 a viernes 11, sin sábado 12 ni domingo 13, lunes 14 y martes 15
+    const weekdays = [7, 8, 9, 10, 11, 14, 15].map((n) => day(2026, 12, n));
+    expect(result(weekdays, local(2026, 12, 15, 20))).toEqual({ current: 7, best: 7, todayDone: true });
+    // Falta también el jueves 17: es el tercer día perdido entre el 12 y el 18
+    expect(result([...weekdays, day(2026, 12, 16), day(2026, 12, 18)], local(2026, 12, 18, 20))).toMatchObject({ current: 1, best: 8 });
+    // Con 7 días de distancia vuelve a caber: 12 y 13 perdonados, luego 19 y 20
+    const later = [...weekdays, ...[16, 17, 18, 21].map((n) => day(2026, 12, n))];
+    expect(result(later, local(2026, 12, 21, 20))).toEqual({ current: 11, best: 11, todayDone: true });
+  });
+
+  it('la racha de ayer sigue viva hoy aunque falten 2 días, y se rompe al tercero', () => {
+    const last = [day(2026, 12, 1)];
+    expect(result(last, local(2026, 12, 4, 9))).toMatchObject({ current: 1, todayDone: false });
+    expect(result(last, local(2026, 12, 5, 9))).toMatchObject({ current: 0, best: 1 });
+  });
+});

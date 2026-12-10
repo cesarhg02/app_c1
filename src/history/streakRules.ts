@@ -1,5 +1,5 @@
-// Reglas de la racha diaria. El mínimo de preguntas y que cuenten los repasos lo decidió César el 10-12-2026; el resto sigue
-// pendiente de confirmar (docs/decisiones-pendientes.md).
+// Reglas de la racha diaria. El mínimo de preguntas, que cuenten los repasos y los 2 días perdonados cada 7 los decidió
+// César el 10-12-2026 (docs/decisiones-pendientes.md).
 // Para ajustarlas basta con cambiar estos números; la lógica y los textos los leen de aquí.
 
 export interface StreakRules {
@@ -19,6 +19,6 @@ export const STREAK_RULES: StreakRules = {
   testsPerDay: 1,
   minAnswers: 10,
   countReviews: true,
-  freeDays: 1,
+  freeDays: 2,
   everyDays: 7,
 };
