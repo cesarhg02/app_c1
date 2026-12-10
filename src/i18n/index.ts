@@ -99,6 +99,7 @@ const TEXTS = {
   installHow: { en: 'Show the steps', es: 'Ver los pasos' },
   installOpenSafari: { en: 'To install it, open this page in Safari.', es: 'Para instalarla, abre esta página en Safari.' },
   installIosShare: { en: 'Tap Share. If you don’t see it, tap the three dots (•••) first.', es: 'Toca Compartir. Si no lo ves, toca antes los tres puntos (•••).' },
+  installBrowserShare: { en: 'Tap Share. In Chrome it is in the address bar; if you don’t see it, look in the menu (⋯).', es: 'Toca Compartir. En Chrome está en la barra de direcciones; si no lo ves, búscalo en el menú (⋯).' },
   installIosAdd: { en: 'Choose «Add to Home Screen» (scroll down if needed).', es: 'Elige «Añadir a pantalla de inicio» (baja si no lo ves).' },
   installIosDone: { en: 'Tap «Add» and open the app from its new icon.', es: 'Toca «Añadir» y abre la app desde su icono nuevo.' },
   installCopyFirst: { en: 'The installed app can start empty: save a copy first (in Settings) and restore it there.', es: 'La app instalada puede empezar vacía: guarda antes una copia (en Ajustes) y restáurala allí.' },

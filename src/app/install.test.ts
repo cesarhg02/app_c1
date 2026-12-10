@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { installWay, parseDismissed, showInstallCard, type InstallEnv } from './install';
+import { canAddFromIosBrowser, installWay, iosVersion, parseDismissed, showInstallCard, type InstallEnv } from './install';
 import { createInstallStore, type InstallPromptEvent } from './installPrompt';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -28,11 +28,38 @@ describe('detección de instalación', () => {
     }))).toBe('ios-safari');
   });
 
-  it('reconoce otros navegadores e Instagram integrado en iOS', () => {
+  it('Chrome, Edge y Firefox de iOS 16.4 o posterior se instalan desde su propio «Compartir»', () => {
     const agentes = [
       'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120.0.6099.101 Mobile/15E148 Safari/604.1',
       'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/121.0 Mobile/15E148 Safari/605.1.15',
       'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) EdgiOS/120.2210.112 Mobile/15E148 Safari/605.1.15',
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 16_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/112.0.5615.46 Mobile/15E148 Safari/604.1',
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 16_4_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/112.0 Mobile/15E148 Safari/604.1',
+      'Mozilla/5.0 (iPad; CPU OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1',
+    ];
+    for (const userAgent of agentes) expect(installWay(env({ userAgent }))).toBe('ios-browser');
+  });
+
+  it('con iOS anterior a 16.4 o sin versión conocida, esos navegadores siguen mandando a Safari', () => {
+    const agentes = [
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 16_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/110.0 Mobile/15E148 Safari/604.1',
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 15_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) EdgiOS/109.0 Mobile/15E148 Safari/605.1.15',
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120.0 Safari/604.1',
+    ];
+    for (const userAgent of agentes) expect(installWay(env({ userAgent, maxTouchPoints: 5 }))).toBe('ios-other');
+  });
+
+  it('lee la versión de iOS del navegador', () => {
+    expect(iosVersion('Mozilla/5.0 (iPhone; CPU iPhone OS 16_4_1 like Mac OS X)')).toEqual([16, 4]);
+    expect(iosVersion('Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)')).toEqual([17, 0]);
+    expect(iosVersion('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')).toBeNull();
+    expect(canAddFromIosBrowser('Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) CriOS/140.0')).toBe(true);
+    expect(canAddFromIosBrowser('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) OPiOS/16.0')).toBe(false);
+  });
+
+  it('el resto de navegadores de iOS y los integrados en otras apps mandan a Safari', () => {
+    const agentes = [
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) OPiOS/16.0 Mobile/15E148 Safari/9537.53',
       'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 GSA/300.0.0.0',
       'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0.0.0.0',
     ];
@@ -64,7 +91,7 @@ describe('tarjeta de instalación', () => {
   const now = 1_700_000_000_000;
 
   it('solo aparece para prompt y navegadores iOS compatibles', () => {
-    for (const way of ['prompt', 'ios-safari', 'ios-other'] as const) {
+    for (const way of ['prompt', 'ios-safari', 'ios-browser', 'ios-other'] as const) {
       expect(showInstallCard(way, null, now)).toBe(true);
     }
     for (const way of ['installed', 'just-installed', 'manual'] as const) {

@@ -6,10 +6,12 @@
  * - just-installed: se acaba de instalar y esto sigue siendo la pestaña del navegador
  * - prompt: el navegador deja instalar con un botón (Chrome, Edge, Samsung Internet)
  * - ios-safari: iPhone o iPad con Safari, se instala a mano desde «Compartir»
- * - ios-other: otro navegador en iPhone o iPad; se indica abrirla en Safari
+ * - ios-browser: Chrome, Edge o Firefox en iPhone o iPad con iOS 16.4 o posterior; se instala a mano
+ *   desde su «Compartir», como en Safari (decisión de César, 10-12-2026)
+ * - ios-other: otro navegador en iPhone o iPad, o uno de esos con iOS anterior; se indica abrirla en Safari
  * - manual: el resto; solo se puede señalar el menú del navegador
  */
-export type InstallWay = 'installed' | 'just-installed' | 'prompt' | 'ios-safari' | 'ios-other' | 'manual';
+export type InstallWay = 'installed' | 'just-installed' | 'prompt' | 'ios-safari' | 'ios-browser' | 'ios-other' | 'manual';
 
 export interface InstallEnv {
   /** matchMedia('(display-mode: standalone)') */
@@ -35,11 +37,30 @@ const NOT_SAFARI = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|DuckDuckGo|Ddg\/|YaBrow
 export const isIosSafari = (userAgent: string): boolean =>
   /Version\/[\d.]+.*Safari\//.test(userAgent) && !NOT_SAFARI.test(userAgent);
 
+/** Navegadores de iOS que, desde iOS 16.4, dejan añadir una web a la pantalla de inicio. */
+const CAN_ADD = /CriOS|EdgiOS|FxiOS/;
+
+/** Versión de iOS que dice el navegador («OS 16_4 like Mac OS X»); null si no la dice. */
+export function iosVersion(userAgent: string): [number, number] | null {
+  const match = /OS (\d+)[_.](\d+)(?:[_.]\d+)? like Mac OS X/.exec(userAgent);
+  return match ? [Number(match[1]), Number(match[2])] : null;
+}
+
+/** Chrome, Edge o Firefox con iOS 16.4 o posterior. Sin versión conocida, no: se manda a Safari. */
+export function canAddFromIosBrowser(userAgent: string): boolean {
+  if (!CAN_ADD.test(userAgent)) return false;
+  const version = iosVersion(userAgent);
+  return version !== null && (version[0] > 16 || (version[0] === 16 && version[1] >= 4));
+}
+
 export function installWay(env: InstallEnv): InstallWay {
   if (env.displayStandalone || env.navigatorStandalone === true) return 'installed';
   if (env.justInstalled) return 'just-installed';
   if (env.canPrompt) return 'prompt';
-  if (isIos(env.userAgent, env.maxTouchPoints)) return isIosSafari(env.userAgent) ? 'ios-safari' : 'ios-other';
+  if (isIos(env.userAgent, env.maxTouchPoints)) {
+    if (isIosSafari(env.userAgent)) return 'ios-safari';
+    return canAddFromIosBrowser(env.userAgent) ? 'ios-browser' : 'ios-other';
+  }
   return 'manual';
 }
 
@@ -60,6 +81,6 @@ export function parseDismissed(value: string | null): number | null {
  * no la esconde para siempre.
  */
 export function showInstallCard(way: InstallWay, dismissedAt: number | null, now: number): boolean {
-  if (way !== 'prompt' && way !== 'ios-safari' && way !== 'ios-other') return false;
+  if (way !== 'prompt' && way !== 'ios-safari' && way !== 'ios-browser' && way !== 'ios-other') return false;
   return dismissedAt === null || Math.abs(now - dismissedAt) >= INSTALL_SNOOZE_DAYS * DAY;
 }

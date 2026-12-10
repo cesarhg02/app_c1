@@ -53,7 +53,7 @@ El archivo `.github/dependabot.yml` solo cubre las actualizaciones semanales. Fa
 - En Android u ordenador, si el navegador no manda la señal de instalación, no sale tarjeta (la entrada de Ajustes explica el menú del navegador). Motivo: Chrome tampoco manda la señal cuando la app ya está instalada, y se insistiría a quien ya la tiene. Consecuencia: en Firefox para Android no hay tarjeta.
 - Decir que no en la ventana de instalar del navegador cuenta como cerrar la tarjeta (30 días).
 - Si ya hay tests guardados en iPhone, la guía avisa de que la app instalada puede empezar vacía y de que conviene guardar antes una copia. Texto nuevo: falta comprobarlo en un iPhone real.
-- Desde iOS 16.4 otros navegadores (Chrome, Edge) también permiten añadir a la pantalla de inicio. Se ha seguido el encargo («ábrela en Safari»); se puede cambiar.
+- ~~Desde iOS 16.4 otros navegadores (Chrome, Edge) también permiten añadir a la pantalla de inicio. Se ha seguido el encargo («ábrela en Safari»).~~ **Resuelto (10-12-2026):** César eligió «Instalar desde ese navegador». En iPhone o iPad con Chrome, Edge o Firefox e iOS 16.4 o posterior, la tarjeta y Ajustes explican cómo instalar desde ese mismo navegador: Compartir (en Chrome, en la barra de direcciones o en el menú ⋯) y luego «Añadir a pantalla de inicio». Con iOS anterior, versión desconocida u otros navegadores (Opera, los de dentro de Instagram o Google…) se sigue pidiendo abrirla en Safari. Código en `src/app/install.ts` (`ios-browser`). Falta comprobarlo en un iPhone real.
 - Para cuando se empaquete para las tiendas (Capacitor): dentro de la app nativa habrá que dar por instalada la app en `src/app/install.ts`, o saldría la tarjeta.
 
 ### Primer uso (punto 7)
