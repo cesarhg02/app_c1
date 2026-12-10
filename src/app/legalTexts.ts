@@ -38,6 +38,7 @@ const privacy: Record<Lang, Build> = {
         list: [
           'Your test history: when you did each test, how long it took, what came up, your score and the answers you got wrong.',
           'Your settings: language, theme, vibration, what you had selected, the date of your last backup copy and a few notes such as whether you closed the install card.',
+          'The exercises you have not finished, with what you had answered, so that you can continue them.',
           'A copy of the app’s own files, so that it works without a connection.',
         ],
         after: ['None of your history or settings is sent to us. We cannot see them.'],
@@ -83,6 +84,7 @@ const privacy: Record<Lang, Build> = {
         list: [
           'Tu historial de tests: cuándo hiciste cada uno, cuánto tardaste, qué salió, tu nota y las respuestas que fallaste.',
           'Tus ajustes: idioma, tema, vibración, lo que tenías marcado, la fecha de tu última copia de seguridad y algunas anotaciones, como si cerraste la tarjeta de instalar.',
+          'Los ejercicios que no has terminado, con lo que habías respondido, para que puedas continuarlos.',
           'Una copia de los archivos de la propia app, para que funcione sin conexión.',
         ],
         after: ['No se nos envía nada de tu historial ni de tus ajustes. No podemos verlos.'],

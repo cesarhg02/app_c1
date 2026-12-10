@@ -14,13 +14,15 @@ import { LEVEL, useBackLayer } from '../../app/useBackLayer';
 
 interface Props {
   initial: TestState;
+  /** Cada cambio de un test sin terminar, para poder guardarlo */
+  onProgress: (state: TestState) => void;
   onFinish: (final: TestState, complete: boolean) => void;
   onDiscard: () => void;
   /** Sale sin cerrar el test, tal como está */
   onLater: (state: TestState) => void;
 }
 
-export function TestView({ initial, onFinish, onDiscard, onLater }: Props) {
+export function TestView({ initial, onProgress, onFinish, onDiscard, onLater }: Props) {
   const [state, dispatch] = useReducer(testReducer, initial);
   /** Estado de la tarjeta que está volando hacia un montón, o null si no hay ninguna */
   const [leaving, setLeaving] = useState<TestState | null>(null);
@@ -153,6 +155,12 @@ export function TestView({ initial, onFinish, onDiscard, onLater }: Props) {
       anim.cancel();
     };
   }, [leaving]);
+
+  const progressRef = useRef(onProgress);
+  progressRef.current = onProgress;
+  useEffect(() => {
+    if (!isOver(state)) progressRef.current(state);
+  }, [state]);
 
   // Fin del test, cuando ha aterrizado la última tarjeta.
   const finished = useRef(false);

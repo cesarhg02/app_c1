@@ -70,6 +70,8 @@ export function useNnSession(onSave: (record: TestRecord) => void) {
       if (!run.i && !run.done) setRun(null);
       else finish(run, false);
     },
+    /** Recupera el test que quedó a medias al cerrarse la app. */
+    restore: (state: NnState) => setRun(state),
     /** Abandona el test en curso sin guardar nada. */
     discard: () => setRun(null),
     /** Repaso: unas tres frases por regla pendiente. */

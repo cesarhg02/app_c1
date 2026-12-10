@@ -141,5 +141,6 @@ Los números están en **`src/history/streakRules.ts`**; la lógica y los textos
 
 - **Llama gris:** se apaga mientras hoy no cuente, aunque la racha siga viva (el número se mantiene). Con la racha rota sale gris con un 0.
 - **Subrachas:** mismas reglas que la general (un test o repaso de 10 preguntas o más; 2 días perdonados de cada 7), cada una con los tests de su parte.
-- **«Continue» al cerrar la app:** los ejercicios a medias viven solo en memoria, como antes. Si el móvil cierra la app, la tarjeta desaparece y el ejercicio se pierde. Conservarlo exige guardar datos nuevos: pendiente de que César diga si lo quiere.
+- **«Continue» al cerrar la app (resuelto):** César eligió conservar el ejercicio. Se guarda en `c1.unfinished.<módulo>` mientras haya algo respondido o escrito. No va en la copia de seguridad y «Delete all my data» lo borra. Se ha añadido una línea en Privacy.
+- **Tiempo de un test retomado:** como ya pasaba con «Finish later», la duración cuenta las pausas; ahora una pausa puede ser de días. No se cambia porque la racha usa inicio + duración para saber qué día se terminó.
 - **Nombre:** «English Practice» se ha puesto en `brand.ts`, así que sale también en la pestaña, al instalar, en la imagen al compartir y en Privacy / Terms. Debajo del icono del móvil sigue «C1 practice».
